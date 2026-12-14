@@ -1,61 +1,3 @@
-name: Build Imtihani APK
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: "3.24.5"
-          channel: "stable"
-
-      - name: Create Flutter InAppWebView project
-        run: |
-          flutter create --org com.imthni --project-name imtihani_app flutter_apk
-          cd flutter_apk
-          flutter pub add flutter_inappwebview
-
-      - name: Configure Android permissions and app name
-        run: |
-          python3 - << 'PYEOF'
-          p = "flutter_apk/android/app/src/main/AndroidManifest.xml"
-          with open(p, "r", encoding="utf-8") as f:
-              s = f.read()
-
-          perms = """
-          <uses-permission android:name="android.permission.INTERNET"/>
-          <uses-permission android:name="android.permission.CAMERA"/>
-          <uses-permission android:name="android.permission.RECORD_AUDIO"/>
-          <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
-          <uses-feature android:name="android.hardware.camera" android:required="false"/>
-          <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-          """
-
-          if "<application" in s and 'android.permission.CAMERA' not in s:
-              s = s.replace("<application", perms.strip() + "\n    <application", 1)
-
-          s = s.replace('android:label="imtihani_app"', 'android:label="امتحاني"')
-
-          with open(p, "w", encoding="utf-8") as f:
-              f.write(s)
-          PYEOF
-
       - name: Write main.dart pointing to Vercel
         run: |
           cat << 'EOF' > flutter_apk/lib/main.dart
@@ -121,8 +63,18 @@ jobs:
                             _controller = controller;
                           },
                           onPermissionRequest: (controller, request) async {
+                            final grantedResources = <PermissionResourceType>[];
+                            for (final res in request.resources) {
+                              if (res == PermissionResourceType.CAMERA ||
+                                  res == PermissionResourceType.MICROPHONE ||
+                                  res == PermissionResourceType.CAMERA_AND_MICROPHONE) {
+                                grantedResources.add(res);
+                              }
+                            }
                             return PermissionResponse(
-                              resources: request.resources,
+                              resources: grantedResources.isNotEmpty
+                                  ? grantedResources
+                                  : request.resources,
                               action: PermissionResponseAction.GRANT,
                             );
                           },
@@ -142,14 +94,3 @@ jobs:
             }
           }
           EOF
-
-      - name: Build release APK
-        run: |
-          cd flutter_apk
-          flutter build apk --release
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: imtihani-apk
-          path: flutter_apk/build/app/outputs/flutter-apk/app-release.apk
