@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>امتحاني - منصة الاختبارات المدرسية</title>
+  <!-- مكتبة Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- مكتبة SheetJS لاستيراد وتصدير Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- خط تجوال العربي -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0E7A5A;
+      --primary-dark: #095840;
+      --bg: #F0FDF4;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #6B7280;
+      --border: #D1FAE5;
+      --btn-save: #0E7A5A;
+      --btn-edit: #2563EB;
+      --btn-danger: #DC2626;
+      --btn-warn: #D97706;
+    }
+    * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 82px; }
+    .hidden { display: none !important; }
+    
+    /* الهيدر */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 18px 16px 24px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 4px 14px rgba(14, 122, 90, 0.18);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .school-badge { display: flex; align-items: center; gap: 10px; }
+    .school-logo {
+      width: 46px; height: 46px; border-radius: 14px; background: #fff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; overflow: hidden;
+    }
+    .school-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .header-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .header-sub { font-size: 13px; opacity: 0.9; margin: 2px 0 0; }
+
+    /* الحاوية والكروت */
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); border: 1px solid #E5E7EB;
+    }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+
+    /* الإحصاءات */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: -16px; margin-bottom: 14px; }
+    .stat-box {
+      background: #fff; border-radius: 16px; padding: 10px 6px; text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid var(--border);
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--primary); display: block; }
+    .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* الحقول والأزرار */
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1.5px solid #D1D5DB; border-radius: 12px;
+      font-size: 14px; margin-bottom: 10px; background: #F9FAFB; outline: none; transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
+    
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      color: #fff; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; padding: 13px; font-size: 15px; }
+    .btn-save { background: var(--btn-save); }
+    .btn-edit { background: var(--btn-edit); }
+    .btn-danger { background: var(--btn-danger); }
+    .btn-warn { background: var(--btn-warn); }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* القوائم والعناصر */
+    .list-item {
+      border: 1px solid #E5E7EB; border-radius: 14px; padding: 12px; margin-bottom: 10px; background: #FAFAFA;
+    }
+    .list-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge {
+      padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block;
+    }
+    .badge-green { background: #D1FAE5; color: #065F46; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+    .badge-yellow { background: #FEF3C7; color: #92400E; }
+
+    /* الشريط السفلي */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #E5E7EB;
+      display: flex; justify-content: space-around; padding: 8px 4px 10px; z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.04);
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 19px; }
+
+    /* النوافذ المنبثقة */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: flex; align-items: center;
+      justify-content: center; padding: 14px; z-index: 200;
+    }
+    .modal-box {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 520px; max-height: 88vh;
+      overflow-y: auto; padding: 18px;
+    }
+
+    /* شاشة الامتحان */
+    .exam-timer {
+      background: #FEF3C7; color: #92400E; padding: 8px 14px; border-radius: 12px;
+      font-weight: 800; font-size: 16px; text-align: center; margin-bottom: 12px;
+    }
+    .option-card {
+      border: 2px solid #E5E7EB; border-radius: 12px; padding: 12px; margin-bottom: 8px;
+      cursor: pointer; font-weight: 700; background: #fff; transition: 0.15s;
+    }
+    .option-card.selected { border-color: var(--primary); background: #ECFDF5; color: var(--primary-dark); }
+    .camera-box {
+      width: 100%; border-radius: 14px; overflow: hidden; background: #111827; margin-bottom: 10px;
+      position: relative; min-height: 180px; display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .camera-box video { width: 100%; max-height: 220px; object-fit: cover; }
+
+    /* الطباعة للشهادة */
+    @media print {
+      body * { visibility: hidden; }
+      #printCertificateArea, #printCertificateArea * { visibility: visible; }
+      #printCertificateArea { position: fixed; inset: 0; background: #fff; padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
+<div id="authView">
+  <div class="app-header" style="text-align:center; padding-bottom:32px;">
+    <div class="school-logo" style="margin:0 auto 10px; width:60px; height:60px; font-size:26px;">🎓</div>
+    <h1 class="header-title" style="font-size:22px;">امتحاني - Imtihani</h1>
+    <p class="header-sub">منصة الاختبارات المدرسية الذكية</p>
+  </div>
+
+  <div class="container" style="margin-top:-20px;">
+    <div class="card">
+      <div class="card-title"><span>تسجيل الدخول</span></div>
+      <label>الدور</label>
+      <select id="loginRole" onchange="toggleLoginFields()">
+        <option value="student">طالب</option>
+        <option value="teacher">معلم</option>
+        <option value="admin">مدير المدرسة</option>
+      </select>
+
+      <div id="schoolCodeBox">
+        <label>رقم المدرسة (School ID)</label>
+        <input type="number" id="loginSchoolId" placeholder="أدخل رقم المدرسة (اختياري للطالب إذا كان رقمه فريداً)" />
+      </div>
+
+      <label id="loginUserLabel">رقم الطالب</label>
+      <input type="text" id="loginUsername" placeholder="أدخل رقم الطالب" />
+
+      <label id="loginPassLabel">الرقم السري (PIN)</label>
+      <input type="password" id="loginPin" placeholder="••••••" />
+
+      <button class="btn btn-save btn-block" onclick="handleLogin()">تسجيل الدخول</button>
+
+      <div style="margin-top:14px; text-align:center; border-top:1px solid #E5E7EB; padding-top:12px;">
+        <button class="btn btn-outline btn-sm" onclick="openModal('registerSchoolModal')">🏫 تسجيل مدرسة جديدة (بكود المالك)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. لوحة المدير ==================== -->
+<div id="adminView" class="hidden">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="school-badge">
+        <div class="school-logo" id="adminSchoolLogo">🏫</div>
+        <div>
+          <h2 class="header-title" id="adminSchoolName">اسم المدرسة</h2>
+          <p class="header-sub">المدير: <span id="adminUserName">مدير المدرسة</span></p>
+        </div>
+      </div>
+      <span class="badge badge-green" id="adminSchoolIdBadge">ID: 1</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- 4 أرقام إحصائية -->
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-num" id="statStudents">0</span><span class="stat-label">الطلاب</span></div>
+      <div class="stat-box"><span class="stat-num" id="statTeachers">0</span><span class="stat-label">المعلمين</span></div>
+      <div class="stat-box"><span class="stat-num" id="statExams">0</span><span class="stat-label">الامتحانات</span></div>
+      <div class="stat-box"><span class="stat-num" id="statResults">0</span><span class="stat-label">النتائج</span></div>
+    </div>
+
+    <!-- تبويب الرئيسية للمدير (الامتحانات + التنبيهات) -->
+    <div id="adminTabHome">
+      <div class="card">
+        <div class="card-title">
+          <span>🚨 تنبيهات المراقبة والخروج</span>
+          <span class="badge badge-red" id="alertsCountBadge">0</span>
+        </div>
+        <div id="adminAlertsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📝 إدارة الامتحانات</span></div>
+        <div id="adminExamsList"></div>
+      </div>
+    </div>
+
+    <!-- تبويب الطلاب للمدير -->
+    <div id="adminTabStudents" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>👨‍🎓 إدارة الطلاب</span></div>
+        <input type="text" id="adminStudentSearch" placeholder="بحث بالاسم أو الرقم المدرسي أو الصف..." oninput="renderAdminStudents()" />
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn btn-save" onclick="openStudentFormModal()">+ إضافة طالب واحد</button>
+          <button class="btn btn-edit" onclick="exportStudentsExcel()">📤 تصدير الطلاب Excel</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-outline btn-sm" onclick="downloadStudentsTemplate()">📥 تحميل نموذج Excel</button>
+          <label class="btn btn-warn btn-sm" style="margin:0; cursor:pointer;">
+            📂 استيراد كشف Excel
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importStudentsExcel(event)" />
+          </label>
+        </div>
+      </div>
+      <div id="adminStudentsList"></div>
+    </div>
+
+    <!-- تبويب المعلمين للمدير -->
+    <div id="adminTabTeachers" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>👨‍🏫 إدارة المعلمين</span></div>
+        <input type="text" id="adminTeacherSearch" placeholder="بحث بالاسم أو اسم المستخدم أو المادة..." oninput="renderAdminTeachers()" />
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn btn-save" onclick="openTeacherFormModal()">+ إضافة معلم</button>
+          <label class="btn btn-warn" style="margin:0; cursor:pointer;">
+            📂 استيراد معلمين Excel
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importTeachersExcel(event)" />
+          </label>
+        </div>
+        <button class="btn btn-outline btn-sm btn-block" onclick="downloadTeachersTemplate()">📥 تحميل نموذج كشف المعلمين Excel</button>
+      </div>
+      <div id="adminTeachersList"></div>
+    </div>
+
+    <!-- تبويب النتائج للمدير -->
+    <div id="adminTabResults" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>📊 نتائج الطلاب</span></div>
+        <input type="text" id="adminResultSearch" placeholder="بحث باسم الطالب أو رقمه..." oninput="renderAdminResults()" />
+        <div class="grid-2">
+          <select id="adminResultGradeFilter" onchange="renderAdminResults()"><option value="">كل الصفوف</option></select>
+          <select id="adminResultExamFilter" onchange="renderAdminResults()"><option value="">كل الامتحانات</option></select>
+        </div>
+        <button class="btn btn-edit btn-block" onclick="exportResultsExcel()">📤 تصدير النتائج Excel</button>
+      </div>
+      <div id="adminResultsList"></div>
+    </div>
+
+    <!-- تبويب الملف والضبط للمدير -->
+    <div id="adminTabProfile" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>👤 ملف المدير</span></div>
+        <label>اسم المدير</label>
+        <input type="text" id="editAdminName" />
+        <label>كلمة المرور الجديدة</label>
+        <input type="password" id="editAdminPass" placeholder="اتركه فارغاً للإبقاء على الحالية" />
+        <button class="btn btn-save btn-block" onclick="saveAdminProfile()">حفظ بيانات المدير</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>⚙️ ضبط المدرسة والنظام</span></div>
+        <label>اسم المدرسة</label>
+        <input type="text" id="editSchoolName" />
+        <label>رابط شعار المدرسة (Logo URL)</label>
+        <input type="text" id="editSchoolLogo" placeholder="https://..." />
+        <label>لون التطبيق الرئيسي</label>
+        <input type="color" id="editSchoolColor" value="#0E7A5A" style="height:44px;" />
+        <label>كلمة مرور / كود المالك (للتحقق أو التحديث)</label>
+        <input type="text" id="editOwnerCode" />
+        <button class="btn btn-save btn-block" onclick="saveSchoolSettings()">حفظ إعدادات المدرسة</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>💾 النسخ الاحتياطي</span></div>
+        <div class="grid-2">
+          <button class="btn btn-edit" onclick="exportFullBackup()">تصدير كل البيانات</button>
+          <label class="btn btn-warn" style="margin:0; cursor:pointer;">
+            استيراد نسخة
+            <input type="file" accept=".json" class="hidden" onchange="importFullBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <!-- الشريط السفلي للمدير -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchAdminTab('Home', this)"><span class="nav-icon">🏠</span>الرئيسية</button>
+    <button class="nav-btn" onclick="switchAdminTab('Students', this)"><span class="nav-icon">👨‍🎓</span>الطلاب</button>
+    <button class="nav-btn" onclick="switchAdminTab('Teachers', this)"><span class="nav-icon">👨‍🏫</span>المعلمين</button>
+    <button class="nav-btn" onclick="switchAdminTab('Results', this)"><span class="nav-icon">📊</span>النتائج</button>
+    <button class="nav-btn" onclick="switchAdminTab('Profile', this)"><span class="nav-icon">⚙️</span>الملف الشخصي</button>
+  </nav>
+</div>
+
+<!-- ==================== 3. لوحة المعلم ==================== -->
+<div id="teacherView" class="hidden">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="school-badge">
+        <div class="school-logo" id="teacherSchoolLogo">👨‍🏫</div>
+        <div>
+          <h2 class="header-title">أهلاً، <span id="teacherNameDisplay">المعلم</span></h2>
+          <p class="header-sub"><span id="teacherSchoolName">المدرسة</span> • المادة: <span id="teacherSubDisplay">-</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat-box"><span class="stat-num" id="tStatExams">0</span><span class="stat-label">اختباراتي</span></div>
+      <div class="stat-box"><span class="stat-num" id="tStatQuestions">0</span><span class="stat-label">أسئلتي</span></div>
+      <div class="stat-box"><span class="stat-num" id="tStatResults">0</span><span class="stat-label">النتائج</span></div>
+    </div>
+
+    <!-- رئيسية المعلم -->
+    <div id="teacherTabHome">
+      <div class="card">
+        <div class="card-title"><span>➕ إنشاء اختبار جديد</span></div>
+        <label>عنوان الاختبار</label>
+        <input type="text" id="newExamTitle" placeholder="مثال: اختبار الشهر الأول - رياضيات" />
+        <div class="grid-2">
+          <div>
+            <label>الصف الدراسي</label>
+            <input type="text" id="newExamGrade" placeholder="مثال: التاسع" />
+          </div>
+          <div>
+            <label>المدة (بالدقائق)</label>
+            <input type="number" id="newExamTime" value="30" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <label><input type="checkbox" id="newExamActive" checked style="width:auto;" /> تفعيل الاختبار فوراً</label>
+          <label><input type="checkbox" id="newExamVerify" checked style="width:auto;" /> طلب تحقق كاميرا/صوت</label>
+          <label><input type="checkbox" id="newExamRequireCamera" checked style="width:auto;" /> إلزام الكاميرا</label>
+          <label><input type="checkbox" id="newExamRequireMic" checked style="width:auto;" /> إلزام الميكروفون</label>
+          <label><input type="checkbox" id="newExamShuffleQ" style="width:auto;" /> خلط الأسئلة</label>
+          <label><input type="checkbox" id="newExamShuffleO" style="width:auto;" /> خلط الخيارات</label>
+          <label><input type="checkbox" id="newExamShowRes" checked style="width:auto;" /> إظهار النتيجة للطالب</label>
+          <label><input type="checkbox" id="newExamAllowBack" checked style="width:auto;" /> السماح بالرجوع للسؤال</label>
+        </div>
+        <button class="btn btn-save btn-block" onclick="createTeacherExam()">حفظ الاختبار</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📋 قائمة اختباراتي</span></div>
+        <div id="teacherExamsList"></div>
+      </div>
+    </div>
+
+    <!-- تبويب الأسئلة وتوليدها -->
+    <div id="teacherTabQuestions" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>🎯 اختر الاختبار لإضافة أو مراجعة الأسئلة</span></div>
+        <select id="teacherSelectedExam" onchange="loadTeacherExamQuestions()"></select>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>✍️ إضافة سؤال + إعادة صياغة وموافقة</span></div>
+        <label>نص السؤال</label>
+        <textarea id="qText" rows="2" placeholder="اكتب نص السؤال هنا..."></textarea>
+        <div class="grid-2">
+          <input type="text" id="qO1" placeholder="الخيار الأول (أ)" />
+          <input type="text" id="qO2" placeholder="الخيار الثاني (ب)" />
+          <input type="text" id="qO3" placeholder="الخيار الثالث (ج)" />
+          <input type="text" id="qO4" placeholder="الخيار الرابع (د)" />
+        </div>
+        <label>الإجابة الصحيحة</label>
+        <select id="qCorrect">
+          <option value="0">الخيار الأول (أ)</option>
+          <option value="1">الخيار الثاني (ب)</option>
+          <option value="2">الخيار الثالث (ج)</option>
+          <option value="3">الخيار الرابع (د)</option>
+        </select>
+        <div class="grid-2">
+          <button class="btn btn-edit" onclick="previewRephrasedQuestion()">✨ إعادة صياغة للموافقة</button>
+          <button class="btn btn-save" onclick="saveDirectQuestion()">💾 حفظ السؤال مباشرة</button>
+        </div>
+        <div id="rephrasePreviewBox" class="hidden" style="margin-top:10px; padding:10px; background:#ECFDF5; border-radius:12px;">
+          <label>الصياغة المقترحة (عدّلها أو وافق عليها):</label>
+          <textarea id="rephrasedText" rows="2"></textarea>
+          <button class="btn btn-save btn-sm btn-block" onclick="approveAndSaveRephrased()">✅ موافقة وحفظ السؤال</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📄 توليد أسئلة من درس أو ملف خارجي</span></div>
+        <label>الصق نص الدرس أو ارفع أي ملف (صورة، PDF، Excel، Word، TXT...)</label>
+        <input type="file" accept="*/*" onchange="readLessonFile(event)" />
+        <textarea id="lessonSourceText" rows="4" placeholder="اكتب أو الصق فقرات الدرس هنا، أو اختر أي ملف أعلاه لتوليد مسودة أسئلة لمراجعتها والموافقة عليها..."></textarea>
+        <button class="btn btn-edit btn-block" onclick="generateDraftQuestionsFromLesson()">⚡ توليد مسودة أسئلة للمراجعة</button>
+        <div id="generatedDraftsList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📚 أسئلة الاختبار المحدد</span></div>
+        <div id="teacherQuestionsList"></div>
+      </div>
+    </div>
+
+    <!-- تبويب النتائج والمراقبة للمعلم -->
+    <div id="teacherTabResults" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>🚨 تنبيهات المراقبة لطلابي</span></div>
+        <div id="teacherAlertsList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📊 نتائج الطلاب في اختباراتي</span></div>
+        <div id="teacherResultsList"></div>
+      </div>
+    </div>
+
+    <!-- حساب المعلم -->
+    <div id="teacherTabProfile" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>👤 حساب المعلم</span></div>
+        <p><strong>الاسم:</strong> <span id="tProfName"></span></p>
+        <p><strong>اسم المستخدم:</strong> <span id="tProfUser"></span></p>
+        <p><strong>المادة:</strong> <span id="tProfSub"></span></p>
+        <label>تغيير الرقم السري (PIN)</label>
+        <input type="password" id="tNewPin" placeholder="أدخل الرمز الجديد" />
+        <button class="btn btn-save btn-block" onclick="updateTeacherPin()">تحديث الرمز</button>
+      </div>
+      <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTeacherTab('Home', this)"><span class="nav-icon">🏠</span>الرئيسية</button>
+    <button class="nav-btn" onclick="switchTeacherTab('Questions', this)"><span class="nav-icon">❓</span>الأسئلة</button>
+    <button class="nav-btn" onclick="switchTeacherTab('Results', this)"><span class="nav-icon">📊</span>النتائج</button>
+    <button class="nav-btn" onclick="switchTeacherTab('Profile', this)"><span class="nav-icon">👤</span>الحساب</button>
+  </nav>
+</div>
+
+<!-- ==================== 4. لوحة الطالب ==================== -->
+<div id="studentView" class="hidden">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="school-badge">
+        <div class="school-logo" id="studentSchoolLogo">🎓</div>
+        <div>
+          <h2 class="header-title">مرحباً، <span id="studentNameDisplay">الطالب</span></h2>
+          <p class="header-sub"><span id="studentSchoolName">المدرسة</span> • الصف: <span id="studentGradeDisplay">-</span></p>
+        </div>
+      </div>
+      <span class="badge badge-green" id="studentNumBadge">#</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- رئيسية الطالب والامتحانات -->
+    <div id="studentTabHome">
+      <div class="card" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5); border:1px solid #A7F3D0;">
+        <div class="card-title" style="margin-bottom:4px;"><span>🛡️ نظام المراقبة الذكية</span></div>
+        <p style="font-size:13px; margin:0; color:#065F46;">
+          يتم تطبيق التحقق المسبق عبر الكاميرا والميكروفون تلقائياً في الاختبارات التي تطلب فيها الإدارة أو المعلم ذلك، مع رصد مغادرة الشاشة وتنبيهات الصوت لضمان النزاهة.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>📝 الامتحانات المتاحة لصفك</span></div>
+        <div id="studentExamsList"></div>
+      </div>
+    </div>
+
+    <!-- شاشة أداء الامتحان -->
+    <div id="studentExamRoom" class="hidden">
+      <div class="card">
+        <div class="exam-timer">⏱️ الوقت المتبقي: <span id="examTimerText">00:00</span></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
+          <span class="badge badge-green" id="proctorBadge">👁️ المراقبة نشطة</span>
+          <span class="badge badge-yellow">تنبيهات الخروج: <span id="examExitCount">0</span></span>
+          <span class="badge badge-yellow">تنبيهات الصوت: <span id="examAudioAlertCount">0</span></span>
+        </div>
+        <div id="liveMonitorPreview" class="camera-box hidden" style="min-height:110px;">
+          <video id="examLiveVideo" autoplay muted playsinline style="max-height:120px;"></video>
+        </div>
+        <h3 id="currentQuestionTitle" style="font-size:16px; margin:10px 0;"></h3>
+        <div id="currentQuestionOptions"></div>
+        <div class="grid-2" style="margin-top:14px;">
+          <button class="btn btn-outline" id="prevQBtn" onclick="prevQuestion()">السابق</button>
+          <button class="btn btn-save" id="nextQBtn" onclick="nextQuestion()">التالي</button>
+        </div>
+        <button class="btn btn-danger btn-block" style="margin-top:10px;" onclick="finishExam(false)">✅ إنهاء وتسليم الامتحان</button>
+      </div>
+    </div>
+
+    <!-- تبويب النتائج للطالب -->
+    <div id="studentTabResults" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>🏆 نتائجي</span></div>
+        <div id="studentResultsList"></div>
+      </div>
+    </div>
+
+    <!-- ملف الطالب -->
+    <div id="studentTabProfile" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>👤 ملفي الشخصي</span></div>
+        <p><strong>الاسم:</strong> <span id="sProfName"></span></p>
+        <p><strong>الرقم المدرسي:</strong> <span id="sProfNum"></span></p>
+        <p><strong>الصف:</strong> <span id="sProfGrade"></span></p>
+        <label>تغيير الرقم السري (PIN)</label>
+        <input type="password" id="sNewPin" placeholder="أدخل الرقم السري الجديد" />
+        <button class="btn btn-save btn-block" onclick="updateStudentPin()">حفظ الرقم السري</button>
+      </div>
+      <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="studentBottomNav">
+    <button class="nav-btn active" onclick="switchStudentTab('Home', this)"><span class="nav-icon">🏠</span>الرئيسية</button>
+    <button class="nav-btn" onclick="switchStudentTab('Results', this)"><span class="nav-icon">📊</span>النتائج</button>
+    <button class="nav-btn" onclick="switchStudentTab('Profile', this)"><span class="nav-icon">👤</span>الملف الشخصي</button>
+  </nav>
+</div>
+
+<!-- ==================== النوافذ المنبثقة (Modals) ==================== -->
+<!-- 1. تسجيل مدرسة جديدة بكود المالك -->
+<div id="registerSchoolModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title"><span>🏫 تسجيل مدرسة جديدة</span><button class="btn btn-danger btn-sm" onclick="closeModal('registerSchoolModal')">✕</button></div>
+    <label>كود المالك (مطلوب للتفعيل)</label>
+    <input type="password" id="regOwnerCode" placeholder="أدخل كود المالك الممنوح لك" />
+    <label>اسم المدرسة</label>
+    <input type="text" id="regSchoolName" placeholder="مثال: مدارس النور الأهلية" />
+    <label>اسم مدير المدرسة</label>
+    <input type="text" id="regAdminName" placeholder="الاسم الكامل للمدير" />
+    <label>اسم مستخدم المدير للدخول</label>
+    <input type="text" id="regAdminUser" placeholder="مثال: admin_noor" />
+    <label>كلمة مرور المدير</label>
+    <input type="password" id="regAdminPass" placeholder="••••••" />
+    <button class="btn btn-save btn-block" onclick="registerNewSchool()">تسجيل وتفعيل المدرسة</button>
+  </div>
+</div>
+
+<!-- 2. نافذة التحقق المسبق للطالب (كاميرا + ميكروفون) -->
+<div id="preVerifyModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title"><span>📸 التحقق المسبق من الهوية والصوت</span><button class="btn btn-danger btn-sm" onclick="closePreVerify()">✕</button></div>
+    <p id="verifyRequirementHint" style="font-size:13px; color:var(--muted);">طلبت الإدارة أو المعلم التحقق عبر الكاميرا والميكروفون قبل بدء هذا الامتحان.</p>
+    <div class="camera-box">
+      <video id="verifyVideo" autoplay muted playsinline></video>
+    </div>
+    <p id="verifyStatusText" style="font-size:13px; font-weight:700; color:var(--primary); text-align:center;">اضغط على تفعيل الكاميرا والميكروفون للمتابعة</p>
+    <div class="grid-2">
+      <button class="btn btn-edit" onclick="requestCameraAndMic()">🎥 تفعيل الكاميرا والصوت</button>
+      <button class="btn btn-save" id="confirmStartExamBtn" disabled onclick="confirmVerifiedAndStart()">🚀 بدء الامتحان الآن</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. نافذة عامة لعرض التفاصيل / التعديل -->
+<div id="genericModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title"><span id="genericModalTitle">التفاصيل</span><button class="btn btn-danger btn-sm" onclick="closeModal('genericModal')">✕</button></div>
+    <div id="genericModalBody"></div>
+  </div>
+</div>
+
+<!-- 4. منطقة طباعة الشهادة -->
+<div id="printCertificateArea" class="hidden"></div>
+
+<script>
+  // ==================== إعداد الاتصال بـ Supabase ====================
+  const SUPABASE_URL = "https://ubcwjbxtjsztzefwxgdn.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Gu-2iB7RCzOUuFsMEOlKJQ_phLAmXGs";
+  const DEFAULT_OWNER_CODE = "Kh2015733861388Queen";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // حالة الجلسة الحالية
+  let currentUser = null;
+  let currentRole = null;
+  let currentSchool = null;
+
+  // بيانات مخزنة محلياً للعرض السريع والتصفية
+  let cacheStudents = [];
+  let cacheTeachers = [];
+  let cacheExams = [];
+  let cacheResults = [];
+  let cacheAlerts = [];
+
+  // حالة الامتحان الجاري للطالب
+  let activeExam = null;
+  let activeQuestions = [];
+  let studentAnswersMap = {};
+  let currentQIndex = 0;
+  let currentAttemptId = null;
+  let examTimerInterval = null;
+  let remainingSeconds = 0;
+  let exitCounter = 0;
+  let audioAlertCounter = 0;
+  let cameraVerifiedBool = false;
+  let micVerifiedBool = false;
+  let audioMonitorInterval = null;
+  let audioContextRef = null;
+  let lastAudioAlertAt = 0;
+  let mediaStream = null;
+  let cameraVerifiedStatus = "skipped";
+  let pendingExamToStart = null;
+  let generatedDrafts = [];
+
+  // ==================== أدوات مساعدة عامة ====================
+  function applySchoolTheme(school) {
+    if (!school) return;
+    currentSchool = school;
+    if (school.main_color) {
+      document.documentElement.style.setProperty('--primary', school.main_color);
+    }
+  }
+
+  function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function stopAudioMonitor() {
+    if (audioMonitorInterval) {
+      clearInterval(audioMonitorInterval);
+      audioMonitorInterval = null;
+    }
+    if (audioContextRef) {
+      audioContextRef.close().catch(() => {});
+      audioContextRef = null;
+    }
+  }
+
+  function cleanupMediaAndAudio() {
+    stopAudioMonitor();
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+  }
+
+  function startAudioLevelMonitor(stream, examObj) {
+    stopAudioMonitor();
+    if (!stream || !stream.getAudioTracks || !stream.getAudioTracks().length) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioContextRef = new AudioCtx();
+      const source = audioContextRef.createMediaStreamSource(stream);
+      const analyser = audioContextRef.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      audioMonitorInterval = setInterval(async () => {
+        if (!activeExam || document.hidden) return;
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        const avg = sum / dataArray.length;
+
+        const now = Date.now();
+        if (avg > 45 && now - lastAudioAlertAt > 6000) {
+          lastAudioAlertAt = now;
+          audioAlertCounter++;
+          const badgeEl = document.getElementById('examAudioAlertCount');
+          if (badgeEl) badgeEl.textContent = audioAlertCounter;
+
+          if (currentAttemptId) {
+            await db.from('exam_attempts').update({
+              audio_alerts: audioAlertCounter,
+              last_seen: new Date().toISOString()
+            }).eq('id', currentAttemptId).catch(() => {});
+          }
+
+          await db.from('proctoring_logs').insert({
+            student: currentUser.name,
+            exam: (examObj || activeExam).title,
+            msg: `تنبيه صوتي أثناء الامتحان (التنبيه رقم ${audioAlertCounter})`,
+            school_id: currentUser.school_id
+          }).catch(() => {});
+        }
+      }, 1500);
+    } catch (_) {}
+  }
+
+  function toggleLoginFields() {
+    const role = document.getElementById('loginRole').value;
+    const userLabel = document.getElementById('loginUserLabel');
+    const userInput = document.getElementById('loginUsername');
+    if (role === 'student') {
+      userLabel.textContent = "رقم الطالب";
+      userInput.placeholder = "أدخل الرقم المدرسي للطالب";
+    } else {
+      userLabel.textContent = "اسم المستخدم";
+      userInput.placeholder = "أدخل اسم المستخدم";
+    }
+  }
+
+  async function verifyOwnerCode(inputCode) {
+    if (!inputCode) return false;
+    if (inputCode === DEFAULT_OWNER_CODE) return true;
+    const { data } = await db.from('app_owner_settings').select('owner_code').eq('owner_code', inputCode).limit(1);
+    return !!(data && data.length > 0);
+  }
+
+  // ==================== 1. تسجيل مدرسة جديدة وتسجيل الدخول ====================
+  async function registerNewSchool() {
+    const ownerCode = document.getElementById('regOwnerCode').value.trim();
+    const schoolName = document.getElementById('regSchoolName').value.trim();
+    const adminName = document.getElementById('regAdminName').value.trim();
+    const adminUser = document.getElementById('regAdminUser').value.trim();
+    const adminPass = document.getElementById('regAdminPass').value.trim();
+
+    if (!ownerCode || !schoolName || !adminName || !adminUser || !adminPass) {
+      return alert("يرجى تعبئة جميع الحقول المطلوبة.");
+    }
+
+    const isOwnerValid = await verifyOwnerCode(ownerCode);
+    if (!isOwnerValid) {
+      return alert("كود المالك غير صحيح! يرجى التواصل مع مالك المنصة.");
+    }
+
+    const { data: schoolData, error: sErr } = await db.from('schools').insert({
+      name: schoolName,
+      owner_code: ownerCode,
+      main_color: '#0E7A5A'
+    }).select().single();
+
+    if (sErr) return alert("خطأ أثناء إنشاء المدرسة: " + sErr.message);
+
+    const { error: pErr } = await db.from('profiles').insert({
+      full_name: adminName,
+      username: adminUser,
+      password: adminPass,
+      role: 'admin',
+      school_id: schoolData.id
+    });
+
+    if (pErr) return alert("تم إنشاء المدرسة ولكن تعذر إنشاء حساب المدير: " + pErr.message);
+
+    alert("تم تسجيل المدرسة بنجاح!\nرقم مدرستك للدخول هو: " + schoolData.id);
+    closeModal('registerSchoolModal');
+    document.getElementById('loginRole').value = 'admin';
+    toggleLoginFields();
+    document.getElementById('loginSchoolId').value = schoolData.id;
+    document.getElementById('loginUsername').value = adminUser;
+  }
+
+  async function handleLogin() {
+    const role = document.getElementById('loginRole').value;
+    const schoolIdVal = document.getElementById('loginSchoolId').value.trim();
+    const username = document.getElementById('loginUsername').value.trim();
+    const pin = document.getElementById('loginPin').value.trim();
+
+    if (!username || !pin) return alert("يرجى إدخال بيانات الدخول كاملة.");
+
+    if (role === 'admin') {
+      let query = db.from('profiles').select('*').eq('username', username).eq('password', pin).eq('role', 'admin');
+      if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
+      const { data, error } = await query.limit(1);
+      if (error || !data || data.length === 0) return alert("بيانات مدير المدرسة غير صحيحة.");
+      
+      currentUser = data[0];
+      currentRole = 'admin';
+      const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
+      applySchoolTheme(sch);
+      initAdminDashboard();
+    } 
+    else if (role === 'teacher') {
+      let query = db.from('teachers').select('*').eq('username', username).eq('pin', pin);
+      if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
+      const { data, error } = await query.limit(1);
+      if (error || !data || data.length === 0) return alert("بيانات المعلم غير صحيحة.");
+      if (data[0].is_blocked) return alert("تم حظر حسابك، يرجى مراجعة إدارة المدرسة.");
+
+      currentUser = data[0];
+      currentRole = 'teacher';
+      const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
+      applySchoolTheme(sch);
+      initTeacherDashboard();
+    } 
+    else if (role === 'student') {
+      let query = db.from('students').select('*').eq('student_number', username).eq('pin', pin);
+      if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
+      const { data, error } = await query.limit(1);
+      if (error || !data || data.length === 0) return alert("رقم الطالب أو الرقم السري غير صحيح.");
+      if (data[0].is_blocked) return alert("حسابك موقوف حالياً، يرجى مراجعة إدارة المدرسة.");
+
+      currentUser = data[0];
+      currentRole = 'student';
+      const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
+      applySchoolTheme(sch);
+      initStudentDashboard();
+    }
+  }
+
+  function logout() {
+    cleanupMediaAndAudio();
+    currentUser = null; currentRole = null; currentSchool = null;
+    document.getElementById('adminView').classList.add('hidden');
+    document.getElementById('teacherView').classList.add('hidden');
+    document.getElementById('studentView').classList.add('hidden');
+    document.getElementById('authView').classList.remove('hidden');
+  }
+
+  // ==================== 2. لوحة المدير ====================
+  async function initAdminDashboard() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('adminView').classList.remove('hidden');
+
+    document.getElementById('adminSchoolName').textContent = currentSchool?.name || "المدرسة";
+    document.getElementById('adminUserName').textContent = currentUser.full_name || currentUser.username;
+    document.getElementById('adminSchoolIdBadge').textContent = "ID: " + currentUser.school_id;
+    if (currentSchool?.logo_url) {
+      document.getElementById('adminSchoolLogo').innerHTML = `<img src="${currentSchool.logo_url}" alt="logo">`;
+    }
+
+    document.getElementById('editAdminName').value = currentUser.full_name || "";
+    document.getElementById('editSchoolName').value = currentSchool?.name || "";
+    document.getElementById('editSchoolLogo').value = currentSchool?.logo_url || "";
+    document.getElementById('editSchoolColor').value = currentSchool?.main_color || "#0E7A5A";
+    document.getElementById('editOwnerCode').value = currentSchool?.owner_code || "";
+
+    await refreshAdminData();
+  }
+
+  async function refreshAdminData() {
+    const sid = currentUser.school_id;
+    const [stRes, tcRes, exRes, rsRes, alRes] = await Promise.all([
+      db.from('students').select('*').eq('school_id', sid).order('id', { ascending: false }),
+      db.from('teachers').select('*').eq('school_id', sid).order('id', { ascending: false }),
+      db.from('exams').select('*').eq('school_id', sid).order('id', { ascending: false }),
+      db.from('results').select('*').eq('school_id', sid).order('id', { ascending: false }),
+      db.from('proctoring_logs').select('*').eq('school_id', sid).order('id', { ascending: false })
+    ]);
+
+    cacheStudents = stRes.data || [];
+    cacheTeachers = tcRes.data || [];
+    cacheExams = exRes.data || [];
+    cacheResults = rsRes.data || [];
+    cacheAlerts = alRes.data || [];
+
+    document.getElementById('statStudents').textContent = cacheStudents.length;
+    document.getElementById('statTeachers').textContent = cacheTeachers.length;
+    document.getElementById('statExams').textContent = cacheExams.length;
+    document.getElementById('statResults').textContent = cacheResults.length;
+    document.getElementById('alertsCountBadge').textContent = cacheAlerts.length;
+
+    renderAdminAlerts();
+    renderAdminExams();
+    renderAdminStudents();
+    renderAdminTeachers();
+    populateResultFilters();
+    renderAdminResults();
+  }
+
+  function switchAdminTab(tab, btn) {
+    ['Home', 'Students', 'Teachers', 'Results', 'Profile'].forEach(t => {
+      document.getElementById('adminTab' + t).classList.add('hidden');
+    });
+    document.getElementById('adminTab' + tab).classList.remove('hidden');
+    document.querySelectorAll('#adminView .nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function renderAdminAlerts() {
+    const el = document.getElementById('adminAlertsList');
+    if (!cacheAlerts.length) { el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد تنبيهات خروج حالياً.</p>`; return; }
+    el.innerHTML = cacheAlerts.map(a => `
+      <div class="list-item">
+        <div class="list-item-header">
+          <div>
+            <strong>${a.student || 'طالب'}</strong> — <span style="color:var(--primary);">${a.exam || ''}</span>
+            <div style="font-size:12px; color:#B91C1C; margin-top:3px;">${a.msg || 'خروج من شاشة الامتحان'}</div>
+          </div>
+          <small style="color:var(--muted);">${a.created_at ? new Date(a.created_at).toLocaleTimeString('ar') : ''}</small>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-edit btn-sm" onclick="alert('الطالب: ${a.student}\\nالامتحان: ${a.exam}\\nالتفاصيل: ${a.msg}')">عرض</button>
+          <button class="btn btn-warn btn-sm" onclick="hideResultByStudentExam('${a.student}', '${a.exam}')">حجب نتيجته</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteAlert(${a.id})">حذف التنبيه</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function hideResultByStudentExam(studentName, examTitle) {
+    const { error } = await db.from('results').update({ is_hidden: true })
+      .eq('school_id', currentUser.school_id).eq('student', studentName).eq('exam', examTitle);
+    if (error) return alert(error.message);
+    alert("تم حجب نتيجة الطالب بنجاح.");
+    refreshAdminData();
+  }
+
+  async function deleteAlert(id) {
+    await db.from('proctoring_logs').delete().eq('id', id);
+    refreshAdminData();
+  }
+
+  function renderAdminExams() {
+    const el = document.getElementById('adminExamsList');
+    if (!cacheExams.length) { el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد امتحانات مسجلة.</p>`; return; }
+    el.innerHTML = cacheExams.map(ex => `
+      <div class="list-item">
+        <div class="list-item-header">
+          <div>
+            <strong>${ex.title}</strong>
+            <div style="font-size:12px; color:var(--muted);">الصف: ${ex.grade || '-'} • المادة: ${ex.sub || '-'} • المعلم: ${ex.teacher_name || '-'} • كاميرا: ${ex.require_camera ? 'نعم' : 'لا'} • ميكروفون: ${ex.require_microphone ? 'نعم' : 'لا'}</div>
+          </div>
+          <span class="badge ${ex.is_active ? 'badge-green' : 'badge-red'}">${ex.is_active ? 'نشط' : 'متوقف'}</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-edit btn-sm" onclick="viewExamQuestionsModal(${ex.id}, '${ex.title}')">عرض الأسئلة</button>
+          <button class="btn ${ex.is_active ? 'btn-warn' : 'btn-save'} btn-sm" onclick="toggleExamStatus(${ex.id}, ${!ex.is_active})">
+            ${ex.is_active ? 'إيقاف الامتحان' : 'تشغيل الامتحان'}
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="deleteExam(${ex.id})">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function viewExamQuestionsModal(examId, title) {
+    const { data } = await db.from('questions').select('*').eq('exam_id', examId);
+    document.getElementById('genericModalTitle').textContent = "أسئلة: " + title;
+    if (!data || !data.length) {
+      document.getElementById('genericModalBody').innerHTML = "<p>لا توجد أسئلة مضافة لهذا الامتحان بعد.</p>";
+    } else {
+      document.getElementById('genericModalBody').innerHTML = data.map((q, i) => `
+        <div class="list-item">
+          <strong>${i+1}. ${q.q}</strong>
+          <div style="font-size:12px; margin-top:4px;">
+            1) ${q.o1 || '-'} | 2) ${q.o2 || '-'} | 3) ${q.o3 || '-'} | 4) ${q.o4 || '-'}
+            <br><span class="badge badge-green">الإجابة الصحيحة رقم: ${(q.correct ?? 0) + 1}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    openModal('genericModal');
+  }
+
+  async function toggleExamStatus(id, newState) {
+    await db.from('exams').update({ is_active: newState }).eq('id', id);
+    refreshAdminData();
+    if (currentRole === 'teacher') loadTeacherData();
+  }
+
+  async function deleteExam(id) {
+    if (!confirm("هل أنت متأكد من حذف هذا الامتحان؟")) return;
+    await db.from('questions').delete().eq('exam_id', id);
+    await db.from('exams').delete().eq('id', id);
+    refreshAdminData();
+    if (currentRole === 'teacher') loadTeacherData();
+  }
+
+  function renderAdminStudents() {
+    const term = (document.getElementById('adminStudentSearch').value || '').toLowerCase();
+    const filtered = cacheStudents.filter(s =>
+      (s.name || '').toLowerCase().includes(term) ||
+      (s.student_number || '').toLowerCase().includes(term) ||
+      (s.grade || '').toLowerCase().includes(term)
+    );
+    const el = document.getElementById('adminStudentsList');
+    if (!filtered.length) { el.innerHTML = `<div class="card"><p style="color:var(--muted);">لا يوجد طلاب مطابقون.</p></div>`; return; }
+    el.innerHTML = filtered.map(s => `
+      <div class="card" style="padding:12px;">
+        <div class="list-item-header">
+          <div>
+            <strong>${s.name}</strong> <span class="badge badge-green">${s.grade || '-'}</span>
+            <div style="font-size:12px; color:var(--muted);">الرقم: ${s.student_number} • الرمز: ${s.pin}</div>
+          </div>
+          <span class="badge ${s.is_blocked ? 'badge-red' : 'badge-green'}">${s.is_blocked ? 'محظور' : 'نشط'}</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-save btn-sm" onclick="viewStudentResultsModal(${s.id}, '${s.name}')">نتائجه</button>
+          <button class="btn btn-edit btn-sm" onclick="openStudentFormModal(${s.id})">تعديل</button>
+          <button class="btn btn-warn btn-sm" onclick="toggleStudentBlock(${s.id}, ${!s.is_blocked})">${s.is_blocked ? 'فك حظر' : 'حظر'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openStudentFormModal(studentId = null) {
+    const st = studentId ? cacheStudents.find(x => x.id === studentId) : null;
+    document.getElementById('genericModalTitle').textContent = st ? "تعديل بيانات طالب" : "إضافة طالب جديد";
+    document.getElementById('genericModalBody').innerHTML = `
+      <label>اسم الطالب</label>
+      <input type="text" id="mStName" value="${st?.name || ''}" />
+      <label>الرقم المدرسي</label>
+      <input type="text" id="mStNum" value="${st?.student_number || ''}" />
+      <label>الصف الدراسي</label>
+      <input type="text" id="mStGrade" value="${st?.grade || ''}" placeholder="مثال: التاسع" />
+      <label>الرقم السري (PIN)</label>
+      <input type="text" id="mStPin" value="${st?.pin || Math.floor(1000 + Math.random()*9000)}" />
+      <button class="btn btn-save btn-block" onclick="saveStudentForm(${st ? st.id : 'null'})">حفظ الطالب</button>
+    `;
+    openModal('genericModal');
+  }
+
+  async function saveStudentForm(id) {
+    const payload = {
+      name: document.getElementById('mStName').value.trim(),
+      student_number: document.getElementById('mStNum').value.trim(),
+      grade: document.getElementById('mStGrade').value.trim(),
+      pin: document.getElementById('mStPin').value.trim(),
+      school_id: currentUser.school_id
+    };
+    if (!payload.name || !payload.student_number || !payload.pin) return alert("يرجى إكمال الاسم والرقم والرمز.");
+    if (id) {
+      await db.from('students').update(payload).eq('id', id);
+    } else {
+      await db.from('students').insert({ ...payload, is_blocked: false, must_change: false });
+    }
+    closeModal('genericModal');
+    refreshAdminData();
+  }
+
+  async function toggleStudentBlock(id, state) {
+    await db.from('students').update({ is_blocked: state }).eq('id', id);
+    refreshAdminData();
+  }
+
+  async function deleteStudent(id) {
+    if (!confirm("حذف الطالب نهائياً؟")) return;
+    await db.from('students').delete().eq('id', id);
+    refreshAdminData();
+  }
+
+  function viewStudentResultsModal(studentId, name) {
+    const list = cacheResults.filter(r => r.student_id === studentId || r.student === name);
+    document.getElementById('genericModalTitle').textContent = "نتائج الطالب: " + name;
+    document.getElementById('genericModalBody').innerHTML = list.length ? list.map(r => `
+      <div class="list-item">
+        <strong>${r.exam}</strong>: ${r.score} / ${r.total}
+        <span class="badge ${r.is_hidden ? 'badge-yellow' : 'badge-green'}">${r.is_hidden ? 'محجوبة' : 'ظاهرة'}</span>
+      </div>
+    `).join('') : "<p>لا توجد نتائج مسجلة لهذا الطالب.</p>";
+    openModal('genericModal');
+  }
+
+  function downloadStudentsTemplate() {
+    const ws = XLSX.utils.json_to_sheet([
+      { student_number: "202601", name: "أحمد محمد علي", grade: "التاسع", pin: "1234" }
+    ]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Students");
+    XLSX.writeFile(wb, "نموذج_الطلاب_امتحاني.xlsx");
+  }
+
+  function exportStudentsExcel() {
+    const rows = cacheStudents.map(s => ({
+      "الرقم المدرسي": s.student_number, "الاسم": s.name, "الصف": s.grade, "الرمز السري": s.pin, "الحالة": s.is_blocked ? "محظور" : "نشط"
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Students");
+    XLSX.writeFile(wb, "قائمة_الطلاب.xlsx");
+  }
+
+  function importStudentsExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const formatted = rows.map(r => ({
+        student_number: String(r.student_number || r["الرقم المدرسي"] || "").trim(),
+        name: String(r.name || r["الاسم"] || "").trim(),
+        grade: String(r.grade || r["الصف"] || "").trim(),
+        pin: String(r.pin || r["الرمز السري"] || "1234").trim(),
+        is_blocked: false,
+        must_change: false,
+        school_id: currentUser.school_id
+      })).filter(x => x.student_number && x.name);
+
+      if (!formatted.length) return alert("لم يتم العثور على بيانات صالحة في الملف.");
+      const { error } = await db.from('students').insert(formatted);
+      if (error) return alert("خطأ أثناء الاستيراد: " + error.message);
+      alert(`تم استيراد ${formatted.length} طالب بنجاح!`);
+      refreshAdminData();
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function renderAdminTeachers() {
+    const term = (document.getElementById('adminTeacherSearch').value || '').toLowerCase();
+    const filtered = cacheTeachers.filter(t =>
+      (t.name || '').toLowerCase().includes(term) ||
+      (t.username || '').toLowerCase().includes(term) ||
+      (t.sub || '').toLowerCase().includes(term)
+    );
+    const el = document.getElementById('adminTeachersList');
+    if (!filtered.length) { el.innerHTML = `<div class="card"><p style="color:var(--muted);">لا يوجد معلمون مطابقون.</p></div>`; return; }
+    el.innerHTML = filtered.map(t => `
+      <div class="card" style="padding:12px;">
+        <div class="list-item-header">
+          <div>
+            <strong>${t.name}</strong> <span class="badge badge-green">${t.sub || 'عام'}</span>
+            <div style="font-size:12px; color:var(--muted);">المستخدم: ${t.username} • الرمز: ${t.pin}</div>
+          </div>
+          <span class="badge ${t.is_blocked ? 'badge-red' : 'badge-green'}">${t.is_blocked ? 'محظور' : 'نشط'}</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-save btn-sm" onclick="viewTeacherExamsModal(${t.id}, '${t.name}')">امتحاناته</button>
+          <button class="btn btn-edit btn-sm" onclick="openTeacherFormModal(${t.id})">تعديل</button>
+          <button class="btn btn-warn btn-sm" onclick="toggleTeacherBlock(${t.id}, ${!t.is_blocked})">${t.is_blocked ? 'فك حظر' : 'حظر'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openTeacherFormModal(teacherId = null) {
+    const tc = teacherId ? cacheTeachers.find(x => x.id === teacherId) : null;
+    document.getElementById('genericModalTitle').textContent = tc ? "تعديل بيانات معلم" : "إضافة معلم جديد";
+    document.getElementById('genericModalBody').innerHTML = `
+      <label>اسم المعلم</label>
+      <input type="text" id="mTcName" value="${tc?.name || ''}" />
+      <label>اسم المستخدم للدخول</label>
+      <input type="text" id="mTcUser" value="${tc?.username || ''}" />
+      <label>المادة الدراسية</label>
+      <input type="text" id="mTcSub" value="${tc?.sub || ''}" />
+      <label>الرقم السري (PIN)</label>
+      <input type="text" id="mTcPin" value="${tc?.pin || '1234'}" />
+      <button class="btn btn-save btn-block" onclick="saveTeacherForm(${tc ? tc.id : 'null'})">حفظ المعلم</button>
+    `;
+    openModal('genericModal');
+  }
+
+  async function saveTeacherForm(id) {
+    const payload = {
+      name: document.getElementById('mTcName').value.trim(),
+      username: document.getElementById('mTcUser').value.trim(),
+      sub: document.getElementById('mTcSub').value.trim(),
+      pin: document.getElementById('mTcPin').value.trim(),
+      school_id: currentUser.school_id
+    };
+    if (!payload.name || !payload.username || !payload.pin) return alert("يرجى إكمال الحقول المطلوبة.");
+    if (id) {
+      await db.from('teachers').update(payload).eq('id', id);
+    } else {
+      await db.from('teachers').insert({ ...payload, is_blocked: false, must_change: false });
+    }
+    closeModal('genericModal');
+    refreshAdminData();
+  }
+
+  async function toggleTeacherBlock(id, state) {
+    await db.from('teachers').update({ is_blocked: state }).eq('id', id);
+    refreshAdminData();
+  }
+
+  async function deleteTeacher(id) {
+    if (!confirm("حذف المعلم نهائياً؟")) return;
+    await db.from('teachers').delete().eq('id', id);
+    refreshAdminData();
+  }
+
+  function viewTeacherExamsModal(teacherId, name) {
+    const list = cacheExams.filter(e => e.teacher_id === teacherId);
+    document.getElementById('genericModalTitle').textContent = "امتحانات المعلم: " + name;
+    document.getElementById('genericModalBody').innerHTML = list.length ? list.map(e => `
+      <div class="list-item"><strong>${e.title}</strong> (${e.grade || '-'}) — ${e.is_active ? 'نشط' : 'متوقف'}</div>
+    `).join('') : "<p>لا توجد امتحانات لهذا المعلم.</p>";
+    openModal('genericModal');
+  }
+
+  function downloadTeachersTemplate() {
+    const ws = XLSX.utils.json_to_sheet([
+      { name: "أ. سامي عبدالله", username: "sami_math", sub: "رياضيات", pin: "1234" }
+    ]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Teachers");
+    XLSX.writeFile(wb, "نموذج_المعلمين_امتحاني.xlsx");
+  }
+
+  function importTeachersExcel(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      const wb = XLSX.read(evt.target.result, { type: 'binary' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+      const formatted = rows.map(r => ({
+        name: String(r.name || r["الاسم"] || "").trim(),
+        username: String(r.username || r["اسم المستخدم"] || "").trim(),
+        sub: String(r.sub || r["المادة"] || "").trim(),
+        pin: String(r.pin || r["الرمز السري"] || "1234").trim(),
+        is_blocked: false,
+        must_change: false,
+        school_id: currentUser.school_id
+      })).filter(x => x.name && x.username);
+
+      if (!formatted.length) return alert("لم يتم العثور على بيانات صالحة.");
+      const { error } = await db.from('teachers').insert(formatted);
+      if (error) return alert("خطأ أثناء الاستيراد: " + error.message);
+      alert(`تم استيراد ${formatted.length} معلم بنجاح!`);
+      refreshAdminData();
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function populateResultFilters() {
+    const grades = [...new Set(cacheStudents.map(s => s.grade).filter(Boolean))];
+    const exams = [...new Set(cacheResults.map(r => r.exam).filter(Boolean))];
+    document.getElementById('adminResultGradeFilter').innerHTML = `<option value="">كل الصفوف</option>` + grades.map(g => `<option value="${g}">${g}</option>`).join('');
+    document.getElementById('adminResultExamFilter').innerHTML = `<option value="">كل الامتحانات</option>` + exams.map(e => `<option value="${e}">${e}</option>`).join('');
+  }
+
+  function renderAdminResults() {
+    const term = (document.getElementById('adminResultSearch').value || '').toLowerCase();
+    const gFilter = document.getElementById('adminResultGradeFilter').value;
+    const eFilter = document.getElementById('adminResultExamFilter').value;
+
+    const filtered = cacheResults.filter(r => {
+      const st = cacheStudents.find(s => s.id === r.student_id || s.student_number === r.student_number);
+      const matchText = (r.student || '').toLowerCase().includes(term) || (r.student_number || '').toLowerCase().includes(term);
+      const matchGrade = !gFilter || (st && st.grade === gFilter);
+      const matchExam = !eFilter || r.exam === eFilter;
+      return matchText && matchGrade && matchExam;
+    });
+
+    const el = document.getElementById('adminResultsList');
+    if (!filtered.length) { el.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد نتائج مطابقة.</p></div>`; return; }
+    el.innerHTML = filtered.map(r => `
+      <div class="card" style="padding:12px;">
+        <div class="list-item-header">
+          <div>
+            <strong>${r.student}</strong> (${r.student_number || '-'})
+            <div style="font-size:12px; color:var(--muted);">${r.exam} • الدرجة: <strong>${r.score} / ${r.total}</strong> • كاميرا: ${r.camera_verified ? '✅' : '—'} • ميكروفون: ${r.mic_verified ? '✅' : '—'} • صوت: ${Number(r.audio_alerts || 0)}</div>
+          </div>
+          <span class="badge ${r.is_hidden ? 'badge-yellow' : 'badge-green'}">${r.is_hidden ? 'محجوبة' : 'ظاهرة'}</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-warn btn-sm" onclick="toggleResultHide(${r.id}, ${!r.is_hidden})">${r.is_hidden ? 'إظهار النتيجة' : 'حجب النتيجة'}</button>
+          <button class="btn btn-edit btn-sm" onclick="printCertificate('${r.student}', '${r.exam}', ${r.score}, ${r.total})">🖨️ شهادة</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteResult(${r.id})">حذف</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function toggleResultHide(id, state) {
+    await db.from('results').update({ is_hidden: state }).eq('id', id);
+    refreshAdminData();
+  }
+
+  async function deleteResult(id) {
+    if (!confirm("حذف هذه النتيجة؟")) return;
+    await db.from('results').delete().eq('id', id);
+    refreshAdminData();
+  }
+
+  function exportResultsExcel() {
+    const rows = cacheResults.map(r => ({
+      "الرقم المدرسي": r.student_number, "اسم الطالب": r.student, "الامتحان": r.exam,
+      "الدرجة": r.score, "الدرجة الكلية": r.total,
+      "تحقق الكاميرا": r.camera_verified ? "نعم" : "لا",
+      "تحقق الميكروفون": r.mic_verified ? "نعم" : "لا",
+      "تنبيهات الصوت": Number(r.audio_alerts || 0),
+      "الحالة": r.is_hidden ? "محجوبة" : "ظاهرة"
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Results");
+    XLSX.writeFile(wb, "نتائج_الطلاب.xlsx");
+  }
+
+  function printCertificate(studentName, examTitle, score, total) {
+    const area = document.getElementById('printCertificateArea');
+    area.classList.remove('hidden');
+    area.innerHTML = `
+      <div style="border:6px double #0E7A5A; padding:30px; text-align:center; border-radius:20px;">
+        <h1 style="color:#0E7A5A; margin-bottom:6px;">${currentSchool?.name || 'منصة امتحاني'}</h1>
+        <h2>شهادة اجتياز اختبار</h2>
+        <p style="font-size:18px; margin:20px 0;">تشهد إدارة المدرسة بأن الطالب / <strong>${studentName}</strong></p>
+        <p style="font-size:16px;">قد أتم اختبار: <strong>${examTitle}</strong></p>
+        <p style="font-size:22px; color:#0E7A5A; font-weight:800; margin:20px 0;">الدرجة المستحقة: ${score} من ${total}</p>
+        <p style="font-size:13px; color:#6B7280;">تاريخ الإصدار: ${new Date().toLocaleDateString('ar')}</p>
+      </div>
+    `;
+    window.print();
+    area.classList.add('hidden');
+  }
+
+  async function saveAdminProfile() {
+    const fullName = document.getElementById('editAdminName').value.trim();
+    const newPass = document.getElementById('editAdminPass').value.trim();
+    const updates = { full_name: fullName };
+    if (newPass) updates.password = newPass;
+    await db.from('profiles').update(updates).eq('id', currentUser.id);
+    currentUser.full_name = fullName;
+    document.getElementById('adminUserName').textContent = fullName;
+    alert("تم تحديث بيانات المدير بنجاح.");
+  }
+
+  async function saveSchoolSettings() {
+    const name = document.getElementById('editSchoolName').value.trim();
+    const logo_url = document.getElementById('editSchoolLogo').value.trim();
+    const main_color = document.getElementById('editSchoolColor').value;
+    const owner_code = document.getElementById('editOwnerCode').value.trim();
+
+    await db.from('schools').update({ name, logo_url, main_color, owner_code }).eq('id', currentSchool.id);
+    currentSchool = { ...currentSchool, name, logo_url, main_color, owner_code };
+    applySchoolTheme(currentSchool);
+    document.getElementById('adminSchoolName').textContent = name;
+    alert("تم حفظ إعدادات المدرسة.");
+  }
+
+  function exportFullBackup() {
+    const backup = {
+      exported_at: new Date().toISOString(),
+      school: currentSchool,
+      students: cacheStudents,
+      teachers: cacheTeachers,
+      exams: cacheExams,
+      results: cacheResults
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_school_${currentSchool.id}.json`;
+    a.click();
+  }
+
+  function importFullBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try {
+        const data = JSON.parse(evt.target.result);
+        const sid = currentUser.school_id;
+        if (data.students?.length) {
+          const cleanSt = data.students.map(({ id, created_at, ...rest }) => ({ ...rest, school_id: sid }));
+          await db.from('students').insert(cleanSt);
+        }
+        if (data.teachers?.length) {
+          const cleanTc = data.teachers.map(({ id, created_at, ...rest }) => ({ ...rest, school_id: sid }));
+          await db.from('teachers').insert(cleanTc);
+        }
+        alert("تم استيراد النسخة الاحتياطية بنجاح!");
+        refreshAdminData();
+      } catch (err) {
+        alert("ملف النسخة الاحتياطية غير صالح.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // ==================== 3. لوحة المعلم ====================
+  async function initTeacherDashboard() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('teacherView').classList.remove('hidden');
+
+    document.getElementById('teacherNameDisplay').textContent = currentUser.name;
+    document.getElementById('teacherSchoolName').textContent = currentSchool?.name || "المدرسة";
+    document.getElementById('teacherSubDisplay').textContent = currentUser.sub || "عام";
+    document.getElementById('tProfName').textContent = currentUser.name;
+    document.getElementById('tProfUser').textContent = currentUser.username;
+    document.getElementById('tProfSub').textContent = currentUser.sub || "-";
+
+    await loadTeacherData();
+  }
+
+  function switchTeacherTab(tab, btn) {
+    ['Home', 'Questions', 'Results', 'Profile'].forEach(t => document.getElementById('teacherTab' + t).classList.add('hidden'));
+    document.getElementById('teacherTab' + tab).classList.remove('hidden');
+    document.querySelectorAll('#teacherView .nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function loadTeacherData() {
+    const [exRes, qRes, rRes, aRes] = await Promise.all([
+      db.from('exams').select('*').eq('teacher_id', currentUser.id).order('id', { ascending: false }),
+      db.from('questions').select('*').eq('teacher_id', currentUser.id),
+      db.from('results').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false }),
+      db.from('proctoring_logs').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false })
+    ]);
+
+    const myExams = exRes.data || [];
+    const myQuestions = qRes.data || [];
+    const myExamTitles = myExams.map(e => e.title);
+    const myResults = (rRes.data || []).filter(r => myExamTitles.includes(r.exam));
+    const myAlerts = (aRes.data || []).filter(a => myExamTitles.includes(a.exam));
+
+    document.getElementById('tStatExams').textContent = myExams.length;
+    document.getElementById('tStatQuestions').textContent = myQuestions.length;
+    document.getElementById('tStatResults').textContent = myResults.length;
+
+    document.getElementById('teacherExamsList').innerHTML = myExams.length ? myExams.map(ex => `
+      <div class="list-item">
+        <div class="list-item-header">
+          <div>
+            <strong>${ex.title}</strong>
+            <div style="font-size:12px; color:var(--muted);">الصف: ${ex.grade || '-'} • المدة: ${ex.time} د • كاميرا: ${ex.require_camera ? 'نعم' : 'لا'} • ميكروفون: ${ex.require_microphone ? 'نعم' : 'لا'}</div>
+          </div>
+          <span class="badge ${ex.is_active ? 'badge-green' : 'badge-red'}">${ex.is_active ? 'نشط' : 'مسودة/متوقف'}</span>
+        </div>
+        <div class="actions-row">
+          <button class="btn ${ex.is_active ? 'btn-warn' : 'btn-save'} btn-sm" onclick="toggleExamStatus(${ex.id}, ${!ex.is_active})">${ex.is_active ? 'إيقاف' : 'نشر وتشغيل'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteExam(${ex.id})">حذف</button>
+        </div>
+      </div>
+    `).join('') : "<p style='color:var(--muted);'>لم تقم بإنشاء أي اختبار بعد.</p>";
+
+    const sel = document.getElementById('teacherSelectedExam');
+    sel.innerHTML = myExams.map(e => `<option value="${e.id}">${e.title} (${e.grade || '-'})</option>`).join('');
+    if (myExams.length) loadTeacherExamQuestions();
+
+    document.getElementById('teacherResultsList').innerHTML = myResults.length ? myResults.map(r => `
+      <div class="list-item"><strong>${r.student}</strong> — ${r.exam}: <strong>${r.score} / ${r.total}</strong> <span style="font-size:12px; color:var(--muted);">• تنبيهات صوت: ${Number(r.audio_alerts || 0)}</span></div>
+    `).join('') : "<p style='color:var(--muted);'>لا توجد نتائج بعد.</p>";
+
+    document.getElementById('teacherAlertsList').innerHTML = myAlerts.length ? myAlerts.map(a => `
+      <div class="list-item"><strong>${a.student}</strong> (${a.exam}): <span style="color:#B91C1C;">${a.msg}</span></div>
+    `).join('') : "<p style='color:var(--muted);'>لا توجد تنبيهات.</p>";
+  }
+
+  async function createTeacherExam() {
+    const title = document.getElementById('newExamTitle').value.trim();
+    const grade = document.getElementById('newExamGrade').value.trim();
+    const time = Number(document.getElementById('newExamTime').value) || 30;
+    if (!title || !grade) return alert("أدخل عنوان الاختبار والصف الدراسي.");
+
+    const reqCam = Boolean(document.getElementById('newExamRequireCamera').checked);
+    const reqMic = Boolean(document.getElementById('newExamRequireMic').checked);
+    const needsVerify = Boolean(document.getElementById('newExamVerify').checked) || reqCam || reqMic;
+
+    const { error } = await db.from('exams').insert({
+      title,
+      sub: currentUser.sub || "عام",
+      grade,
+      time,
+      teacher_id: currentUser.id,
+      teacher_name: currentUser.name,
+      school_id: currentUser.school_id,
+      is_active: document.getElementById('newExamActive').checked,
+      require_camera: reqCam,
+      require_microphone: reqMic,
+      shuffle_questions: document.getElementById('newExamShuffleQ').checked,
+      shuffle_options: document.getElementById('newExamShuffleO').checked,
+      show_result: document.getElementById('newExamShowRes').checked,
+      allow_back: document.getElementById('newExamAllowBack').checked,
+      generation_mode: needsVerify ? 'verified' : 'standard'
+    });
+
+    if (error) return alert(error.message);
+    document.getElementById('newExamTitle').value = "";
+    alert("تم حفظ الاختبار بنجاح!");
+    loadTeacherData();
+  }
+
+  async function loadTeacherExamQuestions() {
+    const examId = document.getElementById('teacherSelectedExam').value;
+    if (!examId) return;
+    const { data } = await db.from('questions').select('*').eq('exam_id', examId).order('id', { ascending: true });
+    document.getElementById('teacherQuestionsList').innerHTML = (data && data.length) ? data.map((q, i) => `
+      <div class="list-item">
+        <div class="list-item-header">
+          <strong>${i+1}. ${q.q}</strong>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${q.id})">حذف</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+          أ) ${q.o1} • ب) ${q.o2} • ج) ${q.o3 || '-'} • د) ${q.o4 || '-'}
+        </div>
+      </div>
+    `).join('') : "<p style='color:var(--muted);'>لا توجد أسئلة في هذا الاختبار بعد.</p>";
+  }
+
+  function previewRephrasedQuestion() {
+    const raw = document.getElementById('qText').value.trim();
+    if (!raw) return alert("اكتب نص السؤال أولاً لإعادة صياغته.");
+    let polished = raw.replace(/\s+/g, ' ');
+    if (!polished.endsWith('؟') && !polished.endsWith('?')) polished += '؟';
+    polished = "اختر الإجابة الصحيحة مما يلي: " + polished;
+    document.getElementById('rephrasedText').value = polished;
+    document.getElementById('rephrasePreviewBox').classList.remove('hidden');
+  }
+
+  async function approveAndSaveRephrased() {
+    document.getElementById('qText').value = document.getElementById('rephrasedText').value.trim();
+    document.getElementById('rephrasePreviewBox').classList.add('hidden');
+    await saveDirectQuestion();
+  }
+
+  async function saveDirectQuestion() {
+    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    const q = document.getElementById('qText').value.trim();
+    const o1 = document.getElementById('qO1').value.trim();
+    const o2 = document.getElementById('qO2').value.trim();
+    const o3 = document.getElementById('qO3').value.trim();
+    const o4 = document.getElementById('qO4').value.trim();
+    const correct = Number(document.getElementById('qCorrect').value);
+
+    if (!examId || !q || !o1 || !o2) return alert("يرجى اختيار الاختبار وكتابة السؤال وخيارين على الأقل.");
+
+    const { error } = await db.from('questions').insert({
+      exam_id: examId, q, o1, o2, o3, o4, correct,
+      teacher_id: currentUser.id, school_id: currentUser.school_id
+    });
+    if (error) return alert(error.message);
+
+    ['qText', 'qO1', 'qO2', 'qO3', 'qO4'].forEach(id => document.getElementById(id).value = "");
+    loadTeacherExamQuestions();
+    loadTeacherData();
+  }
+
+  async function deleteQuestion(id) {
+    await db.from('questions').delete().eq('id', id);
+    loadTeacherExamQuestions();
+    loadTeacherData();
+  }
+
+  async function readLessonFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const fileName = (file.name || "").toLowerCase();
+    const mimeType = (file.type || "").toLowerCase();
+    const targetBox = document.getElementById('lessonSourceText');
+
+    try {
+      if (
+        fileName.endsWith('.xlsx') ||
+        fileName.endsWith('.xls') ||
+        fileName.endsWith('.csv') ||
+        mimeType.includes('spreadsheet') ||
+        mimeType.includes('excel')
+      ) {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+        const textFromSheet = rows
+          .map(r => (r || []).filter(cell => cell !== undefined && cell !== null && String(cell).trim() !== "").join(" - "))
+          .filter(line => line.trim().length > 0)
+          .join("\n");
+
+        targetBox.value = textFromSheet || `تم استيراد ملف الجدول: ${file.name}. أضف أو عدّل النص هنا لتوليد الأسئلة.`;
+        return;
+      }
+
+      if (mimeType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName)) {
+        targetBox.value = `ملف صورة مرفق: ${file.name}. اكتب أو الصق ملخص محتوى الصورة هنا ثم اضغط «توليد مسودة أسئلة للمراجعة».`;
+        return;
+      }
+
+      const rawText = await file.text();
+      const printableMatches = rawText.match(/[A-Za-z0-9\u0600-\u06FF\s\.,؛،؟!؟\-:()]{15,}/g);
+      const cleaned = printableMatches
+        ? printableMatches.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 15).slice(0, 25).join("\n")
+        : "";
+
+      if (cleaned && !fileName.endsWith('.docx')) {
+        targetBox.value = cleaned;
+      } else {
+        targetBox.value = `تم إرفاق الملف (${file.name}). أضف أو الصق فقرات الدرس هنا لتوليد مسودة أسئلة للمراجعة.`;
+      }
+    } catch (err) {
+      targetBox.value = `تم اختيار الملف (${file.name}). يمكنك إدخال أو تعديل نص الدرس هنا لتوليد الأسئلة.`;
+    }
+  }
+
+  function generateDraftQuestionsFromLesson() {
+    const text = document.getElementById('lessonSourceText').value.trim();
+    if (!text) return alert("أدخل نص الدرس أو ارفع ملفاً أولاً.");
+    const lines = text.split(/[\.\n]+/).map(l => l.trim()).filter(l => l.length > 10).slice(0, 5);
+    if (!lines.length) return alert("النص قصير جداً لاستخراج أسئلة.");
+
+    generatedDrafts = lines.map((line) => ({
+      q: `بناءً على المحتوى: ما صحة العبارة التالية: "${line}"؟`,
+      o1: "عبارة صحيحة وفق المحتوى",
+      o2: "عبارة غير صحيحة",
+      o3: "تنطبق جزئياً فقط",
+      o4: "غير وارد في المحتوى",
+      correct: 0
+    }));
+
+    document.getElementById('generatedDraftsList').innerHTML = generatedDrafts.map((d, i) => `
+      <div class="list-item">
+        <label>سؤال مقترح ${i+1} (قابل للتعديل قبل الموافقة):</label>
+        <input type="text" id="draftQ_${i}" value="${d.q}" />
+        <button class="btn btn-save btn-sm" onclick="approveDraftQuestion(${i})">✅ اعتماد وإضافة للاختبار</button>
+      </div>
+    `).join('');
+  }
+
+  async function approveDraftQuestion(idx) {
+    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    if (!examId) return alert("اختر اختباراً أولاً.");
+    const d = generatedDrafts[idx];
+    const editedQ = document.getElementById(`draftQ_${idx}`).value.trim();
+    await db.from('questions').insert({
+      exam_id: examId, q: editedQ, o1: d.o1, o2: d.o2, o3: d.o3, o4: d.o4, correct: d.correct,
+      teacher_id: currentUser.id, school_id: currentUser.school_id
+    });
+    alert("تم اعتماد السؤال وإضافته للاختبار!");
+    loadTeacherExamQuestions();
+  }
+
+  async function updateTeacherPin() {
+    const pin = document.getElementById('tNewPin').value.trim();
+    if (!pin) return alert("أدخل الرمز الجديد.");
+    await db.from('teachers').update({ pin, must_change: false }).eq('id', currentUser.id);
+    alert("تم تحديث الرقم السري بنجاح.");
+  }
+
+  // ==================== 4. لوحة الطالب والامتحان ====================
+  async function initStudentDashboard() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('studentView').classList.remove('hidden');
+
+    document.getElementById('studentNameDisplay').textContent = currentUser.name;
+    document.getElementById('studentSchoolName').textContent = currentSchool?.name || "المدرسة";
+    document.getElementById('studentGradeDisplay').textContent = currentUser.grade || "-";
+    document.getElementById('studentNumBadge').textContent = "#" + currentUser.student_number;
+    document.getElementById('sProfName').textContent = currentUser.name;
+    document.getElementById('sProfNum').textContent = currentUser.student_number;
+    document.getElementById('sProfGrade').textContent = currentUser.grade || "-";
+
+    await loadStudentData();
+  }
+
+  function switchStudentTab(tab, btn) {
+    ['Home', 'Results', 'Profile'].forEach(t => document.getElementById('studentTab' + t).classList.add('hidden'));
+    document.getElementById('studentTab' + tab).classList.remove('hidden');
+    document.querySelectorAll('#studentBottomNav .nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function loadStudentData() {
+    const [exRes, resRes] = await Promise.all([
+      db.from('exams').select('*').eq('school_id', currentUser.school_id).eq('is_active', true),
+      db.from('results').select('*').eq('student_id', currentUser.id).order('id', { ascending: false })
+    ]);
+
+    const exams = (exRes.data || []).filter(e => !e.grade || e.grade === currentUser.grade);
+    document.getElementById('studentExamsList').innerHTML = exams.length ? exams.map(ex => `
+      <div class="list-item">
+        <div class="list-item-header">
+          <div>
+            <strong>${ex.title}</strong>
+            <div style="font-size:12px; color:var(--muted);">المادة: ${ex.sub || '-'} • المدة: ${ex.time} دقيقة</div>
+            ${(ex.generation_mode === 'verified' || ex.require_camera || ex.require_microphone) ? '<span class="badge badge-yellow" style="margin-top:4px;">📸 يتطلب تحقق الكاميرا والصوت</span>' : ''}
+          </div>
+          <button class="btn btn-save btn-sm" onclick='prepareStartExam(${JSON.stringify(ex)})'>بدء الامتحان</button>
+        </div>
+      </div>
+    `).join('') : "<p style='color:var(--muted);'>لا توجد امتحانات متاحة لصفك حالياً.</p>";
+
+    const results = resRes.data || [];
+    document.getElementById('studentResultsList').innerHTML = results.length ? results.map(r => `
+      <div class="list-item">
+        <strong>${r.exam}</strong>
+        ${r.is_hidden
+          ? `<div style="margin-top:6px; padding:8px; background:#FEF3C7; color:#92400E; border-radius:10px; font-size:13px; font-weight:700;">
+               ⚠️ النتيجة محجوبة حالياً، يرجى مراجعة إدارة المدرسة.
+             </div>`
+          : `<div style="margin-top:6px; font-size:15px; color:var(--primary); font-weight:800;">
+               الدرجة: ${r.score} / ${r.total}
+               <button class="btn btn-outline btn-sm" style="float:left;" onclick="printCertificate('${currentUser.name}', '${r.exam}', ${r.score}, ${r.total})">طباعة شهادة</button>
+             </div>`
+        }
+      </div>
+    `).join('') : "<p style='color:var(--muted);'>لم تؤدِّ أي امتحان بعد.</p>";
+  }
+
+  function prepareStartExam(exam) {
+    pendingExamToStart = exam;
+    cameraVerifiedBool = false;
+    micVerifiedBool = false;
+    audioAlertCounter = 0;
+
+    const needsCam = Boolean(exam.require_camera);
+    const needsMic = Boolean(exam.require_microphone);
+    const needsVerify = exam.generation_mode === 'verified' || needsCam || needsMic;
+
+    if (needsVerify) {
+      cameraVerifiedStatus = "pending";
+      document.getElementById('confirmStartExamBtn').disabled = true;
+      document.getElementById('verifyRequirementHint').textContent =
+        (needsCam || needsMic)
+          ? `المطلوب في هذا الاختبار: ${needsCam ? 'الكاميرا' : ''}${(needsCam && needsMic) ? ' و ' : ''}${needsMic ? 'الميكروفون' : ''}.`
+          : "طلبت الإدارة أو المعلم التحقق عبر الكاميرا والميكروفون قبل بدء هذا الامتحان.";
+      document.getElementById('verifyStatusText').textContent = "اضغط على تفعيل الكاميرا والميكروفون للمتابعة";
+      openModal('preVerifyModal');
+    } else {
+      cameraVerifiedStatus = "not_required";
+      startExamSession(exam);
+    }
+  }
+
+  async function requestCameraAndMic() {
+    const exam = pendingExamToStart || activeExam || {};
+    const wantVideo = Boolean(exam.require_camera);
+    const wantAudio = Boolean(exam.require_microphone) || exam.generation_mode === 'verified';
+    const statusEl = document.getElementById('verifyStatusText');
+    const startBtn = document.getElementById('confirmStartExamBtn');
+
+    cameraVerifiedBool = false;
+    micVerifiedBool = false;
+    cleanupMediaAndAudio();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.textContent = "المتصفح أو بيئة المعاينة لا تدعم mediaDevices؛ يمكنك المتابعة للاختبار.";
+      if (startBtn) startBtn.disabled = false;
+      return;
+    }
+
+    if (wantAudio) {
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        micVerifiedBool = audioStream.getAudioTracks().length > 0;
+        mediaStream = audioStream;
+      } catch (audioErr) {
+        micVerifiedBool = false;
+      }
+    }
+
+    if (wantVideo) {
+      try {
+        const videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        cameraVerifiedBool = videoStream.getVideoTracks().length > 0;
+        const videoEl = document.getElementById('verifyVideo');
+        if (videoEl && cameraVerifiedBool) {
+          videoEl.srcObject = videoStream;
+          videoEl.play().catch(() => {});
+        }
+        if (mediaStream) {
+          videoStream.getVideoTracks().forEach(track => mediaStream.addTrack(track));
+        } else {
+          mediaStream = videoStream;
+        }
+      } catch (videoErr) {
+        cameraVerifiedBool = false;
+      }
+    }
+
+    if (!cameraVerifiedBool && !micVerifiedBool) {
+      if (statusEl) {
+        statusEl.textContent = "تعذر فتح الكاميرا والصوت داخل المعاينة؛ يمكنك المحاولة أو المتابعة للاختبار.";
+      }
+      if (startBtn) startBtn.disabled = false;
+      return;
+    }
+
+    cameraVerifiedStatus = (cameraVerifiedBool && micVerifiedBool)
+      ? "camera_and_mic_verified"
+      : (cameraVerifiedBool ? "camera_verified" : "mic_verified");
+
+    if (statusEl) {
+      statusEl.textContent = `✅ تم التحقق (${cameraVerifiedBool ? 'الكاميرا مفعلة' : 'الكاميرا غير متاحة'} • ${micVerifiedBool ? 'الميكروفون مفعل' : 'الميكروفون غير مفعل'})`;
+    }
+    if (startBtn) startBtn.disabled = false;
+  }
+
+  function closePreVerify() {
+    cleanupMediaAndAudio();
+    closeModal('preVerifyModal');
+  }
+
+  function confirmVerifiedAndStart() {
+    closeModal('preVerifyModal');
+    startExamSession(pendingExamToStart);
+  }
+
+  async function startExamSession(exam) {
+    const { data: qs } = await db.from('questions').select('*').eq('exam_id', exam.id);
+    if (!qs || !qs.length) return alert("هذا الامتحان لا يحتوي على أسئلة بعد.");
+
+    activeExam = exam;
+    activeQuestions = exam.shuffle_questions ? [...qs].sort(() => Math.random() - 0.5) : qs;
+    studentAnswersMap = {};
+    currentQIndex = 0;
+    exitCounter = 0;
+    audioAlertCounter = 0;
+    const audioBadge = document.getElementById('examAudioAlertCount');
+    if (audioBadge) audioBadge.textContent = "0";
+    remainingSeconds = (exam.time || 30) * 60;
+
+    const { data: attempt } = await db.from('exam_attempts').insert({
+      student: currentUser.name,
+      student_id: currentUser.id,
+      exam: exam.title,
+      exam_id: exam.id,
+      status: 'in_progress',
+      current_question: 1,
+      exit_count: 0,
+      audio_alerts: 0,
+      camera_status: cameraVerifiedStatus,
+      last_seen: new Date().toISOString()
+    }).select().single();
+
+    currentAttemptId = attempt?.id || null;
+
+    document.getElementById('studentTabHome').classList.add('hidden');
+    document.getElementById('studentBottomNav').classList.add('hidden');
+    document.getElementById('studentExamRoom').classList.remove('hidden');
+
+    if (mediaStream && mediaStream.getVideoTracks().length > 0) {
+      document.getElementById('liveMonitorPreview').classList.remove('hidden');
+      document.getElementById('examLiveVideo').srcObject = mediaStream;
+    } else {
+      document.getElementById('liveMonitorPreview').classList.add('hidden');
+    }
+
+    if (mediaStream && mediaStream.getAudioTracks().length > 0) {
+      startAudioLevelMonitor(mediaStream, exam);
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityProctoring);
+    startExamTimer();
+    renderCurrentQuestion();
+  }
+
+  async function handleVisibilityProctoring() {
+    if (document.hidden && activeExam) {
+      exitCounter++;
+      document.getElementById('examExitCount').textContent = exitCounter;
+      if (currentAttemptId) {
+        await db.from('exam_attempts').update({ exit_count: exitCounter, last_seen: new Date().toISOString() }).eq('id', currentAttemptId);
+      }
+      await db.from('proctoring_logs').insert({
+        student: currentUser.name,
+        exam: activeExam.title,
+        msg: `خروج الطالب من شاشة الامتحان (المرة رقم ${exitCounter})`,
+        school_id: currentUser.school_id
+      });
+    }
+  }
+
+  function startExamTimer() {
+    clearInterval(examTimerInterval);
+    examTimerInterval = setInterval(() => {
+      remainingSeconds--;
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('examTimerText').textContent = `${m}:${s}`;
+      if (remainingSeconds <= 0) finishExam(true);
+    }, 1000);
+  }
+
+  function renderCurrentQuestion() {
+    const q = activeQuestions[currentQIndex];
+    document.getElementById('currentQuestionTitle').textContent = `سؤال ${currentQIndex + 1} من ${activeQuestions.length}: ${q.q}`;
+    const opts = [
+      { idx: 0, text: q.o1 }, { idx: 1, text: q.o2 }, { idx: 2, text: q.o3 }, { idx: 3, text: q.o4 }
+    ].filter(o => o.text);
+
+    document.getElementById('currentQuestionOptions').innerHTML = opts.map(o => `
+      <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${q.id}, ${o.idx})">
+        ${o.text}
+      </div>
+    `).join('');
+
+    document.getElementById('prevQBtn').disabled = (currentQIndex === 0 || activeExam.allow_back === false);
+    document.getElementById('nextQBtn').textContent = (currentQIndex === activeQuestions.length - 1) ? "المراجعة" : "التالي";
+  }
+
+  async function selectOption(qId, optIdx) {
+    studentAnswersMap[qId] = optIdx;
+    renderCurrentQuestion();
+    if (currentAttemptId) {
+      await db.from('exam_attempts').update({ current_question: currentQIndex + 1, last_seen: new Date().toISOString() }).eq('id', currentAttemptId);
+    }
+  }
+
+  function prevQuestion() { if (currentQIndex > 0) { currentQIndex--; renderCurrentQuestion(); } }
+  function nextQuestion() { if (currentQIndex < activeQuestions.length - 1) { currentQIndex++; renderCurrentQuestion(); } }
+
+  async function finishExam(isAuto) {
+    if (!isAuto && !confirm("هل أنت متأكد من تسليم إجاباتك النهائية؟")) return;
+    clearInterval(examTimerInterval);
+    document.removeEventListener('visibilitychange', handleVisibilityProctoring);
+    cleanupMediaAndAudio();
+
+    let score = 0;
+    const answersRows = activeQuestions.map(q => {
+      const chosen = studentAnswersMap[q.id] !== undefined ? studentAnswersMap[q.id] : -1;
+      if (chosen === q.correct) score++;
+      return { attempt_id: currentAttemptId, question_id: q.id, answer: chosen };
+    });
+
+    if (currentAttemptId && answersRows.length) {
+      await db.from('student_answers').insert(answersRows);
+      await db.from('exam_attempts').update({
+        status: 'completed',
+        audio_alerts: Number(audioAlertCounter || 0),
+        last_seen: new Date().toISOString()
+      }).eq('id', currentAttemptId);
+    }
+
+    await db.from('results').insert({
+      student: currentUser.name,
+      student_id: currentUser.id,
+      student_number: currentUser.student_number,
+      exam: activeExam.title,
+      exam_id: activeExam.id,
+      score,
+      total: activeQuestions.length,
+      camera_verified: Boolean(cameraVerifiedBool),
+      mic_verified: Boolean(micVerifiedBool),
+      audio_alerts: Number(audioAlertCounter || 0),
+      is_hidden: activeExam.show_result === false,
+      school_id: currentUser.school_id
+    });
+
+    activeExam = null;
+    document.getElementById('studentExamRoom').classList.add('hidden');
+    document.getElementById('studentBottomNav').classList.remove('hidden');
+    document.getElementById('studentTabResults').classList.remove('hidden');
+    await loadStudentData();
+    alert("تم تسليم الامتحان بنجاح!");
+  }
+
+  async function updateStudentPin() {
+    const pin = document.getElementById('sNewPin').value.trim();
+    if (!pin) return alert("أدخل الرقم السري الجديد.");
+    await db.from('students').update({ pin, must_change: false }).eq('id', currentUser.id);
+    alert("تم تحديث الرقم السري بنجاح.");
+  }
+</script>
+</body>
+</html>
