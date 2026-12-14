@@ -27,7 +27,7 @@
     * { box-sizing: border-box; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 82px; }
     .hidden { display: none !important; }
-    
+
     /* الهيدر */
     .app-header {
       background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -71,7 +71,7 @@
       font-size: 14px; margin-bottom: 10px; background: #F9FAFB; outline: none; transition: 0.2s;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
-    
+
     .btn {
       border: none; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -213,8 +213,16 @@
       <div class="stat-box"><span class="stat-num" id="statResults">0</span><span class="stat-label">النتائج</span></div>
     </div>
 
-    <!-- تبويب الرئيسية للمدير (الامتحانات + التنبيهات) -->
+    <!-- تبويب الرئيسية للمدير (الامتحانات + التنبيهات + جلسات البث) -->
     <div id="adminTabHome">
+      <div class="card">
+        <div class="card-title">
+          <span>📹 جلسات البث والتحكم بالكاميرا</span>
+          <span class="badge badge-green" id="adminLiveSessionsCount">0</span>
+        </div>
+        <div id="adminProctorSessionsList"></div>
+      </div>
+
       <div class="card">
         <div class="card-title">
           <span>🚨 تنبيهات المراقبة والخروج</span>
@@ -438,6 +446,10 @@
     <!-- تبويب النتائج والمراقبة للمعلم -->
     <div id="teacherTabResults" class="hidden">
       <div class="card">
+        <div class="card-title"><span>📹 جلسات البث والتحكم بالكاميرا</span></div>
+        <div id="teacherProctorSessionsList"></div>
+      </div>
+      <div class="card">
         <div class="card-title"><span>🚨 تنبيهات المراقبة لطلابي</span></div>
         <div id="teacherAlertsList"></div>
       </div>
@@ -617,6 +629,7 @@
   let cacheExams = [];
   let cacheResults = [];
   let cacheAlerts = [];
+  let cacheSessions = [];
 
   // حالة الامتحان الجاري للطالب
   let activeExam = null;
@@ -637,6 +650,12 @@
   let cameraVerifiedStatus = "skipped";
   let pendingExamToStart = null;
   let generatedDrafts = [];
+
+  // حالة جلسة المراقبة في جدول proctoring_sessions
+  let proctorSessionRow = null;
+  let proctorRealtimeChannel = null;
+  let proctorHeartbeatTimer = null;
+  let supervisorSessionsChannel = null;
 
   // ==================== أدوات مساعدة عامة ====================
   function applySchoolTheme(school) {
@@ -714,6 +733,184 @@
     } catch (_) {}
   }
 
+  // ==================== ربط proctoring_sessions والتحكم بالكاميرا ====================
+  async function registerAndListenProctorSession(examObj) {
+    if (!currentUser || !examObj) return;
+    cleanupProctorSession();
+
+    const hasVideo = Boolean(mediaStream && mediaStream.getVideoTracks().length > 0);
+    const hasAudio = Boolean(mediaStream && mediaStream.getAudioTracks().length > 0);
+    const roomName = `exam_${examObj.id}_student_${currentUser.id}`;
+
+    const { data, error } = await db
+      .from('proctoring_sessions')
+      .upsert(
+        {
+          exam_id: String(examObj.id),
+          student_id: String(currentUser.id),
+          school_id: currentUser.school_id ? String(currentUser.school_id) : null,
+          room_name: roomName,
+          is_live: hasVideo || hasAudio,
+          camera_enabled: hasVideo,
+          mic_enabled: hasAudio,
+          stream_status: hasVideo ? 'live' : 'camera_paused',
+          reason_camera_off: hasVideo ? null : 'no_camera',
+          last_seen: new Date().toISOString()
+        },
+        { onConflict: 'exam_id,student_id' }
+      )
+      .select()
+      .single();
+
+    if (error || !data) {
+      console.warn('تعذر تسجيل جلسة المراقبة:', error?.message);
+      return;
+    }
+
+    proctorSessionRow = data;
+
+    proctorHeartbeatTimer = setInterval(async () => {
+      if (!proctorSessionRow || !activeExam) return;
+      await db
+        .from('proctoring_sessions')
+        .update({ last_seen: new Date().toISOString() })
+        .eq('id', proctorSessionRow.id)
+        .catch(() => {});
+    }, 8000);
+
+    proctorRealtimeChannel = db
+      .channel(`proctor-session-${proctorSessionRow.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'proctoring_sessions',
+          filter: `id=eq.${proctorSessionRow.id}`
+        },
+        (payload) => {
+          const row = payload.new;
+          proctorSessionRow = row;
+          applyRemoteCameraCommand(row.camera_enabled !== false);
+        }
+      )
+      .subscribe();
+  }
+
+  function applyRemoteCameraCommand(enableCam) {
+    if (mediaStream && mediaStream.getVideoTracks().length > 0) {
+      mediaStream.getVideoTracks().forEach((track) => {
+        track.enabled = Boolean(enableCam);
+      });
+    }
+
+    const previewBox = document.getElementById('liveMonitorPreview');
+    const badgeEl = document.getElementById('proctorBadge');
+
+    if (!enableCam) {
+      if (previewBox) previewBox.classList.add('hidden');
+      if (badgeEl) badgeEl.textContent = '📷 الكاميرا متوقفة (ضعف نت) — الامتحان مستمر';
+    } else {
+      if (mediaStream && mediaStream.getVideoTracks().length > 0 && previewBox) {
+        previewBox.classList.remove('hidden');
+      }
+      if (badgeEl) badgeEl.textContent = '👁️ المراقبة نشطة';
+    }
+  }
+
+  function cleanupProctorSession() {
+    if (proctorHeartbeatTimer) {
+      clearInterval(proctorHeartbeatTimer);
+      proctorHeartbeatTimer = null;
+    }
+    if (proctorRealtimeChannel) {
+      db.removeChannel(proctorRealtimeChannel);
+      proctorRealtimeChannel = null;
+    }
+    proctorSessionRow = null;
+  }
+
+  async function setStudentCameraByTeacher(sessionId, enableCam, reason = 'weak_network') {
+    const { error } = await db
+      .from('proctoring_sessions')
+      .update({
+        camera_enabled: Boolean(enableCam),
+        stream_status: enableCam ? 'live' : 'camera_paused',
+        reason_camera_off: enableCam ? null : reason,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', sessionId);
+
+    if (error) {
+      alert('تعذر تحديث حالة الكاميرا: ' + error.message);
+      return;
+    }
+
+    if (currentRole === 'admin') await refreshAdminData();
+    if (currentRole === 'teacher') await loadTeacherData();
+  }
+
+  function subscribeSupervisorSessions(schoolId, onChangeCallback) {
+    if (supervisorSessionsChannel) {
+      db.removeChannel(supervisorSessionsChannel);
+      supervisorSessionsChannel = null;
+    }
+    supervisorSessionsChannel = db
+      .channel(`supervisor-sessions-${schoolId}-${Date.now()}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'proctoring_sessions'
+        },
+        () => {
+          if (typeof onChangeCallback === 'function') onChangeCallback();
+        }
+      )
+      .subscribe();
+  }
+
+  function renderProctorSessionsCards(containerId, countBadgeId, sessionsList) {
+    const el = document.getElementById(containerId);
+    const badge = document.getElementById(countBadgeId);
+    if (badge) badge.textContent = sessionsList.length;
+    if (!el) return;
+
+    if (!sessionsList.length) {
+      el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جلسات بث نشطة حالياً.</p>`;
+      return;
+    }
+
+    el.innerHTML = sessionsList.map(s => {
+      const st = cacheStudents.find(x => String(x.id) === String(s.student_id));
+      const ex = cacheExams.find(x => String(x.id) === String(s.exam_id));
+      const studentName = st?.name || `طالب #${s.student_id}`;
+      const examTitle = ex?.title || `اختبار #${s.exam_id}`;
+      const camOn = s.camera_enabled !== false;
+
+      return `
+        <div class="list-item">
+          <div class="list-item-header">
+            <div>
+              <strong>${studentName}</strong> — <span style="color:var(--primary);">${examTitle}</span>
+              <div style="font-size:12px; color:var(--muted); margin-top:3px;">
+                الحالة: <strong>${s.stream_status || 'live'}</strong> • الكاميرا: <strong>${camOn ? 'مفتوحة' : 'مغلقة (ضعف نت)'}</strong>
+              </div>
+            </div>
+            <span class="badge ${camOn ? 'badge-green' : 'badge-yellow'}">${camOn ? 'بث نشط' : 'كاميرا متوقفة'}</span>
+          </div>
+          <div class="actions-row">
+            ${camOn
+              ? `<button class="btn btn-warn btn-sm" onclick="setStudentCameraByTeacher('${s.id}', false, 'weak_network')">📷 إغلاق الكاميرا فقط (ضعف نت)</button>`
+              : `<button class="btn btn-save btn-sm" onclick="setStudentCameraByTeacher('${s.id}', true, null)">🎥 إعادة فتح الكاميرا</button>`
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function toggleLoginFields() {
     const role = document.getElementById('loginRole').value;
     const userLabel = document.getElementById('loginUserLabel');
@@ -769,7 +966,7 @@
 
     if (pErr) return alert("تم إنشاء المدرسة ولكن تعذر إنشاء حساب المدير: " + pErr.message);
 
-    alert("تم تسجيل المدرسة بنجاح!\nرقم مدرستك للدخول هو: " + schoolData.id);
+    alert(`تم تسجيل المدرسة بنجاح!\nرقم مدرستك للدخول هو: ${schoolData.id}`);
     closeModal('registerSchoolModal');
     document.getElementById('loginRole').value = 'admin';
     toggleLoginFields();
@@ -790,13 +987,13 @@
       if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
       const { data, error } = await query.limit(1);
       if (error || !data || data.length === 0) return alert("بيانات مدير المدرسة غير صحيحة.");
-      
+
       currentUser = data[0];
       currentRole = 'admin';
       const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
       applySchoolTheme(sch);
       initAdminDashboard();
-    } 
+    }
     else if (role === 'teacher') {
       let query = db.from('teachers').select('*').eq('username', username).eq('pin', pin);
       if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
@@ -809,7 +1006,7 @@
       const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
       applySchoolTheme(sch);
       initTeacherDashboard();
-    } 
+    }
     else if (role === 'student') {
       let query = db.from('students').select('*').eq('student_number', username).eq('pin', pin);
       if (schoolIdVal) query = query.eq('school_id', Number(schoolIdVal));
@@ -826,7 +1023,12 @@
   }
 
   function logout() {
+    cleanupProctorSession();
     cleanupMediaAndAudio();
+    if (supervisorSessionsChannel) {
+      db.removeChannel(supervisorSessionsChannel);
+      supervisorSessionsChannel = null;
+    }
     currentUser = null; currentRole = null; currentSchool = null;
     document.getElementById('adminView').classList.add('hidden');
     document.getElementById('teacherView').classList.add('hidden');
@@ -853,16 +1055,18 @@
     document.getElementById('editOwnerCode').value = currentSchool?.owner_code || "";
 
     await refreshAdminData();
+    subscribeSupervisorSessions(currentUser.school_id, refreshAdminData);
   }
 
   async function refreshAdminData() {
     const sid = currentUser.school_id;
-    const [stRes, tcRes, exRes, rsRes, alRes] = await Promise.all([
+    const [stRes, tcRes, exRes, rsRes, alRes, seRes] = await Promise.all([
       db.from('students').select('*').eq('school_id', sid).order('id', { ascending: false }),
       db.from('teachers').select('*').eq('school_id', sid).order('id', { ascending: false }),
       db.from('exams').select('*').eq('school_id', sid).order('id', { ascending: false }),
       db.from('results').select('*').eq('school_id', sid).order('id', { ascending: false }),
-      db.from('proctoring_logs').select('*').eq('school_id', sid).order('id', { ascending: false })
+      db.from('proctoring_logs').select('*').eq('school_id', sid).order('id', { ascending: false }),
+      db.from('proctoring_sessions').select('*').eq('school_id', String(sid)).order('updated_at', { ascending: false })
     ]);
 
     cacheStudents = stRes.data || [];
@@ -870,6 +1074,7 @@
     cacheExams = exRes.data || [];
     cacheResults = rsRes.data || [];
     cacheAlerts = alRes.data || [];
+    cacheSessions = seRes.data || [];
 
     document.getElementById('statStudents').textContent = cacheStudents.length;
     document.getElementById('statTeachers').textContent = cacheTeachers.length;
@@ -877,6 +1082,7 @@
     document.getElementById('statResults').textContent = cacheResults.length;
     document.getElementById('alertsCountBadge').textContent = cacheAlerts.length;
 
+    renderProctorSessionsCards('adminProctorSessionsList', 'adminLiveSessionsCount', cacheSessions);
     renderAdminAlerts();
     renderAdminExams();
     renderAdminStudents();
@@ -1394,6 +1600,7 @@
     document.getElementById('tProfSub').textContent = currentUser.sub || "-";
 
     await loadTeacherData();
+    subscribeSupervisorSessions(currentUser.school_id, loadTeacherData);
   }
 
   function switchTeacherTab(tab, btn) {
@@ -1404,22 +1611,30 @@
   }
 
   async function loadTeacherData() {
-    const [exRes, qRes, rRes, aRes] = await Promise.all([
+    const [exRes, qRes, rRes, aRes, stRes, seRes] = await Promise.all([
       db.from('exams').select('*').eq('teacher_id', currentUser.id).order('id', { ascending: false }),
       db.from('questions').select('*').eq('teacher_id', currentUser.id),
       db.from('results').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false }),
-      db.from('proctoring_logs').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false })
+      db.from('proctoring_logs').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false }),
+      db.from('students').select('*').eq('school_id', currentUser.school_id),
+      db.from('proctoring_sessions').select('*').eq('school_id', String(currentUser.school_id)).order('updated_at', { ascending: false })
     ]);
 
     const myExams = exRes.data || [];
     const myQuestions = qRes.data || [];
+    const myExamIds = new Set(myExams.map(e => String(e.id)));
     const myExamTitles = myExams.map(e => e.title);
     const myResults = (rRes.data || []).filter(r => myExamTitles.includes(r.exam));
     const myAlerts = (aRes.data || []).filter(a => myExamTitles.includes(a.exam));
+    cacheExams = myExams;
+    cacheStudents = stRes.data || [];
+    const mySessions = (seRes.data || []).filter(s => myExamIds.has(String(s.exam_id)));
 
     document.getElementById('tStatExams').textContent = myExams.length;
     document.getElementById('tStatQuestions').textContent = myQuestions.length;
     document.getElementById('tStatResults').textContent = myResults.length;
+
+    renderProctorSessionsCards('teacherProctorSessionsList', null, mySessions);
 
     document.getElementById('teacherExamsList').innerHTML = myExams.length ? myExams.map(ex => `
       <div class="list-item">
@@ -1827,6 +2042,8 @@
 
     currentAttemptId = attempt?.id || null;
 
+    await registerAndListenProctorSession(exam);
+
     document.getElementById('studentTabHome').classList.add('hidden');
     document.getElementById('studentBottomNav').classList.add('hidden');
     document.getElementById('studentExamRoom').classList.remove('hidden');
@@ -1906,6 +2123,7 @@
     if (!isAuto && !confirm("هل أنت متأكد من تسليم إجاباتك النهائية؟")) return;
     clearInterval(examTimerInterval);
     document.removeEventListener('visibilitychange', handleVisibilityProctoring);
+    cleanupProctorSession();
     cleanupMediaAndAudio();
 
     let score = 0;
