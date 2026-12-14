@@ -33,20 +33,27 @@ jobs:
 
       - name: Configure Android permissions and app name
         run: |
-          python3 -c '
+          python3 - << 'PYEOF'
           p = "flutter_apk/android/app/src/main/AndroidManifest.xml"
-          s = open(p, encoding="utf-8").read()
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+
           perms = """
-<uses-permission android:name="android.permission.INTERNET"/>
-<uses-permission android:name="android.permission.CAMERA"/>
-<uses-permission android:name="android.permission.RECORD_AUDIO"/>
-<uses-feature android:name="android.hardware.camera" android:required="false"/>
-<uses-feature android:name="android.hardware.microphone" android:required="false"/>
+          <uses-permission android:name="android.permission.INTERNET"/>
+          <uses-permission android:name="android.permission.CAMERA"/>
+          <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+          <uses-feature android:name="android.hardware.camera" android:required="false"/>
+          <uses-feature android:name="android.hardware.microphone" android:required="false"/>
           """
-          s = s.replace("<application", perms + "\n    <application", 1)
-          s = s.replace("android:label=\"imtihani_app\"", "android:label=\"امتحاني\"")
-          open(p, "w", encoding="utf-8").write(s)
-          '
+
+          if "<application" in s and 'android.permission.CAMERA' not in s:
+              s = s.replace("<application", perms.strip() + "\n    <application", 1)
+
+          s = s.replace('android:label="imtihani_app"', 'android:label="امتحاني"')
+
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s)
+          PYEOF
 
       - name: Write main.dart pointing to Vercel
         run: |
