@@ -25,11 +25,11 @@ jobs:
           flutter-version: "3.24.5"
           channel: "stable"
 
-      - name: Create Flutter WebView project
+      - name: Create Flutter InAppWebView project
         run: |
           flutter create --org com.imthni --project-name imtihani_app flutter_apk
           cd flutter_apk
-          flutter pub add webview_flutter webview_flutter_android
+          flutter pub add flutter_inappwebview
 
       - name: Configure Android permissions and app name
         run: |
@@ -42,6 +42,7 @@ jobs:
           <uses-permission android:name="android.permission.INTERNET"/>
           <uses-permission android:name="android.permission.CAMERA"/>
           <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+          <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
           <uses-feature android:name="android.hardware.camera" android:required="false"/>
           <uses-feature android:name="android.hardware.microphone" android:required="false"/>
           """
@@ -59,8 +60,7 @@ jobs:
         run: |
           cat << 'EOF' > flutter_apk/lib/main.dart
           import 'package:flutter/material.dart';
-          import 'package:webview_flutter/webview_flutter.dart';
-          import 'package:webview_flutter_android/webview_flutter_android.dart';
+          import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
           void main() {
             WidgetsFlutterBinding.ensureInitialized();
@@ -88,38 +88,10 @@ jobs:
           }
 
           class _ExamWebScreenState extends State<ExamWebScreen> {
-            late final WebViewController _controller;
-            bool _loading = true;
+            InAppWebViewController? _controller;
+            double _progress = 0;
 
             static const String _targetUrl = 'https://imtihani-app.vercel.app';
-
-            @override
-            void initState() {
-              super.initState();
-              final ctrl = WebViewController()
-                ..setJavaScriptMode(JavaScriptMode.unrestricted)
-                ..setNavigationDelegate(
-                  NavigationDelegate(
-                    onPageStarted: (_) {
-                      if (mounted) setState(() => _loading = true);
-                    },
-                    onPageFinished: (_) {
-                      if (mounted) setState(() => _loading = false);
-                    },
-                  ),
-                )
-                ..loadRequest(Uri.parse(_targetUrl));
-
-              if (ctrl.platform is AndroidWebViewController) {
-                final androidCtrl = ctrl.platform as AndroidWebViewController;
-                androidCtrl.setMediaPlaybackRequiresUserGesture(false);
-                androidCtrl.setOnPlatformPermissionRequest((request) {
-                  request.grant();
-                });
-              }
-
-              _controller = ctrl;
-            }
 
             @override
             Widget build(BuildContext context) {
@@ -127,16 +99,40 @@ jobs:
                 canPop: false,
                 onPopInvokedWithResult: (didPop, _) async {
                   if (didPop) return;
-                  if (await _controller.canGoBack()) {
-                    await _controller.goBack();
+                  if (_controller != null && await _controller!.canGoBack()) {
+                    await _controller!.goBack();
                   }
                 },
                 child: Scaffold(
                   body: SafeArea(
                     child: Stack(
                       children: [
-                        WebViewWidget(controller: _controller),
-                        if (_loading)
+                        InAppWebView(
+                          initialUrlRequest: URLRequest(
+                            url: WebUri(_targetUrl),
+                          ),
+                          initialSettings: InAppWebViewSettings(
+                            javaScriptEnabled: true,
+                            mediaPlaybackRequiresUserGesture: false,
+                            allowsInlineMediaPlayback: true,
+                            useHybridComposition: true,
+                          ),
+                          onWebViewCreated: (controller) {
+                            _controller = controller;
+                          },
+                          onPermissionRequest: (controller, request) async {
+                            return PermissionResponse(
+                              resources: request.resources,
+                              action: PermissionResponseAction.GRANT,
+                            );
+                          },
+                          onProgressChanged: (controller, progress) {
+                            if (mounted) {
+                              setState(() => _progress = progress / 100);
+                            }
+                          },
+                        ),
+                        if (_progress < 1.0)
                           const Center(child: CircularProgressIndicator()),
                       ],
                     ),
