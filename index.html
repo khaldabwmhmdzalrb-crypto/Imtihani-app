@@ -48,12 +48,12 @@
     .header-sub { font-size: 13px; opacity: 0.9; margin: 2px 0 0; }
 
     /* الحاوية والكروت */
-    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 920px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04); border: 1px solid #E5E7EB;
     }
-    .card-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     /* الإحصاءات */
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: -16px; margin-bottom: 14px; }
@@ -67,7 +67,7 @@
     /* الحقول والأزرار */
     label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; color: #374151; }
     input, select, textarea {
-      width: 100%; padding: 11px 12px; border: 1.5px solid #D1D5DB; border-radius: 12px;
+      width: 100%; padding: 10px 12px; border: 1.5px solid #D1D5DB; border-radius: 12px;
       font-size: 14px; margin-bottom: 10px; background: #F9FAFB; outline: none; transition: 0.2s;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); background: #fff; }
@@ -85,10 +85,58 @@
     .btn-danger { background: var(--btn-danger); }
     .btn-warn { background: var(--btn-warn); }
     .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 9px; }
 
-    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .proctor-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .proctor-toolbar select { margin-bottom: 0; }
+
+    /* شبكة المراقبة المصغرة */
+    .proctor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 700px) {
+      .proctor-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .proctor-tile {
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 10px;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .proctor-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .proctor-tile-name {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .proctor-tile-meta {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .proctor-thumb {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #E5E7EB;
+      display: block;
+    }
 
     /* القوائم والعناصر */
     .list-item {
@@ -96,7 +144,7 @@
     }
     .list-item-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .badge {
-      padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; display: inline-block;
+      padding: 3px 8px; border-radius: 20px; font-size: 10.5px; font-weight: 700; display: inline-block; white-space: nowrap;
     }
     .badge-green { background: #D1FAE5; color: #065F46; }
     .badge-red { background: #FEE2E2; color: #991B1B; }
@@ -104,17 +152,11 @@
 
     /* مشغل البث المباشر واللقطات للمراقب */
     .proctor-stream-box {
-      margin-top: 10px; border-radius: 12px; overflow: hidden; background: #111827;
-      padding: 8px; color: #fff;
+      margin-top: 8px; border-radius: 10px; overflow: hidden; background: #111827;
+      padding: 6px; color: #fff;
     }
     .proctor-stream-box video {
-      width: 100%; max-height: 220px; border-radius: 10px; background: #000; display: block;
-    }
-    .snapshot-preview-box {
-      margin-top: 8px; padding: 8px; background: #F3F4F6; border-radius: 12px; border: 1px solid #E5E7EB;
-    }
-    .snapshot-preview-box img {
-      width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; display: block;
+      width: 100%; max-height: 160px; border-radius: 8px; background: #000; display: block;
     }
 
     /* الشريط السفلي */
@@ -174,7 +216,7 @@
     <p class="header-sub">منصة الاختبارات المدرسية الذكية</p>
   </div>
 
-  <div class="container" style="margin-top:-20px;">
+  <div class="container" style="margin-top:-20px; max-width:680px;">
     <div class="card">
       <div class="card-title"><span>تسجيل الدخول</span></div>
       <label>الدور</label>
@@ -233,8 +275,28 @@
       <div class="card">
         <div class="card-title">
           <span>📹 جلسات المراقبة واللقطات الدورية</span>
-          <span class="badge badge-green" id="adminLiveSessionsCount">0</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span class="badge badge-green" id="adminLiveSessionsCount">0</span>
+            <button class="btn btn-warn btn-sm" onclick="cleanupOldSnapshots(24)">🧹 تنظيف أقدم من 24 ساعة</button>
+          </div>
         </div>
+
+        <div class="proctor-toolbar">
+          <div>
+            <label style="font-size:11px; margin-bottom:3px;">الصف الدراسي</label>
+            <select id="adminProctorGradeFilter" onchange="onProctorFilterChange('admin')">
+              <option value="">كل الصفوف</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px; margin-bottom:3px;">حالة النشاط</label>
+            <select id="adminProctorActivityFilter" onchange="onProctorFilterChange('admin')">
+              <option value="all">كل الجلسات</option>
+              <option value="active">نشط الآن (آخر دقيقتين)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="adminProctorSessionsList"></div>
       </div>
 
@@ -382,7 +444,7 @@
         <div class="grid-2">
           <div>
             <label>الصف الدراسي</label>
-            <input type="text" id="newExamGrade" placeholder="مثال: التاسع" />
+            <input type="text" id="newExamGrade" placeholder="مثال: السادس" />
           </div>
           <div>
             <label>المدة (بالدقائق)</label>
@@ -461,7 +523,27 @@
     <!-- تبويب النتائج والمراقبة للمعلم -->
     <div id="teacherTabResults" class="hidden">
       <div class="card">
-        <div class="card-title"><span>📹 جلسات المراقبة واللقطات الدورية</span></div>
+        <div class="card-title">
+          <span>📹 جلسات المراقبة واللقطات الدورية (حسب صفوفك ومادتك)</span>
+          <span class="badge badge-green" id="teacherLiveSessionsCount">0</span>
+        </div>
+
+        <div class="proctor-toolbar">
+          <div>
+            <label style="font-size:11px; margin-bottom:3px;">صفوف موادّك</label>
+            <select id="teacherProctorGradeFilter" onchange="onProctorFilterChange('teacher')">
+              <option value="">كل صفوف موادّي</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px; margin-bottom:3px;">حالة النشاط</label>
+            <select id="teacherProctorActivityFilter" onchange="onProctorFilterChange('teacher')">
+              <option value="all">كل الجلسات</option>
+              <option value="active">نشط الآن (آخر دقيقتين)</option>
+            </select>
+          </div>
+        </div>
+
         <div id="teacherProctorSessionsList"></div>
       </div>
       <div class="card">
@@ -512,7 +594,7 @@
     </div>
   </div>
 
-  <div class="container">
+  <div class="container" style="max-width:680px;">
     <!-- رئيسية الطالب والامتحانات -->
     <div id="studentTabHome">
       <div class="card" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5); border:1px solid #A7F3D0;">
@@ -633,6 +715,9 @@
   const DEFAULT_OWNER_CODE = "Kh2015733861388Queen";
   const SNAPSHOT_BUCKET = "selfies";
   const SNAPSHOT_INTERVAL_MS = 45000; // لقطة دورية كل 45 ثانية لتوفير البيانات والتخزين
+  const SUPERVISOR_UI_REFRESH_MS = 20000; // وتيرة تحديث منضبطة لعرض الجلسات وحالات النشاط
+  const ACTIVE_WINDOW_MS = 120000; // الجلسات النشطة خلال آخر دقيقتين
+  const STANDARD_GRADES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"];
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // حالة الجلسة الحالية
@@ -647,6 +732,13 @@
   let cacheResults = [];
   let cacheAlerts = [];
   let cacheSessions = [];
+  let teacherFilteredSessions = [];
+
+  // حالة الفلاتر المحفوظة للمشرف
+  let proctorGradeSelection = "";
+  let proctorActivitySelection = "all";
+  let supervisorRefreshTimer = null;
+  let realtimeDebounceTimer = null;
 
   // حالة الامتحان الجاري للطالب
   let activeExam = null;
@@ -722,7 +814,160 @@
     return { iceServers };
   }
 
-  const RTC_CONFIG = buildRtcConfig();
+  // ==================== ربط الطالب بصفه واختباره وتصفية الجلسات ====================
+  function resolveSessionStudent(sessionObj) {
+    if (!sessionObj) return null;
+    return cacheStudents.find(st => String(st.id) === String(sessionObj.student_id)) || null;
+  }
+
+  function resolveSessionExam(sessionObj) {
+    if (!sessionObj) return null;
+    return cacheExams.find(ex => String(ex.id) === String(sessionObj.exam_id)) || null;
+  }
+
+  function resolveSessionGrade(sessionObj) {
+    const st = resolveSessionStudent(sessionObj);
+    const ex = resolveSessionExam(sessionObj);
+    return (st?.grade || ex?.grade || "").trim();
+  }
+
+  function isSessionActiveNow(sessionObj) {
+    const tsRaw = sessionObj?.snapshot_updated_at || sessionObj?.last_seen || sessionObj?.updated_at;
+    if (!tsRaw) return Boolean(sessionObj?.is_live);
+    const ts = new Date(tsRaw).getTime();
+    if (Number.isNaN(ts)) return Boolean(sessionObj?.is_live);
+    return (Date.now() - ts) <= ACTIVE_WINDOW_MS;
+  }
+
+  function populateProctorGradeSelect(selectId, allowedGradesList = null) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+
+    const dynamicGrades = [
+      ...cacheStudents.map(s => (s.grade || "").trim()),
+      ...cacheExams.map(e => (e.grade || "").trim())
+    ].filter(Boolean);
+
+    const baseList = Array.isArray(allowedGradesList) && allowedGradesList.length
+      ? allowedGradesList
+      : [...STANDARD_GRADES, ...dynamicGrades];
+
+    const uniqueGrades = [...new Set(baseList)];
+    const defaultLabel = selectId.startsWith('teacher') ? 'كل صفوف موادّي' : 'كل الصفوف';
+    const currentVal = proctorGradeSelection || sel.value || "";
+
+    sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+      uniqueGrades.map(g => `<option value="${g}">${g}</option>`).join('');
+
+    if (currentVal && uniqueGrades.includes(currentVal)) {
+      sel.value = currentVal;
+    } else {
+      sel.value = "";
+      proctorGradeSelection = "";
+    }
+  }
+
+  function syncProctorActivitySelect(selectId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    if (proctorActivitySelection) {
+      sel.value = proctorActivitySelection;
+    } else {
+      proctorActivitySelection = sel.value || "all";
+    }
+  }
+
+  function filterSessionsByGradeAndActivity(sessionsList) {
+    return (sessionsList || []).filter(s => {
+      const gradeVal = resolveSessionGrade(s);
+      if (proctorGradeSelection && gradeVal !== proctorGradeSelection) {
+        return false;
+      }
+      if (proctorActivitySelection === "active" && !isSessionActiveNow(s)) {
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function onProctorFilterChange(roleScope) {
+    const gradeEl = document.getElementById(roleScope === 'admin' ? 'adminProctorGradeFilter' : 'teacherProctorGradeFilter');
+    const actEl = document.getElementById(roleScope === 'admin' ? 'adminProctorActivityFilter' : 'teacherProctorActivityFilter');
+    proctorGradeSelection = gradeEl ? gradeEl.value : "";
+    proctorActivitySelection = actEl ? actEl.value : "all";
+
+    if (roleScope === 'admin') {
+      const filtered = filterSessionsByGradeAndActivity(cacheSessions);
+      renderProctorSessionsCards('adminProctorSessionsList', 'adminLiveSessionsCount', filtered);
+    } else {
+      const filtered = filterSessionsByGradeAndActivity(teacherFilteredSessions);
+      renderProctorSessionsCards('teacherProctorSessionsList', 'teacherLiveSessionsCount', filtered);
+    }
+  }
+
+  function startSupervisorCadenceTimer(refreshFn) {
+    stopSupervisorCadenceTimer();
+    supervisorRefreshTimer = setInterval(() => {
+      if (typeof refreshFn === 'function') {
+        refreshFn();
+      }
+    }, SUPERVISOR_UI_REFRESH_MS);
+  }
+
+  function stopSupervisorCadenceTimer() {
+    if (supervisorRefreshTimer) {
+      clearInterval(supervisorRefreshTimer);
+      supervisorRefreshTimer = null;
+    }
+    if (realtimeDebounceTimer) {
+      clearTimeout(realtimeDebounceTimer);
+      realtimeDebounceTimer = null;
+    }
+  }
+
+  // ==================== تنظيف اللقطات القديمة من حاوية selfies ====================
+  async function cleanupOldSnapshots(olderThanHours = 24) {
+    if (!currentSchool) return;
+    if (!confirm(`هل تريد تنظيف اللقطات الدورية الأقدم من ${olderThanHours} ساعة في حاوية ${SNAPSHOT_BUCKET}؟`)) return;
+
+    try {
+      const cutoffMs = Date.now() - (olderThanHours * 60 * 60 * 1000);
+      const { data: examFolders, error: listErr } = await db.storage
+        .from(SNAPSHOT_BUCKET)
+        .list('snapshots', { limit: 200 });
+
+      if (listErr) {
+        return alert('تعذر قراءة مجلد اللقطات: ' + listErr.message);
+      }
+
+      const filesToDelete = [];
+      for (const item of (examFolders || [])) {
+        if (!item?.name) continue;
+        const folderPath = `snapshots/${item.name}`;
+        const { data: subFiles } = await db.storage.from(SNAPSHOT_BUCKET).list(folderPath, { limit: 500 });
+        for (const sf of (subFiles || [])) {
+          if (!sf?.name) continue;
+          const createdTs = sf.created_at ? new Date(sf.created_at).getTime() : 0;
+          if (!createdTs || createdTs < cutoffMs) {
+            filesToDelete.push(`${folderPath}/${sf.name}`);
+          }
+        }
+      }
+
+      if (!filesToDelete.length) {
+        return alert('لا توجد لقطات أقدم من المدة المحددة لتنظيفها.');
+      }
+
+      const { error: remErr } = await db.storage.from(SNAPSHOT_BUCKET).remove(filesToDelete);
+      if (remErr) {
+        return alert('تعذر حذف بعض الملفات القديمة: ' + remErr.message);
+      }
+
+      alert(`تم تنظيف ${filesToDelete.length} لقطة قديمة بنجاح.`);
+    } catch (err) {
+      alert('حدث خطأ أثناء التنظيف: ' + (err?.message || ''));
+    }
+  }
 
   // ==================== اللقطات الدورية التلقائية إلى حاوية selfies ====================
   function stopPeriodicSnapshots() {
@@ -1228,7 +1473,6 @@
     cleanupViewerWebRTC(key);
     activeViewingSessionIds.add(key);
 
-    // طلب بدء البث الحي عند الطلب من جهاز الطالب
     await mergeSignalData(sessionId, {
       answer: null,
       viewer_ice: [],
@@ -1404,7 +1648,10 @@
           if (payload.new) {
             await syncViewerIceOnUpdate(payload.new);
           }
-          if (typeof onChangeCallback === 'function') onChangeCallback();
+          if (realtimeDebounceTimer) clearTimeout(realtimeDebounceTimer);
+          realtimeDebounceTimer = setTimeout(() => {
+            if (typeof onChangeCallback === 'function') onChangeCallback();
+          }, 900);
         }
       )
       .subscribe();
@@ -1412,21 +1659,25 @@
 
   function renderProctorSessionsCards(containerId, countBadgeId, sessionsList) {
     const el = document.getElementById(containerId);
-    const badge = document.getElementById(countBadgeId);
-    if (badge) badge.textContent = sessionsList.length;
+    const badge = countBadgeId ? document.getElementById(countBadgeId) : null;
+    const list = sessionsList || [];
+    if (badge) badge.textContent = list.length;
     if (!el) return;
 
-    if (!sessionsList.length) {
-      el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جلسات مراقبة نشطة حالياً.</p>`;
+    if (!list.length) {
+      el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جلسات مراقبة مطابقة للفلتر الحالي.</p>`;
       return;
     }
 
-    el.innerHTML = sessionsList.map(s => {
-      const st = cacheStudents.find(x => String(x.id) === String(s.student_id));
-      const ex = cacheExams.find(x => String(x.id) === String(s.exam_id));
+    el.innerHTML = `<div class="proctor-grid">` + list.map(s => {
+      const st = resolveSessionStudent(s);
+      const ex = resolveSessionExam(s);
       const studentName = st?.name || `طالب #${s.student_id}`;
+      const gradeText = resolveSessionGrade(s) || 'غير محدد';
+      const subjectText = ex?.sub || currentUser?.sub || '';
       const examTitle = ex?.title || `اختبار #${s.exam_id}`;
       const camOn = s.camera_enabled !== false;
+      const activeNow = isSessionActiveNow(s);
       const key = String(s.id);
       const isWatching = activeViewingSessionIds.has(key);
       const snapTimeText = s.snapshot_updated_at
@@ -1434,40 +1685,41 @@
         : 'لم تُلتقط بعد';
 
       return `
-        <div class="list-item">
-          <div class="list-item-header">
-            <div>
-              <strong>${studentName}</strong> — <span style="color:var(--primary);">${examTitle}</span>
-              <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-                آخر لقطة: <strong>${snapTimeText}</strong> • الكاميرا: <strong>${camOn ? 'مفتوحة' : 'مغلقة (ضعف نت)'}</strong>
-              </div>
+        <div class="proctor-tile">
+          <div>
+            <div class="proctor-tile-head">
+              <div class="proctor-tile-name">${studentName}</div>
+              <span class="badge ${activeNow ? 'badge-green' : 'badge-yellow'}">${activeNow ? 'نشط' : 'هادئ'}</span>
             </div>
-            <span class="badge ${camOn ? 'badge-green' : 'badge-yellow'}">${isWatching ? 'بث حي عند الطلب' : 'لقطات دورية'}</span>
+            <div class="proctor-tile-meta">
+              الصف: <strong>${gradeText}</strong>${subjectText ? ` • ${subjectText}` : ''}<br>
+              ${examTitle}<br>
+              آخر لقطة: <strong>${snapTimeText}</strong> • ${camOn ? 'كاميرا مفتوحة' : 'كاميرا مغلقة'}
+            </div>
           </div>
 
-          ${s.latest_snapshot_url ? `
-            <div class="snapshot-preview-box">
-              <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">📸 آخر لقطة دورية للطالب:</div>
-              <img src="${s.latest_snapshot_url}" alt="لقطة الطالب" loading="lazy" />
-            </div>
-          ` : ''}
+          ${s.latest_snapshot_url
+            ? `<img class="proctor-thumb" src="${s.latest_snapshot_url}" alt="لقطة ${studentName}" loading="lazy" />`
+            : `<div class="proctor-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">بانتظار أول لقطة</div>`
+          }
 
           <div class="actions-row">
             <button class="btn ${isWatching ? 'btn-danger' : 'btn-edit'} btn-sm" onclick="toggleWatchStudentStream('${s.id}')">
-              ${isWatching ? '⏹️ إيقاف البث الحي' : '📺 مشاهدة البث الحي (عند الطلب)'}
+              ${isWatching ? '⏹️ إيقاف' : '📺 بث عند الطلب'}
             </button>
             ${camOn
-              ? `<button class="btn btn-warn btn-sm" onclick="setStudentCameraByTeacher('${s.id}', false, 'weak_network')">📷 إغلاق الكاميرا فقط (ضعف نت)</button>`
-              : `<button class="btn btn-save btn-sm" onclick="setStudentCameraByTeacher('${s.id}', true, null)">🎥 إعادة فتح الكاميرا</button>`
+              ? `<button class="btn btn-warn btn-sm" onclick="setStudentCameraByTeacher('${s.id}', false, 'weak_network')">📷 إغلاق</button>`
+              : `<button class="btn btn-save btn-sm" onclick="setStudentCameraByTeacher('${s.id}', true, null)">🎥 فتح</button>`
             }
           </div>
+
           <div id="streamBox_${key}" class="proctor-stream-box ${isWatching ? '' : 'hidden'}">
-            <div id="streamStatus_${key}" style="font-size:12px; margin-bottom:6px;">جاري تجهيز البث الحي...</div>
+            <div id="streamStatus_${key}" style="font-size:11px; margin-bottom:4px;">جاري تجهيز البث الحي...</div>
             <video id="remoteVideo_${key}" autoplay playsinline controls></video>
           </div>
         </div>
       `;
-    }).join('');
+    }).join('') + `</div>`;
   }
 
   function toggleLoginFields() {
@@ -1585,6 +1837,9 @@
     cleanupProctorSession();
     cleanupMediaAndAudio();
     cleanupViewerWebRTC();
+    stopSupervisorCadenceTimer();
+    proctorGradeSelection = "";
+    proctorActivitySelection = "all";
     if (supervisorSessionsChannel) {
       db.removeChannel(supervisorSessionsChannel);
       supervisorSessionsChannel = null;
@@ -1616,9 +1871,11 @@
 
     await refreshAdminData();
     subscribeSupervisorSessions(currentUser.school_id, refreshAdminData);
+    startSupervisorCadenceTimer(refreshAdminData);
   }
 
   async function refreshAdminData() {
+    if (!currentUser || currentRole !== 'admin') return;
     const sid = currentUser.school_id;
     const [stRes, tcRes, exRes, rsRes, alRes, seRes] = await Promise.all([
       db.from('students').select('*').eq('school_id', sid).order('id', { ascending: false }),
@@ -1642,7 +1899,11 @@
     document.getElementById('statResults').textContent = cacheResults.length;
     document.getElementById('alertsCountBadge').textContent = cacheAlerts.length;
 
-    renderProctorSessionsCards('adminProctorSessionsList', 'adminLiveSessionsCount', cacheSessions);
+    populateProctorGradeSelect('adminProctorGradeFilter');
+    syncProctorActivitySelect('adminProctorActivityFilter');
+    const filteredAdminSessions = filterSessionsByGradeAndActivity(cacheSessions);
+    renderProctorSessionsCards('adminProctorSessionsList', 'adminLiveSessionsCount', filteredAdminSessions);
+
     renderAdminAlerts();
     renderAdminExams();
     renderAdminStudents();
@@ -1787,7 +2048,7 @@
       <label>الرقم المدرسي</label>
       <input type="text" id="mStNum" value="${st?.student_number || ''}" />
       <label>الصف الدراسي</label>
-      <input type="text" id="mStGrade" value="${st?.grade || ''}" placeholder="مثال: التاسع" />
+      <input type="text" id="mStGrade" value="${st?.grade || ''}" placeholder="مثال: السادس" />
       <label>الرقم السري (PIN)</label>
       <input type="text" id="mStPin" value="${st?.pin || Math.floor(1000 + Math.random()*9000)}" />
       <button class="btn btn-save btn-block" onclick="saveStudentForm(${st ? st.id : 'null'})">حفظ الطالب</button>
@@ -1838,7 +2099,7 @@
 
   function downloadStudentsTemplate() {
     const ws = XLSX.utils.json_to_sheet([
-      { student_number: "202601", name: "أحمد محمد علي", grade: "التاسع", pin: "1234" }
+      { student_number: "202601", name: "أحمد محمد علي", grade: "السادس", pin: "1234" }
     ]);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Students");
@@ -2161,6 +2422,7 @@
 
     await loadTeacherData();
     subscribeSupervisorSessions(currentUser.school_id, loadTeacherData);
+    startSupervisorCadenceTimer(loadTeacherData);
   }
 
   function switchTeacherTab(tab, btn) {
@@ -2171,6 +2433,7 @@
   }
 
   async function loadTeacherData() {
+    if (!currentUser || currentRole !== 'teacher') return;
     const [exRes, qRes, rRes, aRes, stRes, seRes] = await Promise.all([
       db.from('exams').select('*').eq('teacher_id', currentUser.id).order('id', { ascending: false }),
       db.from('questions').select('*').eq('teacher_id', currentUser.id),
@@ -2186,15 +2449,31 @@
     const myExamTitles = myExams.map(e => e.title);
     const myResults = (rRes.data || []).filter(r => myExamTitles.includes(r.exam));
     const myAlerts = (aRes.data || []).filter(a => myExamTitles.includes(a.exam));
+
     cacheExams = myExams;
     cacheStudents = stRes.data || [];
-    const mySessions = (seRes.data || []).filter(s => myExamIds.has(String(s.exam_id)));
+    cacheSessions = seRes.data || [];
+
+    const teacherSubNormalized = (currentUser.sub || '').trim().toLowerCase();
+    teacherFilteredSessions = cacheSessions.filter(s => {
+      if (myExamIds.has(String(s.exam_id))) return true;
+      const exObj = resolveSessionExam(s);
+      if (exObj && teacherSubNormalized && (exObj.sub || '').trim().toLowerCase() === teacherSubNormalized) {
+        return true;
+      }
+      return false;
+    });
+
+    const teacherGrades = [...new Set(myExams.map(e => (e.grade || '').trim()).filter(Boolean))];
+    populateProctorGradeSelect('teacherProctorGradeFilter', teacherGrades);
+    syncProctorActivitySelect('teacherProctorActivityFilter');
+    const filteredTeacherSessions = filterSessionsByGradeAndActivity(teacherFilteredSessions);
 
     document.getElementById('tStatExams').textContent = myExams.length;
     document.getElementById('tStatQuestions').textContent = myQuestions.length;
     document.getElementById('tStatResults').textContent = myResults.length;
 
-    renderProctorSessionsCards('teacherProctorSessionsList', null, mySessions);
+    renderProctorSessionsCards('teacherProctorSessionsList', 'teacherLiveSessionsCount', filteredTeacherSessions);
 
     document.getElementById('teacherExamsList').innerHTML = myExams.length ? myExams.map(ex => `
       <div class="list-item">
