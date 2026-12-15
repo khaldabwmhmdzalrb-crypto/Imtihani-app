@@ -739,50 +739,41 @@
     if (!videoTrack || !videoTrack.enabled || videoTrack.readyState !== 'live') return;
 
     const videoEl = document.getElementById('examLiveVideo');
-    const sourceVideo = (videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) ? videoEl : null;
+    if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
 
     snapshotUploadInProgress = true;
     try {
-      let blob = null;
+      const targetW = 320;
+      const ratio = videoEl.videoHeight / videoEl.videoWidth;
+      const targetH = Math.max(180, Math.min(240, Math.round(targetW * ratio)));
 
-      if (sourceVideo) {
-        const targetW = 320;
-        const ratio = sourceVideo.videoHeight / sourceVideo.videoWidth;
-        const targetH = Math.max(180, Math.min(240, Math.round(targetW * ratio)));
-        const canvas = document.createElement('canvas');
-        canvas.width = targetW;
-        canvas.height = targetH;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(sourceVideo, 0, 0, targetW, targetH);
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(videoEl, 0, 0, targetW, targetH);
 
-        blob = await new Promise((resolve) => {
-          canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.55);
-        });
-      } else if (typeof ImageCapture !== 'undefined') {
-        const ic = new ImageCapture(videoTrack);
-        const bitmap = await ic.grabFrame();
-        const canvas = document.createElement('canvas');
-        canvas.width = 320;
-        canvas.height = Math.max(180, Math.round(320 * (bitmap.height / bitmap.width)));
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        blob = await new Promise((resolve) => {
-          canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.55);
-        });
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+      const base64 = dataUrl.split(',')[1];
+      if (!base64) return;
+
+      const binaryStr = atob(base64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
       }
-
-      if (!blob) return;
 
       const filePath = `snapshots/exam_${activeExam.id}/student_${currentUser.id}_${Date.now()}.jpg`;
       const { error: upErr } = await db.storage
         .from(SNAPSHOT_BUCKET)
-        .upload(filePath, blob, {
+        .upload(filePath, bytes, {
           contentType: 'image/jpeg',
           upsert: false
         });
 
       if (upErr) {
-        console.warn('تعذر رفع اللقطة الدورية إلى selfies:', upErr.message);
+        console.warn('تعذر رفع اللقطة إلى selfies:', upErr.message);
+        alert('تعذر رفع اللقطة إلى selfies: ' + upErr.message);
         return;
       }
 
@@ -791,7 +782,7 @@
       const nowIso = new Date().toISOString();
 
       if (publicUrl && proctorSessionRow) {
-        const { data: updatedRow } = await db
+        const { data: updatedRow, error: updErr } = await db
           .from('proctoring_sessions')
           .update({
             latest_snapshot_url: publicUrl,
@@ -802,12 +793,17 @@
           .select()
           .single();
 
+        if (updErr) {
+          console.warn('تعذر تحديث بيانات اللقطة في الجلسة:', updErr.message);
+          alert('تعذر تحديث بيانات اللقطة في الجلسة: ' + updErr.message);
+          return;
+        }
         if (updatedRow) {
           proctorSessionRow = updatedRow;
         }
       }
     } catch (err) {
-      console.warn('خطأ أثناء التقاط أو رفع اللقطة الدورية:', err?.message);
+      console.warn('خطأ أثناء التقاط اللقطة الدورية:', err?.message);
     } finally {
       snapshotUploadInProgress = false;
     }
