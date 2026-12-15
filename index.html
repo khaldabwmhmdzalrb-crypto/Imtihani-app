@@ -102,13 +102,19 @@
     .badge-red { background: #FEE2E2; color: #991B1B; }
     .badge-yellow { background: #FEF3C7; color: #92400E; }
 
-    /* مشغل البث المباشر للمراقب */
+    /* مشغل البث المباشر واللقطات للمراقب */
     .proctor-stream-box {
       margin-top: 10px; border-radius: 12px; overflow: hidden; background: #111827;
       padding: 8px; color: #fff;
     }
     .proctor-stream-box video {
       width: 100%; max-height: 220px; border-radius: 10px; background: #000; display: block;
+    }
+    .snapshot-preview-box {
+      margin-top: 8px; padding: 8px; background: #F3F4F6; border-radius: 12px; border: 1px solid #E5E7EB;
+    }
+    .snapshot-preview-box img {
+      width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; display: block;
     }
 
     /* الشريط السفلي */
@@ -226,7 +232,7 @@
     <div id="adminTabHome">
       <div class="card">
         <div class="card-title">
-          <span>📹 جلسات البث والتحكم بالكاميرا</span>
+          <span>📹 جلسات المراقبة واللقطات الدورية</span>
           <span class="badge badge-green" id="adminLiveSessionsCount">0</span>
         </div>
         <div id="adminProctorSessionsList"></div>
@@ -455,7 +461,7 @@
     <!-- تبويب النتائج والمراقبة للمعلم -->
     <div id="teacherTabResults" class="hidden">
       <div class="card">
-        <div class="card-title"><span>📹 جلسات البث والتحكم بالكاميرا</span></div>
+        <div class="card-title"><span>📹 جلسات المراقبة واللقطات الدورية</span></div>
         <div id="teacherProctorSessionsList"></div>
       </div>
       <div class="card">
@@ -512,7 +518,7 @@
       <div class="card" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5); border:1px solid #A7F3D0;">
         <div class="card-title" style="margin-bottom:4px;"><span>🛡️ نظام المراقبة الذكية</span></div>
         <p style="font-size:13px; margin:0; color:#065F46;">
-          يتم تطبيق التحقق المسبق عبر الكاميرا والميكروفون تلقائياً في الاختبارات التي تطلب فيها الإدارة أو المعلم ذلك، مع رصد مغادرة الشاشة وتنبيهات الصوت لضمان النزاهة.
+          يتم تطبيق التحقق المسبق عبر الكاميرا والميكروفون تلقائياً مع التقاط لقطات دورية خفيفة وتفعيل البث الحي عند طلب المعلم، إضافة إلى رصد مغادرة الشاشة وتنبيهات الصوت.
         </p>
       </div>
 
@@ -625,6 +631,8 @@
   const SUPABASE_URL = "https://ubcwjbxtjsztzefwxgdn.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Gu-2iB7RCzOUuFsMEOlKJQ_phLAmXGs";
   const DEFAULT_OWNER_CODE = "Kh2015733861388Queen";
+  const SNAPSHOT_BUCKET = "selfies";
+  const SNAPSHOT_INTERVAL_MS = 45000; // لقطة دورية كل 45 ثانية لتوفير البيانات والتخزين
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   // حالة الجلسة الحالية
@@ -660,10 +668,12 @@
   let pendingExamToStart = null;
   let generatedDrafts = [];
 
-  // حالة جلسة المراقبة وبث WebRTC عبر signal_data
+  // حالة جلسة المراقبة واللقطات الدورية وبث WebRTC عند الطلب
   let proctorSessionRow = null;
   let proctorRealtimeChannel = null;
   let proctorHeartbeatTimer = null;
+  let periodicSnapshotTimer = null;
+  let snapshotUploadInProgress = false;
   let supervisorSessionsChannel = null;
   let signalWriteQueue = Promise.resolve();
 
@@ -714,6 +724,111 @@
 
   const RTC_CONFIG = buildRtcConfig();
 
+  // ==================== اللقطات الدورية التلقائية إلى حاوية selfies ====================
+  function stopPeriodicSnapshots() {
+    if (periodicSnapshotTimer) {
+      clearInterval(periodicSnapshotTimer);
+      periodicSnapshotTimer = null;
+    }
+    snapshotUploadInProgress = false;
+  }
+
+  async function captureAndUploadSnapshot() {
+    if (!proctorSessionRow || !activeExam || !currentUser || snapshotUploadInProgress) return;
+    const videoTrack = mediaStream?.getVideoTracks?.()[0];
+    if (!videoTrack || !videoTrack.enabled || videoTrack.readyState !== 'live') return;
+
+    const videoEl = document.getElementById('examLiveVideo');
+    const sourceVideo = (videoEl && videoEl.videoWidth > 0 && videoEl.videoHeight > 0) ? videoEl : null;
+
+    snapshotUploadInProgress = true;
+    try {
+      let blob = null;
+
+      if (sourceVideo) {
+        const targetW = 320;
+        const ratio = sourceVideo.videoHeight / sourceVideo.videoWidth;
+        const targetH = Math.max(180, Math.min(240, Math.round(targetW * ratio)));
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(sourceVideo, 0, 0, targetW, targetH);
+
+        blob = await new Promise((resolve) => {
+          canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.55);
+        });
+      } else if (typeof ImageCapture !== 'undefined') {
+        const ic = new ImageCapture(videoTrack);
+        const bitmap = await ic.grabFrame();
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = Math.max(180, Math.round(320 * (bitmap.height / bitmap.width)));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        blob = await new Promise((resolve) => {
+          canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.55);
+        });
+      }
+
+      if (!blob) return;
+
+      const filePath = `snapshots/exam_${activeExam.id}/student_${currentUser.id}_${Date.now()}.jpg`;
+      const { error: upErr } = await db.storage
+        .from(SNAPSHOT_BUCKET)
+        .upload(filePath, blob, {
+          contentType: 'image/jpeg',
+          upsert: false
+        });
+
+      if (upErr) {
+        console.warn('تعذر رفع اللقطة الدورية إلى selfies:', upErr.message);
+        return;
+      }
+
+      const { data: pubData } = db.storage.from(SNAPSHOT_BUCKET).getPublicUrl(filePath);
+      const publicUrl = pubData?.publicUrl || null;
+      const nowIso = new Date().toISOString();
+
+      if (publicUrl && proctorSessionRow) {
+        const { data: updatedRow } = await db
+          .from('proctoring_sessions')
+          .update({
+            latest_snapshot_url: publicUrl,
+            snapshot_updated_at: nowIso,
+            last_seen: nowIso
+          })
+          .eq('id', proctorSessionRow.id)
+          .select()
+          .single();
+
+        if (updatedRow) {
+          proctorSessionRow = updatedRow;
+        }
+      }
+    } catch (err) {
+      console.warn('خطأ أثناء التقاط أو رفع اللقطة الدورية:', err?.message);
+    } finally {
+      snapshotUploadInProgress = false;
+    }
+  }
+
+  function startPeriodicSnapshots() {
+    stopPeriodicSnapshots();
+    if (!mediaStream || !mediaStream.getVideoTracks || !mediaStream.getVideoTracks().length) return;
+
+    // التقاط أول لقطة بعد 5 ثوانٍ من بدء الجلسة ثم كل 45 ثانية
+    setTimeout(() => {
+      captureAndUploadSnapshot();
+    }, 5000);
+
+    periodicSnapshotTimer = setInterval(() => {
+      if (activeExam && proctorSessionRow) {
+        captureAndUploadSnapshot();
+      }
+    }, SNAPSHOT_INTERVAL_MS);
+  }
+
   // ==================== أدوات مساعدة عامة ====================
   function applySchoolTheme(school) {
     if (!school) return;
@@ -738,6 +853,7 @@
   }
 
   function cleanupMediaAndAudio() {
+    stopPeriodicSnapshots();
     stopAudioMonitor();
     if (mediaStream) {
       mediaStream.getTracks().forEach(t => t.stop());
@@ -824,7 +940,7 @@
     } catch (_) {}
   }
 
-  // ==================== ربط proctoring_sessions وبث WebRTC عبر signal_data ====================
+  // ==================== ربط proctoring_sessions واللقطات الدورية وبث WebRTC عند الطلب ====================
   function mergeSignalData(sessionId, patchObj) {
     if (!sessionId) return Promise.resolve();
     signalWriteQueue = signalWriteQueue.then(async () => {
@@ -963,7 +1079,7 @@
           is_live: hasVideo || hasAudio,
           camera_enabled: hasVideo,
           mic_enabled: hasAudio,
-          stream_status: hasVideo ? 'live' : 'camera_paused',
+          stream_status: hasVideo ? 'snapshots_active' : 'camera_paused',
           reason_camera_off: hasVideo ? null : 'no_camera',
           signal_data: {},
           last_seen: nowIso,
@@ -982,7 +1098,8 @@
 
     proctorSessionRow = data;
 
-    await initStudentWebRTCOffer(data.id);
+    // تشغيل اللقطات الدورية تلقائياً لتوفير البيانات وتقليل الاعتماد على البث المستمر
+    startPeriodicSnapshots();
 
     proctorHeartbeatTimer = setInterval(async () => {
       if (!proctorSessionRow || !activeExam) return;
@@ -991,7 +1108,7 @@
         .update({ last_seen: new Date().toISOString() })
         .eq('id', proctorSessionRow.id)
         .catch(() => {});
-    }, 8000);
+    }, 10000);
 
     proctorRealtimeChannel = db
       .channel(`proctor-session-${proctorSessionRow.id}`)
@@ -1024,6 +1141,8 @@
     const badgeEl = document.getElementById('proctorBadge');
 
     if (!enableCam) {
+      stopPeriodicSnapshots();
+      cleanupStudentWebRTC();
       if (previewBox) previewBox.classList.add('hidden');
       if (badgeEl) badgeEl.textContent = '📷 الكاميرا متوقفة (ضعف نت) — الامتحان مستمر';
     } else {
@@ -1034,12 +1153,14 @@
           examVid.srcObject = mediaStream;
           examVid.play().catch(() => {});
         }
+        startPeriodicSnapshots();
       }
       if (badgeEl) badgeEl.textContent = '👁️ المراقبة نشطة';
     }
   }
 
   function cleanupProctorSession() {
+    stopPeriodicSnapshots();
     if (proctorHeartbeatTimer) {
       clearInterval(proctorHeartbeatTimer);
       proctorHeartbeatTimer = null;
@@ -1072,7 +1193,7 @@
       .from('proctoring_sessions')
       .update({
         camera_enabled: Boolean(enableCam),
-        stream_status: enableCam ? 'live' : 'camera_paused',
+        stream_status: enableCam ? 'snapshots_active' : 'camera_paused',
         reason_camera_off: enableCam ? null : reason,
         signal_data: nextSig,
         updated_at: new Date().toISOString()
@@ -1102,6 +1223,7 @@
     const key = String(sessionId);
     if (activeViewingSessionIds.has(key)) {
       cleanupViewerWebRTC(key);
+      await mergeSignalData(sessionId, { renegotiate_needed: false });
       if (currentRole === 'admin') await refreshAdminData();
       if (currentRole === 'teacher') await loadTeacherData();
       return;
@@ -1110,14 +1232,28 @@
     cleanupViewerWebRTC(key);
     activeViewingSessionIds.add(key);
 
+    // طلب بدء البث الحي عند الطلب من جهاز الطالب
+    await mergeSignalData(sessionId, {
+      answer: null,
+      viewer_ice: [],
+      renegotiate_needed: true
+    });
+
     if (currentRole === 'admin') await refreshAdminData();
     if (currentRole === 'teacher') await loadTeacherData();
 
-    await connectViewerToSession(key);
+    const statusEl = document.getElementById(`streamStatus_${key}`);
+    if (statusEl) statusEl.textContent = '⏳ تم طلب البث الحي من الطالب وجاري تجهيز الاتصال...';
+
+    setTimeout(() => {
+      connectViewerToSession(key);
+    }, 1500);
   }
 
   async function connectViewerToSession(sessionId) {
     const key = String(sessionId);
+    if (!activeViewingSessionIds.has(key)) return;
+
     const { data: sessionRow, error } = await db
       .from('proctoring_sessions')
       .select('*')
@@ -1285,7 +1421,7 @@
     if (!el) return;
 
     if (!sessionsList.length) {
-      el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جلسات بث نشطة حالياً.</p>`;
+      el.innerHTML = `<p style="color:var(--muted); font-size:13px;">لا توجد جلسات مراقبة نشطة حالياً.</p>`;
       return;
     }
 
@@ -1297,6 +1433,9 @@
       const camOn = s.camera_enabled !== false;
       const key = String(s.id);
       const isWatching = activeViewingSessionIds.has(key);
+      const snapTimeText = s.snapshot_updated_at
+        ? new Date(s.snapshot_updated_at).toLocaleTimeString('ar')
+        : 'لم تُلتقط بعد';
 
       return `
         <div class="list-item">
@@ -1304,14 +1443,22 @@
             <div>
               <strong>${studentName}</strong> — <span style="color:var(--primary);">${examTitle}</span>
               <div style="font-size:12px; color:var(--muted); margin-top:3px;">
-                الحالة: <strong>${s.stream_status || 'live'}</strong> • الكاميرا: <strong>${camOn ? 'مفتوحة' : 'مغلقة (ضعف نت)'}</strong>
+                آخر لقطة: <strong>${snapTimeText}</strong> • الكاميرا: <strong>${camOn ? 'مفتوحة' : 'مغلقة (ضعف نت)'}</strong>
               </div>
             </div>
-            <span class="badge ${camOn ? 'badge-green' : 'badge-yellow'}">${camOn ? 'بث نشط' : 'كاميرا متوقفة'}</span>
+            <span class="badge ${camOn ? 'badge-green' : 'badge-yellow'}">${isWatching ? 'بث حي عند الطلب' : 'لقطات دورية'}</span>
           </div>
+
+          ${s.latest_snapshot_url ? `
+            <div class="snapshot-preview-box">
+              <div style="font-size:11px; color:var(--muted); margin-bottom:5px;">📸 آخر لقطة دورية للطالب:</div>
+              <img src="${s.latest_snapshot_url}" alt="لقطة الطالب" loading="lazy" />
+            </div>
+          ` : ''}
+
           <div class="actions-row">
             <button class="btn ${isWatching ? 'btn-danger' : 'btn-edit'} btn-sm" onclick="toggleWatchStudentStream('${s.id}')">
-              ${isWatching ? '⏹️ إيقاف المشاهدة' : '📺 مشاهدة البث الحي'}
+              ${isWatching ? '⏹️ إيقاف البث الحي' : '📺 مشاهدة البث الحي (عند الطلب)'}
             </button>
             ${camOn
               ? `<button class="btn btn-warn btn-sm" onclick="setStudentCameraByTeacher('${s.id}', false, 'weak_network')">📷 إغلاق الكاميرا فقط (ضعف نت)</button>`
@@ -2459,18 +2606,20 @@
 
     currentAttemptId = attempt?.id || null;
 
-    await registerAndListenProctorSession(exam);
-
     document.getElementById('studentTabHome').classList.add('hidden');
     document.getElementById('studentBottomNav').classList.add('hidden');
     document.getElementById('studentExamRoom').classList.remove('hidden');
 
     if (mediaStream && mediaStream.getVideoTracks().length > 0) {
       document.getElementById('liveMonitorPreview').classList.remove('hidden');
-      document.getElementById('examLiveVideo').srcObject = mediaStream;
+      const examVid = document.getElementById('examLiveVideo');
+      examVid.srcObject = mediaStream;
+      examVid.play().catch(() => {});
     } else {
       document.getElementById('liveMonitorPreview').classList.add('hidden');
     }
+
+    await registerAndListenProctorSession(exam);
 
     if (mediaStream && mediaStream.getAudioTracks().length > 0) {
       startAudioLevelMonitor(mediaStream, exam);
