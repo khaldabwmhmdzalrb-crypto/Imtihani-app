@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -189,6 +188,12 @@
       background: #fff;
     }
 
+    input:disabled {
+      background: #E5E7EB;
+      color: #6B7280;
+      cursor: not-allowed;
+    }
+
     .btn {
       border: none;
       border-radius: 12px;
@@ -240,6 +245,7 @@
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 8px;
+      align-items: center;
     }
 
     .grid-2 {
@@ -248,13 +254,43 @@
       gap: 8px;
     }
 
-    @media (max-width: 520px) {
-      .grid-2 {
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 620px) {
+      .grid-2, .grid-3 {
         grid-template-columns: 1fr;
       }
       .stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+    }
+
+    .generator-controls-box {
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ai-endpoint-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .draft-card {
+      border: 1px solid #D1FAE5;
+      background: #F9FAFB;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
 
     .proctor-toolbar {
@@ -349,6 +385,180 @@
     .badge-green { background: #D1FAE5; color: #065F46; }
     .badge-red { background: #FEE2E2; color: #991B1B; }
     .badge-yellow { background: #FEF3C7; color: #92400E; }
+    .badge-blue { background: #DBEAFE; color: #1E40AF; }
+
+    /* إعداد الدرجات وحقول الدرجة الصغيرة بجانب كل سؤال */
+    .grading-config-box {
+      background: #F9FAFB;
+      border: 1px solid #E5E7EB;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .grading-summary-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #065F46;
+      margin-top: 6px;
+    }
+
+    .grading-summary-banner.mismatch {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .q-side-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .q-inline-score {
+      width: 72px !important;
+      padding: 5px 7px !important;
+      margin-bottom: 0 !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      text-align: center;
+      border-radius: 9px !important;
+      background: #fff !important;
+    }
+
+    /* تفصيل درجة الموضوعي عن المقالي في النتيجة */
+    .score-breakdown-box {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #1F2937;
+    }
+
+    .score-breakdown-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      align-items: center;
+    }
+
+    .score-pill-obj {
+      background: #DCFCE7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .score-pill-essay {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .score-pill-graded {
+      background: #DBEAFE;
+      color: #1E40AF;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    /* نافذة تصحيح المقالي للمعلم */
+    .essay-grade-item {
+      border: 1px solid #D1FAE5;
+      background: #F9FAFB;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .essay-student-answer-box {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #111827;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 10px;
+    }
+
+    .essay-teacher-note-display {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* وعاء السؤال المقالي ونافذة إجابة الطالب */
+    .essay-box {
+      border: 1.5px dashed #0E7A5A;
+      background: #F0FDF4;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tf-box {
+      border: 1.5px solid #BFDBFE;
+      background: #EFF6FF;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .essay-student-card {
+      border: 2px solid #A7F3D0;
+      background: #ECFDF5;
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .essay-student-card:hover {
+      border-color: var(--primary);
+      background: #E2F8EE;
+    }
+
+    .essay-word-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: -4px;
+      margin-bottom: 10px;
+    }
+
+    .btn-essay-ready {
+      background: #16A34A !important;
+      color: #fff !important;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+    }
 
     /* مشغل البث المباشر واللقطات للمراقب */
     .proctor-stream-box {
@@ -422,7 +632,7 @@
       background: #fff;
       border-radius: 20px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
@@ -567,6 +777,123 @@
         padding: 30px;
       }
     }
+  
+    /* ==================== إضافات أيقونة العين، الوضع الليلي، وتبديل الحساب ==================== */
+    .password-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .password-field-wrap input {
+      margin-bottom: 0 !important;
+      padding-left: 44px !important;
+      width: 100%;
+    }
+
+    .password-eye-btn {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+      padding: 4px 6px;
+      color: var(--muted);
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-top-settings-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .login-top-settings-btn:active {
+      transform: scale(0.95);
+    }
+
+    body.dark-theme {
+      --bg: #0F172A;
+      --card: #1E293B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #334155;
+    }
+
+    body.dark-theme .card,
+    body.dark-theme .stat-box,
+    body.dark-theme .list-item,
+    body.dark-theme .modal-box,
+    body.dark-theme .bottom-nav,
+    body.dark-theme .option-card,
+    body.dark-theme .draft-card,
+    body.dark-theme .essay-grade-item,
+    body.dark-theme .grading-config-box,
+    body.dark-theme .generator-controls-box,
+    body.dark-theme .proctor-tile,
+    body.dark-theme .review-pill {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-color: #334155;
+    }
+
+    body.dark-theme .btn-outline {
+      background: #0F172A;
+      color: #34D399;
+      border-color: #10B981;
+    }
+
+    body.dark-theme input,
+    body.dark-theme select,
+    body.dark-theme textarea,
+    body.dark-theme .essay-student-answer-box,
+    body.dark-theme .q-inline-score {
+      background: #0F172A !important;
+      color: #F8FAFC !important;
+      border-color: #475569 !important;
+    }
+
+    body.dark-theme label {
+      color: #E2E8F0;
+    }
+
+    body.dark-theme .score-breakdown-box,
+    body.dark-theme .essay-student-card,
+    body.dark-theme .grading-summary-banner {
+      background: #064E3B;
+      color: #ECFDF5;
+      border-color: #047857;
+    }
+
+    body.dark-theme .ai-endpoint-box,
+    body.dark-theme .tf-box,
+    body.dark-theme .essay-teacher-note-display {
+      background: #172554;
+      color: #DBEAFE;
+      border-color: #1D4ED8;
+    }
+
   </style>
 </head>
 <body>
@@ -576,7 +903,8 @@
 
 <!-- ==================== 1. شاشة تسجيل الدخول ==================== -->
 <div id="authView">
-  <div class="app-header" style="text-align:center; padding-bottom:32px;">
+  <div class="app-header" style="position:relative; text-align:center; padding-bottom:32px;">
+    <button type="button" class="login-top-settings-btn" title="الضبط" aria-label="الضبط" onclick="openModal('loginSettingsModal')">⚙️</button>
     <div class="school-logo" style="margin:0 auto 10px; width:60px; height:60px; font-size:26px;">🎓</div>
     <h1 class="header-title" style="font-size:22px;">امتحاني - Imtihani</h1>
     <p class="header-sub">منصة الاختبارات المدرسية الذكية</p>
@@ -601,7 +929,7 @@
       <input type="text" id="loginUsername" placeholder="أدخل رقم الطالب" />
 
       <label id="loginPassLabel" for="loginPin">الرقم السري (PIN)</label>
-      <input type="password" id="loginPin" placeholder="••••••" />
+      <div class="password-field-wrap"><input type="password" id="loginPin" data-eye-attached="1" placeholder="••••••" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('loginPin', this)">👁️</button></div>
 
       <button class="btn btn-save btn-block" onclick="handleLogin()">تسجيل الدخول</button>
 
@@ -738,7 +1066,7 @@
         <label for="editAdminName">اسم المدير</label>
         <input type="text" id="editAdminName" />
         <label for="editAdminPass">كلمة المرور الجديدة</label>
-        <input type="password" id="editAdminPass" placeholder="اتركه فارغاً للإبقاء على الحالية" />
+        <div class="password-field-wrap"><input type="password" id="editAdminPass" data-eye-attached="1" placeholder="اتركه فارغاً للإبقاء على الحالية" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editAdminPass', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="saveAdminProfile()">حفظ بيانات المدير</button>
       </div>
 
@@ -751,7 +1079,7 @@
         <label for="editSchoolColor">لون التطبيق الرئيسي</label>
         <input type="color" id="editSchoolColor" value="#0E7A5A" style="height:44px;" />
         <label for="editOwnerCode">كود المالك للمدرسة (للتحقق أو التحديث)</label>
-        <input type="password" id="editOwnerCode" placeholder="أدخل كود المالك للتحقق أو التحديث" />
+        <div class="password-field-wrap"><input type="password" id="editOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك للتحقق أو التحديث" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editOwnerCode', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="saveSchoolSettings()">حفظ إعدادات المدرسة</button>
       </div>
 
@@ -840,27 +1168,101 @@
     <div id="teacherTabQuestions" class="hidden">
       <div class="card">
         <div class="card-title"><span>🎯 اختر الاختبار لإضافة أو مراجعة الأسئلة</span></div>
-        <select id="teacherSelectedExam" onchange="loadTeacherExamQuestions()"></select>
+        <select id="teacherSelectedExam" onchange="onTeacherExamChanged()"></select>
+
+        <!-- إعداد نظام توزيع الدرجات للاختبار المحدد -->
+        <div class="grading-config-box">
+          <div class="grid-2">
+            <div>
+              <label for="gradingModeSelect">طريقة توزيع الدرجات</label>
+              <select id="gradingModeSelect" onchange="onGradingModeChange()">
+                <option value="auto_objective">1) توزيع تلقائي للموضوعي + درجة للمقالي</option>
+                <option value="manual_per_question">2) توزيع يدوي لكل سؤال مع الدرجة الكلية</option>
+              </select>
+            </div>
+            <div id="autoObjectiveScoreBox">
+              <label for="autoObjectiveTotalInput">درجة الأسئلة الموضوعية الكلية</label>
+              <input type="number" id="autoObjectiveTotalInput" value="10" min="0" step="0.5" oninput="onGradingConfigInput()" />
+            </div>
+            <div id="manualExamTotalBox" class="hidden">
+              <label for="manualExamTotalInput">الدرجة الكلية للاختبار كامل</label>
+              <input type="number" id="manualExamTotalInput" value="20" min="0" step="0.5" oninput="onGradingConfigInput()" />
+            </div>
+          </div>
+          <div class="actions-row" style="margin-top:4px;">
+            <button class="btn btn-save btn-sm" onclick="applyGradingConfiguration(true)">💾 حفظ وتطبيق توزيع الدرجات</button>
+          </div>
+          <div id="gradingSummaryBanner" class="grading-summary-banner"></div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>✍️ إضافة سؤال + إعادة صياغة وموافقة</span></div>
+        <div class="card-title"><span>✍️ إضافة سؤال (اختيار من متعدد / صح وخطأ / مقالي)</span></div>
+        <label for="qTypeSelect">نوع السؤال</label>
+        <select id="qTypeSelect" onchange="toggleQuestionTypeFields()">
+          <option value="mcq">اختيار من متعدد</option>
+          <option value="tf">صح وخطأ</option>
+          <option value="essay">سؤال مقالي (حد أقصى 100 كلمة)</option>
+        </select>
+
+        <!-- إعداد سؤال صح وخطأ -->
+        <div id="tfQuestionContainer" class="tf-box hidden">
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label for="qTfCorrect">الإجابة الصحيحة لسؤال صح وخطأ</label>
+              <select id="qTfCorrect" style="margin-bottom:0;">
+                <option value="0">صح</option>
+                <option value="1">خطأ</option>
+              </select>
+            </div>
+            <div id="manualTfPointsBox" class="hidden">
+              <label for="qTfManualPoints">درجة هذا السؤال</label>
+              <input type="number" id="qTfManualPoints" value="1" min="0" step="0.5" style="margin-bottom:0;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- وعاء السؤال المقالي ودرجته -->
+        <div id="essayQuestionContainer" class="essay-box hidden">
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label for="qEssayPoints">درجة السؤال المقالي</label>
+              <input type="number" id="qEssayPoints" value="5" min="0.5" max="100" step="0.5" placeholder="مثال: 5" style="margin-bottom:0;" />
+            </div>
+            <div style="font-size:12px; color:#065F46; font-weight:700; padding-bottom:10px;">
+              📌 يظهر للطالب في وعاء مخصص بحد أقصى 100 كلمة للإجابة.
+            </div>
+          </div>
+        </div>
+
         <label for="qText">نص السؤال</label>
         <textarea id="qText" rows="2" placeholder="اكتب نص السؤال هنا..."></textarea>
-        <div class="grid-2">
-          <input type="text" id="qO1" placeholder="الخيار الأول (أ)" />
-          <input type="text" id="qO2" placeholder="الخيار الثاني (ب)" />
-          <input type="text" id="qO3" placeholder="الخيار الثالث (ج)" />
-          <input type="text" id="qO4" placeholder="الخيار الرابع (د)" />
+
+        <div id="mcqOptionsContainer">
+          <div class="grid-2">
+            <input type="text" id="qO1" placeholder="الخيار الأول (أ)" />
+            <input type="text" id="qO2" placeholder="الخيار الثاني (ب)" />
+            <input type="text" id="qO3" placeholder="الخيار الثالث (ج)" />
+            <input type="text" id="qO4" placeholder="الخيار الرابع (د)" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="qCorrect">الإجابة الصحيحة</label>
+              <select id="qCorrect" style="margin-bottom:0;">
+                <option value="0">الخيار الأول (أ)</option>
+                <option value="1">الخيار الثاني (ب)</option>
+                <option value="2">الخيار الثالث (ج)</option>
+                <option value="3">الخيار الرابع (د)</option>
+              </select>
+            </div>
+            <div id="manualMcqPointsBox" class="hidden">
+              <label for="qMcqManualPoints">درجة هذا السؤال</label>
+              <input type="number" id="qMcqManualPoints" value="1" min="0" step="0.5" style="margin-bottom:0;" />
+            </div>
+          </div>
         </div>
-        <label for="qCorrect">الإجابة الصحيحة</label>
-        <select id="qCorrect">
-          <option value="0">الخيار الأول (أ)</option>
-          <option value="1">الخيار الثاني (ب)</option>
-          <option value="2">الخيار الثالث (ج)</option>
-          <option value="3">الخيار الرابع (د)</option>
-        </select>
-        <div class="grid-2">
+
+        <div class="grid-2" style="margin-top:10px;">
           <button class="btn btn-edit" onclick="previewRephrasedQuestion()">✨ إعادة صياغة للموافقة</button>
           <button class="btn btn-save" onclick="saveDirectQuestion()">💾 حفظ السؤال مباشرة</button>
         </div>
@@ -871,17 +1273,75 @@
         </div>
       </div>
 
+      <!-- توليد الأسئلة المطوّر بالمسارين: المحلي والذكاء الاصطناعي -->
       <div class="card">
-        <div class="card-title"><span>📄 توليد أسئلة من درس أو ملف خارجي</span></div>
-        <label>الصق نص الدرس أو ارفع أي ملف (صورة، PDF، Excel، Word، TXT...)</label>
+        <div class="card-title">
+          <span>⚡ توليد أسئلة مطوّر (مسار محلي مجاني + مسار ذكاء اصطناعي)</span>
+          <span class="badge badge-blue" id="genEngineBadge">مسار محلي</span>
+        </div>
+
+        <div class="generator-controls-box">
+          <div class="grid-3">
+            <div>
+              <label for="genEngineMode">مسار التوليد</label>
+              <select id="genEngineMode" onchange="onGeneratorEngineChanged()">
+                <option value="local">1) توليد محلي (فوري ومجاني)</option>
+                <option value="ai_api">2) ذكاء اصطناعي (عبر API / Edge)</option>
+              </select>
+            </div>
+            <div>
+              <label for="genQuestionCount">عدد الأسئلة المطلوب</label>
+              <input type="number" id="genQuestionCount" value="6" min="1" max="25" />
+            </div>
+            <div>
+              <label for="genDifficultyLevel">مستوى الصعوبة</label>
+              <select id="genDifficultyLevel">
+                <option value="mixed">متنوع (سهل + متوسط + متقدم)</option>
+                <option value="easy">سهل (مباشر وتذكّر)</option>
+                <option value="medium">متوسط (فهم وتطبيق)</option>
+                <option value="hard">متقدم (تحليل واستنتاج)</option>
+              </select>
+            </div>
+          </div>
+
+          <label style="margin-bottom:6px;">أنواع الأسئلة المطلوبة في التوليد:</label>
+          <div class="grid-3" style="margin-bottom:4px;">
+            <label><input type="checkbox" id="genTypeMcq" checked style="width:auto;" /> اختيار من متعدد (MCQ)</label>
+            <label><input type="checkbox" id="genTypeTf" checked style="width:auto;" /> صح وخطأ (TF)</label>
+            <label><input type="checkbox" id="genTypeEssay" style="width:auto;" /> مقالي قصير (Essay)</label>
+          </div>
+        </div>
+
+        <!-- إعداد مسار الذكاء الاصطناعي عبر API -->
+        <div id="aiApiConfigBox" class="ai-endpoint-box hidden">
+          <label for="aiEndpointUrlInput">رابط دالة الذكاء الاصطناعي الخلفية (Supabase Edge Function / API URL)</label>
+          <input type="text" id="aiEndpointUrlInput" placeholder="https://<project-ref>.supabase.co/functions/v1/generate-exam-questions" style="margin-bottom:6px;" />
+          <div style="font-size:11.5px; color:#1E3A8A;">
+            💡 يُفضّل وضع مفتاح الـ API داخل متغيرات البيئة في الدالة الخلفية وعدم وضعه مكشوفاً في المتصفح. إذا لم يُضبط الرابط أو فشل الاتصال، يمكنك التبديل للمسار المحلي فوراً.
+          </div>
+        </div>
+
+        <label>الصق نص الدرس أو ارفع ملفاً (TXT, CSV, XLSX, JSON...)</label>
         <input type="file" accept="*/*" onchange="readLessonFile(event)" />
-        <textarea id="lessonSourceText" rows="4" placeholder="اكتب أو الصق فقرات الدرس هنا، أو اختر أي ملف أعلاه لتوليد مسودة أسئلة لمراجعتها والموافقة عليها..."></textarea>
-        <button class="btn btn-edit btn-block" onclick="generateDraftQuestionsFromLesson()">⚡ توليد مسودة أسئلة للمراجعة</button>
+        <textarea id="lessonSourceText" rows="4" placeholder="اكتب أو الصق فقرات الدرس هنا، أو اختر ملفاً لتوليد مسودة أسئلة لمراجعتها والموافقة عليها..."></textarea>
+
+        <button id="generateDraftsBtn" class="btn btn-edit btn-block" onclick="generateDraftQuestionsFromLesson()">
+          ⚡ توليد مسودة الأسئلة للمراجعة
+        </button>
+
+        <div id="draftsBulkActions" class="actions-row hidden" style="justify-content:space-between; margin-top:12px;">
+          <span id="draftsCountSummary" style="font-size:12px; font-weight:800; color:var(--primary);"></span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-save btn-sm" onclick="approveAllDraftQuestions()">✅ اعتماد كل المسودات</button>
+            <button class="btn btn-outline btn-sm" onclick="clearDraftQuestions()">🗑️ مسح المسودات</button>
+          </div>
+        </div>
+
         <div id="generatedDraftsList" style="margin-top:10px;"></div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>📚 أسئلة الاختبار المحدد</span></div>
+        <div class="card-title"><span>📚 أسئلة الاختبار المحدد (مع حقل الدرجة بجانب كل سؤال)</span></div>
         <div id="teacherQuestionsList"></div>
       </div>
     </div>
@@ -917,7 +1377,7 @@
         <div id="teacherAlertsList"></div>
       </div>
       <div class="card">
-        <div class="card-title"><span>📊 نتائج الطلاب في اختباراتي</span></div>
+        <div class="card-title"><span>📊 نتائج الطلاب في اختباراتي (تصحيح المقالي واعتماد الدرجة)</span></div>
         <div id="teacherResultsList"></div>
       </div>
     </div>
@@ -930,7 +1390,7 @@
         <p><strong>اسم المستخدم:</strong> <span id="tProfUser"></span></p>
         <p><strong>المادة:</strong> <span id="tProfSub"></span></p>
         <label for="tNewPin">تغيير الرقم السري (PIN)</label>
-        <input type="password" id="tNewPin" placeholder="أدخل الرمز الجديد" />
+        <div class="password-field-wrap"><input type="password" id="tNewPin" data-eye-attached="1" placeholder="أدخل الرمز الجديد" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('tNewPin', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="updateTeacherPin()">تحديث الرمز</button>
       </div>
       <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
@@ -1001,7 +1461,7 @@
     <!-- تبويب النتائج للطالب -->
     <div id="studentTabResults" class="hidden">
       <div class="card">
-        <div class="card-title"><span>🏆 نتائجي</span></div>
+        <div class="card-title"><span>🏆 نتائجي (تفصيل الموضوعي والمقالي)</span></div>
         <div id="studentResultsList"></div>
       </div>
     </div>
@@ -1014,8 +1474,15 @@
         <p><strong>الرقم المدرسي:</strong> <span id="sProfNum"></span></p>
         <p><strong>الصف:</strong> <span id="sProfGrade"></span></p>
         <label for="sNewPin">تغيير الرقم السري (PIN)</label>
-        <input type="password" id="sNewPin" placeholder="أدخل الرقم السري الجديد" />
+        <div class="password-field-wrap"><input type="password" id="sNewPin" data-eye-attached="1" placeholder="أدخل الرقم السري الجديد" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('sNewPin', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="updateStudentPin()">حفظ الرقم السري</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🔄 تبديل الحساب</span></div>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">
+          الانتقال إلى حساب طالب آخر برقم المدرسة والرقم المدرسي والكود الخاص بدون خروج كامل.
+        </p>
+        <button type="button" class="btn btn-edit btn-block" onclick="openSwitchStudentModal()">🔄 تبديل حساب الطالب</button>
       </div>
       <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
     </div>
@@ -1034,7 +1501,7 @@
   <div class="modal-box">
     <div class="card-title"><span>🏫 تسجيل مدرسة جديدة</span><button class="btn btn-danger btn-sm" onclick="closeModal('registerSchoolModal')">✕</button></div>
     <label for="regOwnerCode">كود المالك (مطلوب للتفعيل)</label>
-    <input type="password" id="regOwnerCode" placeholder="أدخل كود المالك الممنوح لك" />
+    <div class="password-field-wrap"><input type="password" id="regOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك الممنوح لك" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regOwnerCode', this)">👁️</button></div>
     <label for="regSchoolName">اسم المدرسة</label>
     <input type="text" id="regSchoolName" placeholder="مثال: مدارس النور الأهلية" />
     <label for="regAdminName">اسم مدير المدرسة</label>
@@ -1042,7 +1509,7 @@
     <label for="regAdminUser">اسم مستخدم المدير للدخول</label>
     <input type="text" id="regAdminUser" placeholder="مثال: admin_noor" />
     <label for="regAdminPass">كلمة مرور المدير</label>
-    <input type="password" id="regAdminPass" placeholder="••••••" />
+    <div class="password-field-wrap"><input type="password" id="regAdminPass" data-eye-attached="1" placeholder="••••••" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regAdminPass', this)">👁️</button></div>
     <button class="btn btn-save btn-block" onclick="registerNewSchool()">تسجيل وتفعيل المدرسة</button>
   </div>
 </div>
@@ -1063,7 +1530,41 @@
   </div>
 </div>
 
-<!-- 3. نافذة عامة لعرض التفاصيل / التعديل / مراجعة الأسئلة -->
+<!-- 3. نافذة منبثقة مخصصة لإجابة السؤال المقالي (حد أقصى 100 كلمة) -->
+<div id="essayAnswerModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span id="essayModalTitle">✍️ إجابة السؤال المقالي</span>
+      <button class="btn btn-danger btn-sm" onclick="closeModal('essayAnswerModal')">✕</button>
+    </div>
+    <p id="essayModalQuestionText" style="font-size:14px; font-weight:700; color:#111827; background:#F9FAFB; padding:10px 12px; border-radius:12px; border:1px solid #E5E7EB; margin-top:0;"></p>
+    <label for="essayAnswerTextarea">اكتب إجابتك هنا (الحد الأقصى 100 كلمة)</label>
+    <textarea id="essayAnswerTextarea" rows="5" placeholder="اكتب إجابتك بوضوح واختصار..." oninput="onEssayInputChange()"></textarea>
+    <div class="essay-word-bar">
+      <span id="essayWordCounterText" style="color:var(--primary);">الكلمات: 0 / 100</span>
+      <span id="essaySavedStatusBadge" class="badge badge-yellow">لم يُحفظ بعد</span>
+    </div>
+    <div class="grid-2">
+      <button id="essaySaveSendBtn" class="btn btn-edit" onclick="saveAndMarkEssayReady()">حفظ</button>
+      <button class="btn btn-outline" onclick="closeModal('essayAnswerModal')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. نافذة تصحيح الأسئلة المقالية واعتماد الدرجة للمعلم -->
+<div id="essayGradingModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span id="essayGradingModalTitle">✍️ تصحيح الأسئلة المقالية</span>
+      <button class="btn btn-danger btn-sm" onclick="closeModal('essayGradingModal')">✕</button>
+    </div>
+    <div id="essayGradingModalSubtitle" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
+    <div id="essayGradingItemsContainer"></div>
+    <button class="btn btn-save btn-block" onclick="saveEssayGradingAndApprove()">✅ حفظ واعتماد الدرجة النهائية</button>
+  </div>
+</div>
+
+<!-- 5. نافذة عامة لعرض التفاصيل / التعديل / مراجعة الأسئلة -->
 <div id="genericModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="card-title"><span id="genericModalTitle">التفاصيل</span><button class="btn btn-danger btn-sm" onclick="closeModal('genericModal')">✕</button></div>
@@ -1071,7 +1572,58 @@
   </div>
 </div>
 
-<!-- 4. منطقة طباعة الشهادة -->
+<!-- 6. نافذة الضبط وتواصل معنا في شاشة الدخول -->
+<div id="loginSettingsModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>⚙️ الضبط</span>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('loginSettingsModal')">✕</button>
+    </div>
+
+    <div class="list-item" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <span id="themeModeStatusText" style="font-size:13px; font-weight:700;">الوضع النهاري (فاتح)</span>
+      <button type="button" id="themeToggleActionBtn" class="btn btn-save btn-sm" onclick="toggleThemeMode()">تبديل إلى ليلي</button>
+    </div>
+
+    <button type="button" class="btn btn-outline btn-block" onclick="toggleOwnerContactSection()">📞 تواصل معنا</button>
+
+    <div id="ownerContactSection" class="list-item hidden" style="margin-top:10px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+        <span style="font-size:13px; font-weight:700;">💬 واتساب: <span dir="ltr">738586222</span></span>
+        <a href="https://wa.me/967738586222" target="_blank" rel="noopener noreferrer" class="btn btn-save btn-sm">مراسلة</a>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; word-break:break-all;">
+        <span aria-hidden="true">✉️</span>
+        <a href="mailto:khaldalmhzfy593@gmail.com" style="color:var(--primary); text-decoration:none;">khaldalmhzfy593@gmail.com</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7. نافذة تبديل حساب الطالب من داخل ملفي الشخصي -->
+<div id="switchStudentModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div class="card-title">
+      <span>🔄 تبديل حساب الطالب</span>
+      <button type="button" class="btn btn-danger btn-sm" onclick="closeModal('switchStudentModal')">✕</button>
+    </div>
+    <label for="switchSchoolIdInput">رقم المدرسة (School ID)</label>
+    <input type="number" id="switchSchoolIdInput" placeholder="أدخل رقم المدرسة" />
+
+    <label for="switchStudentNumInput">رقم الطالب (الرقم المدرسي)</label>
+    <input type="text" id="switchStudentNumInput" placeholder="أدخل رقم الطالب" />
+
+    <label for="switchStudentPinInput">الكود / الرقم السري الخاص بالطالب (PIN)</label>
+    <div class="password-field-wrap">
+      <input type="password" id="switchStudentPinInput" data-eye-attached="1" placeholder="••••••" />
+      <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('switchStudentPinInput', this)">👁️</button>
+    </div>
+
+    <button type="button" class="btn btn-save btn-block" onclick="switchStudentAccountFromProfile()">تأكيد وتبديل الحساب</button>
+  </div>
+</div>
+
+<!-- 8. منطقة طباعة الشهادة -->
 <div id="printCertificateArea" class="hidden"></div>
 
 <script>
@@ -1079,9 +1631,15 @@
   const SUPABASE_URL = "https://ubcwjbxtjsztzefwxgdn.supabase.co";
   const SUPABASE_KEY = "sb_publishable_Gu-2iB7RCzOUuFsMEOlKJQ_phLAmXGs";
   const SNAPSHOT_BUCKET = "selfies";
+  const DEFAULT_AI_ENDPOINT = `${SUPABASE_URL}/functions/v1/generate-exam-questions`;
+  const AI_ENDPOINT_STORAGE_KEY = "imtihani_ai_generator_endpoint_v1";
   const SNAPSHOT_INTERVAL_MS = 45000;
   const SUPERVISOR_UI_REFRESH_MS = 20000;
   const ACTIVE_WINDOW_MS = 120000;
+  const ESSAY_MAX_WORDS = 100;
+  const ESSAY_NOTE_MAX_CHARS = 160;
+  const BREAKDOWN_PREFIX = "[RESULT_BREAKDOWN]:";
+  const GRADING_META_PREFIX = "[EXAM_GRADING_META]:";
   const STANDARD_GRADES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"];
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1096,8 +1654,11 @@
   let cacheExams = [];
   let cacheResults = [];
   let cacheAlerts = [];
+  let cacheLogsRaw = [];
   let cacheSessions = [];
   let teacherFilteredSessions = [];
+  let currentExamQuestionsCache = [];
+  let activeGradingResultId = null;
   const availableExamsMap = new Map();
 
   // حالة الفلاتر المحفوظة للمشرف
@@ -1110,6 +1671,8 @@
   let activeExam = null;
   let activeQuestions = [];
   let studentAnswersMap = {};
+  let essaySavedReadyMap = {};
+  let currentEditingEssayQuestionId = null;
   let currentQIndex = 0;
   let currentAttemptId = null;
   let examTimerInterval = null;
@@ -1125,6 +1688,7 @@
   let cameraVerifiedStatus = "skipped";
   let pendingExamToStart = null;
   let generatedDrafts = [];
+  let generatorBusy = false;
 
   // حالة جلسة المراقبة واللقطات الدورية وبث WebRTC عند الطلب
   let proctorSessionRow = null;
@@ -1195,6 +1759,1225 @@
         setTimeout(() => el.remove(), 250);
       }, 3200);
     } catch (_) {}
+  }
+
+  function roundScore(num) {
+    const val = Number(num);
+    if (!Number.isFinite(val)) return 0;
+    return Math.round(val * 100) / 100;
+  }
+
+  // ==================== إعدادات توزيع الدرجات (خياران + حقل بجانب كل سؤال) ====================
+  function isGradingMetaRow(row) {
+    return typeof row?.msg === "string" && row.msg.startsWith(GRADING_META_PREFIX);
+  }
+
+  function parseGradingMetaRow(row) {
+    if (!isGradingMetaRow(row)) return null;
+    try {
+      return JSON.parse(row.msg.slice(GRADING_META_PREFIX.length));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getExamGradingConfig(examId) {
+    const found = (cacheLogsRaw || [])
+      .map(parseGradingMetaRow)
+      .find(m => m && String(m.exam_id) === String(examId));
+
+    if (found) {
+      return {
+        mode: found.mode === "manual_per_question" ? "manual_per_question" : "auto_objective",
+        autoObjectiveTotal: Number.isFinite(Number(found.auto_objective_total)) ? Number(found.auto_objective_total) : 10,
+        manualExamTotal: Number.isFinite(Number(found.manual_exam_total)) ? Number(found.manual_exam_total) : 20
+      };
+    }
+
+    return {
+      mode: "auto_objective",
+      autoObjectiveTotal: 10,
+      manualExamTotal: 20
+    };
+  }
+
+  function getQuestionWeight(qObj, questionsList = [], examId = null) {
+    const kind = getQuestionKind(qObj);
+    const targetExamId = examId ?? qObj?.exam_id ?? document.getElementById("teacherSelectedExam")?.value;
+    const cfg = getExamGradingConfig(targetExamId);
+
+    if (kind === "essay") {
+      return roundScore(parseEssayMeta(qObj).points);
+    }
+
+    if (cfg.mode === "manual_per_question") {
+      if (qObj?.o4 && String(qObj.o4).startsWith("__PTS__:")) {
+        const parsedPts = Number(String(qObj.o4).slice("__PTS__:".length));
+        if (Number.isFinite(parsedPts) && parsedPts >= 0) return roundScore(parsedPts);
+      }
+      if (Number.isFinite(Number(qObj?.points)) && Number(qObj.points) >= 0) {
+        return roundScore(qObj.points);
+      }
+      return 1;
+    }
+
+    const objectiveQuestions = (questionsList || []).filter(item => getQuestionKind(item) !== "essay");
+    const objCount = objectiveQuestions.length;
+    if (objCount <= 0) return 0;
+    return roundScore(cfg.autoObjectiveTotal / objCount);
+  }
+
+  function isObjectiveScoreLockedByAuto(qObj, examId = null) {
+    const targetExamId = examId ?? qObj?.exam_id ?? document.getElementById("teacherSelectedExam")?.value;
+    const cfg = getExamGradingConfig(targetExamId);
+    const kind = getQuestionKind(qObj);
+    return cfg.mode === "auto_objective" && kind !== "essay";
+  }
+
+  function onTeacherExamChanged() {
+    const examId = document.getElementById("teacherSelectedExam")?.value;
+    if (!examId) return;
+    const cfg = getExamGradingConfig(examId);
+    const modeSel = document.getElementById("gradingModeSelect");
+    const autoInp = document.getElementById("autoObjectiveTotalInput");
+    const manInp = document.getElementById("manualExamTotalInput");
+
+    if (modeSel) modeSel.value = cfg.mode;
+    if (autoInp) autoInp.value = String(cfg.autoObjectiveTotal);
+    if (manInp) manInp.value = String(cfg.manualExamTotal);
+
+    onGradingModeChange();
+    loadTeacherExamQuestions();
+  }
+
+  function onGradingModeChange() {
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+    const autoBox = document.getElementById("autoObjectiveScoreBox");
+    const manualBox = document.getElementById("manualExamTotalBox");
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+    const manualMcqBox = document.getElementById("manualMcqPointsBox");
+    const manualTfBox = document.getElementById("manualTfPointsBox");
+
+    if (mode === "manual_per_question") {
+      autoBox?.classList.add("hidden");
+      manualBox?.classList.remove("hidden");
+      if (qType === "mcq") manualMcqBox?.classList.remove("hidden");
+      if (qType === "tf") manualTfBox?.classList.remove("hidden");
+    } else {
+      autoBox?.classList.remove("hidden");
+      manualBox?.classList.add("hidden");
+      manualMcqBox?.classList.add("hidden");
+      manualTfBox?.classList.add("hidden");
+    }
+
+    updateGradingSummaryBanner(currentExamQuestionsCache);
+    syncInlineScoreInputsState();
+  }
+
+  function onGradingConfigInput() {
+    updateGradingSummaryBanner(currentExamQuestionsCache);
+    if ((document.getElementById("gradingModeSelect")?.value || "auto_objective") === "auto_objective") {
+      updateAutoObjectiveBadgesPreview(currentExamQuestionsCache);
+    }
+  }
+
+  function updateAutoObjectiveBadgesPreview(questionsList) {
+    const autoTotal = Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0;
+    const objQs = (questionsList || []).filter(q => getQuestionKind(q) !== "essay");
+    const perQ = objQs.length > 0 ? roundScore(autoTotal / objQs.length) : 0;
+
+    objQs.forEach(q => {
+      const inp = document.getElementById(`inlineScore_${q.id}`);
+      if (inp && inp.disabled) {
+        inp.value = String(perQ);
+      }
+    });
+  }
+
+  function syncInlineScoreInputsState() {
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+    const autoTotal = Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0;
+    const objQs = (currentExamQuestionsCache || []).filter(q => getQuestionKind(q) !== "essay");
+    const perQ = objQs.length > 0 ? roundScore(autoTotal / objQs.length) : 0;
+
+    (currentExamQuestionsCache || []).forEach(q => {
+      const inp = document.getElementById(`inlineScore_${q.id}`);
+      const saveBtn = document.getElementById(`inlineSaveBtn_${q.id}`);
+      if (!inp) return;
+      const isObj = getQuestionKind(q) !== "essay";
+      const lockIt = mode === "auto_objective" && isObj;
+      inp.disabled = lockIt;
+      if (lockIt) {
+        inp.value = String(perQ);
+      }
+      if (saveBtn) {
+        saveBtn.disabled = lockIt;
+      }
+    });
+  }
+
+  function updateGradingSummaryBanner(questionsList = []) {
+    const banner = document.getElementById("gradingSummaryBanner");
+    if (!banner) return;
+
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+    const qs = questionsList || [];
+    const objQs = qs.filter(q => getQuestionKind(q) !== "essay");
+    const essayQs = qs.filter(q => getQuestionKind(q) === "essay");
+
+    const essaySum = roundScore(essayQs.reduce((acc, q) => acc + parseEssayMeta(q).points, 0));
+
+    if (mode === "auto_objective") {
+      const objTotal = roundScore(Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0);
+      const eachObj = objQs.length > 0 ? roundScore(objTotal / objQs.length) : 0;
+      const combinedTotal = roundScore(objTotal + essaySum);
+      banner.classList.remove("mismatch");
+      banner.innerHTML = `
+        <span>توزيع تلقائي للموضوعي: <strong>${eachObj}</strong> درجة لكل سؤال (${objQs.length} سؤال = <strong>${objTotal}</strong>)</span>
+        <span>درجات المقالي: <strong>${essaySum}</strong> • الإجمالي: <strong>${combinedTotal}</strong></span>
+      `;
+      return;
+    }
+
+    const targetExamTotal = roundScore(Number(document.getElementById("manualExamTotalInput")?.value) || 0);
+    const actualSum = roundScore(qs.reduce((acc, q) => {
+      const inp = document.getElementById(`inlineScore_${q.id}`);
+      if (inp && !Number.isNaN(Number(inp.value))) {
+        return acc + Number(inp.value);
+      }
+      return acc + getQuestionWeight(q, qs);
+    }, 0));
+
+    const diff = roundScore(targetExamTotal - actualSum);
+    const isExact = Math.abs(diff) < 0.001;
+    banner.classList.toggle("mismatch", !isExact);
+    banner.innerHTML = `
+      <span>مجموع درجات الأسئلة الحالية: <strong>${actualSum}</strong> من الدرجة الكلية للاختبار: <strong>${targetExamTotal}</strong></span>
+      <span>${isExact ? '✅ متطابق تماماً' : (diff > 0 ? `⚠️ متبقي ${diff} درجة` : `⚠️ زيادة ${Math.abs(diff)} درجة عن الكلية`)}</span>
+    `;
+  }
+
+  async function applyGradingConfiguration(showConfirmationToast = true) {
+    const examId = Number(document.getElementById("teacherSelectedExam")?.value);
+    if (!examId) return;
+
+    const exObj = cacheExams.find(e => Number(e.id) === examId);
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+    const autoObjectiveTotal = roundScore(Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0);
+    const manualExamTotal = roundScore(Number(document.getElementById("manualExamTotalInput")?.value) || 0);
+
+    const payload = {
+      exam_id: examId,
+      exam_title: exObj?.title || "",
+      mode,
+      auto_objective_total: autoObjectiveTotal,
+      manual_exam_total: manualExamTotal,
+      updated_at: new Date().toISOString()
+    };
+
+    const existingRow = (cacheLogsRaw || []).find(r => {
+      const m = parseGradingMetaRow(r);
+      return m && String(m.exam_id) === String(examId);
+    });
+
+    const msgStr = GRADING_META_PREFIX + JSON.stringify(payload);
+
+    if (existingRow) {
+      await db.from("proctoring_logs").update({ msg: msgStr }).eq("id", existingRow.id).catch(() => {});
+      existingRow.msg = msgStr;
+    } else {
+      const { data: inserted } = await db.from("proctoring_logs").insert({
+        student: currentUser?.name || "معلم",
+        exam: exObj?.title || "إعداد الدرجات",
+        msg: msgStr,
+        school_id: currentUser?.school_id
+      }).select().single().catch(() => ({ data: null }));
+      if (inserted) cacheLogsRaw.unshift(inserted);
+    }
+
+    updateGradingSummaryBanner(currentExamQuestionsCache);
+    syncInlineScoreInputsState();
+    if (showConfirmationToast) {
+      showToast("تم حفظ إعداد توزيع الدرجات للاختبار.");
+    }
+  }
+
+  async function saveInlineQuestionScore(questionId) {
+    const q = currentExamQuestionsCache.find(item => Number(item.id) === Number(questionId));
+    if (!q) return;
+    const inp = document.getElementById(`inlineScore_${questionId}`);
+    if (!inp) return;
+
+    const newPts = roundScore(Number(inp.value));
+    if (!Number.isFinite(newPts) || newPts < 0) {
+      return alert("يرجى إدخال درجة صالحة (0 أو أكثر).");
+    }
+
+    if (getQuestionKind(q) === "essay") {
+      const safeEssayPts = newPts > 0 ? newPts : 1;
+      const encoded = encodeEssayPayload(safeEssayPts);
+      const { error } = await db.from("questions").update({ o1: encoded }).eq("id", questionId);
+      if (error) return alert("تعذر تحديث درجة السؤال المقالي: " + error.message);
+      q.o1 = encoded;
+      inp.value = String(safeEssayPts);
+    } else {
+      const currentO4 = String(q.o4 || "");
+      const cleanO4 = currentO4.startsWith("__PTS__:") ? "" : currentO4;
+      const nextO4 = cleanO4 ? cleanO4 : `__PTS__:${newPts}`;
+      const { error } = await db.from("questions").update({ o4: nextO4 }).eq("id", questionId);
+      if (error) {
+        console.warn("تحديث o4 للدرجة اليدوية:", error.message);
+      }
+      q.o4 = nextO4;
+      q.points = newPts;
+      inp.value = String(newPts);
+    }
+
+    updateGradingSummaryBanner(currentExamQuestionsCache);
+    showToast("تم تحديث درجة السؤال.");
+  }
+
+  // ==================== تفصيل درجة الموضوعي عن المقالي وتصحيح المقالي ====================
+  function isBreakdownLogRow(row) {
+    return typeof row?.msg === "string" && row.msg.startsWith(BREAKDOWN_PREFIX);
+  }
+
+  function parseBreakdownLogRow(row) {
+    if (!isBreakdownLogRow(row)) return null;
+    try {
+      const parsed = JSON.parse(row.msg.slice(BREAKDOWN_PREFIX.length));
+      if (!parsed || typeof parsed !== "object") return null;
+      return { ...parsed, _log_id: row.id };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function findResultBreakdown(resultRow) {
+    if (!resultRow || !Array.isArray(cacheLogsRaw) || !cacheLogsRaw.length) return null;
+    const candidates = cacheLogsRaw
+      .map(parseBreakdownLogRow)
+      .filter(b => {
+        if (!b) return false;
+        const sameExam = (b.exam_id && resultRow.exam_id && String(b.exam_id) === String(resultRow.exam_id)) ||
+          (b.exam_title && resultRow.exam && b.exam_title === resultRow.exam);
+        if (!sameExam) return false;
+
+        const sameStudentById = b.student_id && resultRow.student_id && String(b.student_id) === String(resultRow.student_id);
+        const sameStudentByNum = b.student_number && resultRow.student_number && String(b.student_number) === String(resultRow.student_number);
+        const sameStudentByName = b.student_name && resultRow.student && b.student_name === resultRow.student;
+        return Boolean(sameStudentById || sameStudentByNum || sameStudentByName);
+      });
+
+    if (!candidates.length) return null;
+    return candidates[0];
+  }
+
+  function renderResultBreakdownHtml(resultRow, options = {}) {
+    const { showTeacherGradeBtn = false, showStudentEssaysBtn = false } = options;
+    const bd = findResultBreakdown(resultRow);
+    const totalVal = roundScore(resultRow?.total ?? 0);
+    const scoreVal = roundScore(resultRow?.score ?? 0);
+
+    if (!bd) {
+      return `
+        <div class="score-breakdown-box">
+          <div class="score-breakdown-row">
+            <span class="score-pill-obj">موضوعي: ${escapeHtml(String(scoreVal))} / ${escapeHtml(String(totalVal))}</span>
+            <span class="score-pill-essay">مقالي: لا توجد أسئلة مقالية مسجلة</span>
+          </div>
+        </div>
+      `;
+    }
+
+    const objScore = roundScore(bd.objective_score ?? 0);
+    const objTotal = roundScore(bd.objective_total ?? 0);
+    const mcqTotal = Number(bd.mcq_count ?? 0);
+    const tfTotal = Number(bd.tf_count ?? 0);
+    const essayCount = Number(bd.essay_count ?? 0);
+    const essayMax = roundScore(bd.essay_max_points ?? 0);
+    const essayScore = roundScore(bd.essay_score ?? 0);
+    const isEssayGraded = Boolean(bd.essay_graded === true);
+
+    const hasEssays = essayCount > 0;
+    const essayPillClass = !hasEssays
+      ? "score-pill-essay"
+      : (isEssayGraded ? "score-pill-graded" : "score-pill-essay");
+
+    const essayLabelText = !hasEssays
+      ? "مقالي: 0 سؤال"
+      : (isEssayGraded
+          ? `✅ مقالي معتمد (${essayCount} سؤال): ${essayScore} / ${essayMax}`
+          : `⏳ مقالي بانتظار التصحيح (${essayCount} سؤال): ${essayScore} / ${essayMax}`);
+
+    const gradeBtnHtml = (showTeacherGradeBtn && hasEssays)
+      ? `<button class="btn ${isEssayGraded ? 'btn-outline' : 'btn-save'} btn-sm" onclick="openEssayGradingModal(${Number(resultRow.id)})">
+           ${isEssayGraded ? '✏️ تعديل درجة المقالي' : '✍️ تصحيح المقالي'}
+         </button>`
+      : "";
+
+    const studentEssaysBtnHtml = (showStudentEssaysBtn && hasEssays && !resultRow?.is_hidden)
+      ? `<button class="btn btn-outline btn-sm" onclick="openStudentEssaysViewModal(${Number(resultRow.id)})">
+           ${isEssayGraded ? '📄 إجاباتي وملاحظات المعلم' : '📄 إجاباتي المقالية'}
+         </button>`
+      : "";
+
+    return `
+      <div class="score-breakdown-box">
+        <div class="score-breakdown-row">
+          <span class="score-pill-obj">
+            موضوعي (${mcqTotal} اختيار متعدد + ${tfTotal} صح وخطأ): <strong>${escapeHtml(String(objScore))}</strong> / <strong>${escapeHtml(String(objTotal))}</strong>
+          </span>
+          <span class="${essayPillClass}">
+            ${escapeHtml(essayLabelText)}
+          </span>
+          ${gradeBtnHtml}
+          ${studentEssaysBtnHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function openEssayGradingModal(resultId) {
+    const r = cacheResults.find(item => Number(item.id) === Number(resultId));
+    const bd = r ? findResultBreakdown(r) : null;
+    if (!r || !bd) return showToast("تعذر العثور على بيانات الإجابات المقالية لهذه النتيجة.", "error");
+
+    const essays = Array.isArray(bd.essays) ? bd.essays : [];
+    if (!essays.length) return showToast("لا توجد أسئلة مقالية في هذه النتيجة.", "warn");
+
+    activeGradingResultId = Number(resultId);
+    document.getElementById("essayGradingModalTitle").textContent = `✍️ تصحيح المقالي — ${r.student}`;
+    document.getElementById("essayGradingModalSubtitle").textContent =
+      `الاختبار: ${r.exam} • درجة الموضوعي: ${roundScore(bd.objective_score ?? 0)} / ${roundScore(bd.objective_total ?? 0)} • الحالة: ${bd.essay_graded ? 'معتمد' : 'بانتظار التصحيح'}`;
+
+    document.getElementById("essayGradingItemsContainer").innerHTML = essays.map((item, idx) => {
+      const maxPts = roundScore(item.points ?? 0);
+      const currentAwarded = bd.essay_graded
+        ? roundScore(item.awarded_score ?? 0)
+        : 0;
+      const noteVal = escapeHtml(item.teacher_note || "");
+      const ansText = item.answer_text && String(item.answer_text).trim()
+        ? escapeHtml(item.answer_text)
+        : "لم يكتب الطالب إجابة لهذا السؤال.";
+
+      return `
+        <div class="essay-grade-item">
+          <div class="list-item-header">
+            <strong>سؤال مقالي ${idx + 1} (الحد الأقصى: ${escapeHtml(String(maxPts))} درجة)</strong>
+            <span class="badge badge-yellow">${countWords(item.answer_text || "")} / ${ESSAY_MAX_WORDS} كلمة</span>
+          </div>
+          <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
+          <div class="essay-student-answer-box">${ansText}</div>
+
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label for="essayAwardInput_${idx}">الدرجة المستحقة (من ${escapeHtml(String(maxPts))})</label>
+              <input type="number" id="essayAwardInput_${idx}" min="0" max="${escapeHtml(String(maxPts))}" step="0.5" value="${escapeHtml(String(currentAwarded))}" style="margin-bottom:0;" />
+            </div>
+            <div>
+              <label for="essayNoteInput_${idx}">ملاحظة مختصرة للطالب (اختياري)</label>
+              <input type="text" id="essayNoteInput_${idx}" maxlength="${ESSAY_NOTE_MAX_CHARS}" value="${noteVal}" placeholder="مثال: أحسنت، أضف مثالاً توضيحياً" style="margin-bottom:0;" />
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    openModal("essayGradingModal");
+  }
+
+  async function saveEssayGradingAndApprove() {
+    if (activeGradingResultId === null) return;
+    const r = cacheResults.find(item => Number(item.id) === Number(activeGradingResultId));
+    const bd = r ? findResultBreakdown(r) : null;
+    if (!r || !bd) return;
+
+    const essays = Array.isArray(bd.essays) ? [...bd.essays] : [];
+    let totalEssayAwarded = 0;
+
+    for (let i = 0; i < essays.length; i++) {
+      const maxPts = roundScore(essays[i].points ?? 0);
+      const rawVal = Number(document.getElementById(`essayAwardInput_${i}`)?.value);
+      if (!Number.isFinite(rawVal) || rawVal < 0) {
+        return alert(`يرجى إدخال درجة صالحة للسؤال المقالي رقم ${i + 1}.`);
+      }
+      if (rawVal > maxPts + 0.0001) {
+        return alert(`درجة السؤال المقالي رقم ${i + 1} (${rawVal}) تتجاوز الدرجة القصوى (${maxPts}).`);
+      }
+
+      const clampedScore = roundScore(Math.min(maxPts, Math.max(0, rawVal)));
+      const noteText = String(document.getElementById(`essayNoteInput_${i}`)?.value || "")
+        .trim()
+        .slice(0, ESSAY_NOTE_MAX_CHARS);
+
+      totalEssayAwarded = roundScore(totalEssayAwarded + clampedScore);
+      essays[i] = {
+        ...essays[i],
+        awarded_score: clampedScore,
+        teacher_note: noteText
+      };
+    }
+
+    const objScore = roundScore(bd.objective_score ?? 0);
+    const newFinalScore = roundScore(objScore + totalEssayAwarded);
+    const nowIso = new Date().toISOString();
+
+    const { _log_id, ...cleanBreakdown } = bd;
+    const updatedBreakdown = {
+      ...cleanBreakdown,
+      essay_score: totalEssayAwarded,
+      essay_graded: true,
+      graded_at: nowIso,
+      graded_by: currentUser?.name || "معلم",
+      essays
+    };
+
+    const { error: resErr } = await db
+      .from("results")
+      .update({ score: newFinalScore })
+      .eq("id", r.id);
+
+    if (resErr) {
+      return alert("تعذر تحديث الدرجة النهائية في جدول النتائج: " + resErr.message);
+    }
+
+    if (_log_id) {
+      const { error: logErr } = await db
+        .from("proctoring_logs")
+        .update({ msg: BREAKDOWN_PREFIX + JSON.stringify(updatedBreakdown) })
+        .eq("id", _log_id);
+
+      if (logErr) {
+        console.warn("تعذر تحديث سجل التفصيل:", logErr.message);
+      }
+    }
+
+    r.score = newFinalScore;
+    closeModal("essayGradingModal");
+    activeGradingResultId = null;
+    showToast(`تم اعتماد درجة المقالي (${totalEssayAwarded}) وتحديث النتيجة الكلية إلى ${newFinalScore}.`);
+
+    if (currentRole === "teacher") await loadTeacherData();
+    if (currentRole === "admin") await refreshAdminData();
+  }
+
+  function openStudentEssaysViewModal(resultId) {
+    const r = cacheResults.find(item => Number(item.id) === Number(resultId));
+    const bd = r ? findResultBreakdown(r) : null;
+    if (!r || !bd || r.is_hidden) return;
+
+    const isGraded = Boolean(bd.essay_graded === true);
+    const essays = Array.isArray(bd.essays) ? bd.essays : [];
+
+    document.getElementById("genericModalTitle").textContent =
+      isGraded ? "إجاباتي المقالية وملاحظات المعلم" : "إجاباتي المقالية (بانتظار التصحيح)";
+
+    document.getElementById("genericModalBody").innerHTML = `
+      <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <span class="badge ${isGraded ? 'badge-green' : 'badge-yellow'}">
+          ${isGraded ? '✅ تم اعتماد درجة المقالي' : '⏳ بانتظار تصحيح المعلم'}
+        </span>
+        <strong style="font-size:13px; color:var(--primary);">
+          درجة المقالي: ${roundScore(bd.essay_score ?? 0)} / ${roundScore(bd.essay_max_points ?? 0)}
+        </strong>
+      </div>
+      ${essays.map((item, idx) => {
+        const maxPts = roundScore(item.points ?? 0);
+        const awarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
+        const noteDisplay = (isGraded && item.teacher_note)
+          ? `<div class="essay-teacher-note-display">💬 ملاحظة المعلم: ${escapeHtml(item.teacher_note)}</div>`
+          : "";
+
+        return `
+          <div class="essay-grade-item">
+            <div class="list-item-header">
+              <strong>سؤال مقالي ${idx + 1}</strong>
+              <span class="badge ${isGraded ? 'badge-blue' : 'badge-yellow'}">
+                ${isGraded ? `الدرجة: ${awarded} / ${maxPts}` : `من ${maxPts} درجة (قيد التصحيح)`}
+              </span>
+            </div>
+            <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
+            <div class="essay-student-answer-box">
+              ${escapeHtml(item.answer_text || "لم تكتب إجابة لهذا السؤال.")}
+            </div>
+            ${noteDisplay}
+          </div>
+        `;
+      }).join("")}
+    `;
+
+    openModal("genericModal");
+  }
+
+  // ==================== تصنيف أنواع الأسئلة (اختيار من متعدد / صح وخطأ / مقالي) ====================
+  function isEssayQuestion(qObj) {
+    if (!qObj) return false;
+    if (qObj.q_type === "essay" || qObj.question_type === "essay" || qObj.is_essay === true) return true;
+    const rawO1 = String(qObj.o1 ?? "");
+    return rawO1.startsWith("__ESSAY_Q__:");
+  }
+
+  function isTrueFalseQuestion(qObj) {
+    if (!qObj || isEssayQuestion(qObj)) return false;
+    if (qObj.q_type === "tf" || qObj.question_type === "tf" || qObj.is_tf === true) return true;
+    const o1 = String(qObj.o1 ?? "").trim();
+    const o2 = String(qObj.o2 ?? "").trim();
+    const o3 = String(qObj.o3 ?? "").trim();
+    const o4 = String(qObj.o4 ?? "").trim();
+    const cleanO4 = o4.startsWith("__PTS__:") ? "" : o4;
+    return o1 === "صح" && o2 === "خطأ" && !o3 && !cleanO4;
+  }
+
+  function getQuestionKind(qObj) {
+    if (isEssayQuestion(qObj)) return "essay";
+    if (isTrueFalseQuestion(qObj)) return "tf";
+    return "mcq";
+  }
+
+  function parseEssayMeta(qObj) {
+    const rawO1 = String(qObj?.o1 ?? "");
+    let points = Number(qObj?.points ?? qObj?.essay_points ?? 5);
+    if (!Number.isFinite(points) || points <= 0) points = 5;
+    if (rawO1.startsWith("__ESSAY_Q__:")) {
+      try {
+        const meta = JSON.parse(rawO1.slice("__ESSAY_Q__:".length));
+        if (meta && Number(meta.points) > 0) points = Number(meta.points);
+      } catch (_) {}
+    }
+    return { points, maxWords: ESSAY_MAX_WORDS };
+  }
+
+  function encodeEssayPayload(points) {
+    const safePts = Number(points) > 0 ? Number(points) : 5;
+    return "__ESSAY_Q__:" + JSON.stringify({ type: "essay", points: safePts, maxWords: ESSAY_MAX_WORDS });
+  }
+
+  function countWords(text) {
+    const trimmed = String(text ?? "").trim();
+    if (!trimmed) return 0;
+    return trimmed.split(/\s+/).filter(Boolean).length;
+  }
+
+  function clampTextToMaxWords(text, maxWords = ESSAY_MAX_WORDS) {
+    const raw = String(text ?? "");
+    const parts = raw.trim().split(/\s+/).filter(Boolean);
+    if (parts.length <= maxWords) return raw;
+    const trailingSpace = /\s$/.test(raw) ? " " : "";
+    return parts.slice(0, maxWords).join(" ") + trailingSpace;
+  }
+
+  function isQuestionAnswered(qObj) {
+    if (!qObj) return false;
+    const val = studentAnswersMap[qObj.id];
+    if (isEssayQuestion(qObj)) {
+      return typeof val === "string" && val.trim().length > 0;
+    }
+    return val !== undefined && val !== null && val !== -1;
+  }
+
+  function toggleQuestionTypeFields() {
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+    const tfBox = document.getElementById("tfQuestionContainer");
+    const essayBox = document.getElementById("essayQuestionContainer");
+    const mcqBox = document.getElementById("mcqOptionsContainer");
+
+    tfBox?.classList.add("hidden");
+    essayBox?.classList.add("hidden");
+    mcqBox?.classList.add("hidden");
+
+    if (qType === "tf") {
+      tfBox?.classList.remove("hidden");
+    } else if (qType === "essay") {
+      essayBox?.classList.remove("hidden");
+    } else {
+      mcqBox?.classList.remove("hidden");
+    }
+    onGradingModeChange();
+  }
+
+  function openEssayAnswerModal(questionId) {
+    const q = activeQuestions.find(item => Number(item.id) === Number(questionId));
+    if (!q) return;
+    currentEditingEssayQuestionId = Number(q.id);
+    const meta = parseEssayMeta(q);
+    const existingText = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id] : "";
+
+    document.getElementById("essayModalTitle").textContent = `✍️ إجابة السؤال المقالي (الدرجة: ${meta.points})`;
+    document.getElementById("essayModalQuestionText").textContent = q.q;
+    const ta = document.getElementById("essayAnswerTextarea");
+    ta.value = existingText;
+
+    const isAlreadyReady = Boolean(essaySavedReadyMap[q.id]) && existingText.trim().length > 0;
+    setEssaySaveButtonState(isAlreadyReady);
+    updateEssayWordCounterUI(existingText);
+    openModal("essayAnswerModal");
+    setTimeout(() => ta.focus(), 60);
+  }
+
+  function setEssaySaveButtonState(isGreenReady) {
+    const btn = document.getElementById("essaySaveSendBtn");
+    const badge = document.getElementById("essaySavedStatusBadge");
+    if (!btn) return;
+    if (isGreenReady) {
+      btn.textContent = "إرسال";
+      btn.classList.remove("btn-edit");
+      btn.classList.add("btn-essay-ready");
+      if (badge) {
+        badge.textContent = "جاهز للإرسال (محفوظ)";
+        badge.className = "badge badge-green";
+      }
+    } else {
+      btn.textContent = "حفظ";
+      btn.classList.remove("btn-essay-ready");
+      btn.classList.add("btn-edit");
+      if (badge) {
+        badge.textContent = "مسودة غير محفوظة";
+        badge.className = "badge badge-yellow";
+      }
+    }
+  }
+
+  function updateEssayWordCounterUI(text) {
+    const words = countWords(text);
+    const counterEl = document.getElementById("essayWordCounterText");
+    if (!counterEl) return;
+    counterEl.textContent = `الكلمات: ${words} / ${ESSAY_MAX_WORDS}`;
+    counterEl.style.color = words >= ESSAY_MAX_WORDS ? "#DC2626" : "#0E7A5A";
+  }
+
+  function onEssayInputChange() {
+    const ta = document.getElementById("essayAnswerTextarea");
+    if (!ta) return;
+    const words = countWords(ta.value);
+    if (words > ESSAY_MAX_WORDS) {
+      ta.value = clampTextToMaxWords(ta.value, ESSAY_MAX_WORDS);
+      showToast(`الحد الأقصى لإجابة السؤال المقالي هو ${ESSAY_MAX_WORDS} كلمة.`, "warn");
+    }
+    updateEssayWordCounterUI(ta.value);
+    if (currentEditingEssayQuestionId !== null) {
+      essaySavedReadyMap[currentEditingEssayQuestionId] = false;
+    }
+    setEssaySaveButtonState(false);
+  }
+
+  async function saveAndMarkEssayReady() {
+    if (currentEditingEssayQuestionId === null) return;
+    const ta = document.getElementById("essayAnswerTextarea");
+    const cleaned = clampTextToMaxWords(ta.value || "", ESSAY_MAX_WORDS).trim();
+    if (!cleaned) {
+      return alert("يرجى كتابة إجابة السؤال المقالي قبل الحفظ.");
+    }
+
+    studentAnswersMap[currentEditingEssayQuestionId] = cleaned;
+    essaySavedReadyMap[currentEditingEssayQuestionId] = true;
+    setEssaySaveButtonState(true);
+    updateEssayWordCounterUI(cleaned);
+    showToast("تم حفظ الإجابة وتحويل الزر إلى «إرسال».");
+
+    if (currentAttemptId) {
+      await db.from('exam_attempts').update({
+        current_question: currentQIndex + 1,
+        last_seen: new Date().toISOString()
+      }).eq('id', currentAttemptId).catch(() => {});
+    }
+
+    renderCurrentQuestion();
+  }
+
+  // ==================== توليد الامتحانات (المسار المحلي + مسار الذكاء الاصطناعي عبر API) ====================
+  function initGeneratorEndpointInput() {
+    const inp = document.getElementById("aiEndpointUrlInput");
+    if (!inp) return;
+    try {
+      const saved = localStorage.getItem(AI_ENDPOINT_STORAGE_KEY);
+      inp.value = saved || DEFAULT_AI_ENDPOINT;
+    } catch (_) {
+      inp.value = DEFAULT_AI_ENDPOINT;
+    }
+  }
+
+  function onGeneratorEngineChanged() {
+    const mode = document.getElementById("genEngineMode")?.value || "local";
+    const aiBox = document.getElementById("aiApiConfigBox");
+    const badge = document.getElementById("genEngineBadge");
+    if (mode === "ai_api") {
+      aiBox?.classList.remove("hidden");
+      if (badge) {
+        badge.textContent = "ذكاء اصطناعي (API)";
+        badge.className = "badge badge-blue";
+      }
+    } else {
+      aiBox?.classList.add("hidden");
+      if (badge) {
+        badge.textContent = "مسار محلي";
+        badge.className = "badge badge-green";
+      }
+    }
+  }
+
+  function getSelectedGeneratorTypes() {
+    const types = [];
+    if (document.getElementById("genTypeMcq")?.checked) types.push("mcq");
+    if (document.getElementById("genTypeTf")?.checked) types.push("tf");
+    if (document.getElementById("genTypeEssay")?.checked) types.push("essay");
+    return types;
+  }
+
+  function extractLessonSegments(text) {
+    const normalized = String(text || "")
+      .replace(/\r\n/g, "\n")
+      .replace(/[ \t]+/g, " ")
+      .trim();
+
+    if (!normalized) return [];
+
+    const rawChunks = normalized
+      .split(/[\n\.\!\?؟؛]+/)
+      .map(s => s.replace(/^[\-\*\d\)\(•\s]+/, "").trim())
+      .filter(s => s.length >= 12);
+
+    if (rawChunks.length > 0) return rawChunks;
+
+    const words = normalized.split(/\s+/).filter(Boolean);
+    const chunks = [];
+    for (let i = 0; i < words.length; i += 14) {
+      const slice = words.slice(i, i + 14).join(" ");
+      if (slice.length >= 10) chunks.push(slice);
+    }
+    return chunks;
+  }
+
+  function buildNegatedStatement(sentence) {
+    const s = String(sentence || "").trim();
+    if (/\s+لا\s+/.test(s)) return s.replace(/\s+لا\s+/, " ");
+    if (/\s+غير\s+/.test(s)) return s.replace(/\s+غير\s+/, " ");
+    return `ليس من خصائص الدرس أن: ${s}`;
+  }
+
+  function generateLocalDrafts(sourceText, count, types, difficulty, examObj) {
+    const segments = extractLessonSegments(sourceText);
+    if (!segments.length) return [];
+
+    const diffLabelMap = {
+      easy: "مباشر",
+      medium: "تطبيقي",
+      hard: "تحليلي",
+      mixed: "متنوع"
+    };
+
+    const result = [];
+    for (let i = 0; i < count; i++) {
+      const qType = types[i % types.length];
+      const seg = segments[i % segments.length];
+      const otherSeg1 = segments[(i + 1) % segments.length];
+      const otherSeg2 = segments[(i + 2) % segments.length];
+      const otherSeg3 = segments[(i + 3) % segments.length];
+      const shortSeg = seg.length > 90 ? seg.slice(0, 87) + "..." : seg;
+      const diffTag = difficulty === "mixed"
+        ? (i % 3 === 0 ? "سهل" : (i % 3 === 1 ? "متوسط" : "متقدم"))
+        : (diffLabelMap[difficulty] || "متنوع");
+
+      if (qType === "essay") {
+        let promptQ = `اشرح باختصار ووضوح المفهوم الوارد في العبارة التالية: "${shortSeg}"`;
+        if (difficulty === "hard" || diffTag === "متقدم") {
+          promptQ = `حلّل العلاقة أو الفكرة الواردة في العبارة التالية وبيّن أهميتها: "${shortSeg}"`;
+        } else if (difficulty === "medium" || diffTag === "متوسط") {
+          promptQ = `وضّح كيف تطبّق الفكرة التالية في مثال مدرسي واضح: "${shortSeg}"`;
+        }
+        result.push({
+          q_type: "essay",
+          q: promptQ,
+          o1: "",
+          o2: "",
+          o3: "",
+          o4: "",
+          correct: -1,
+          essay_points: (difficulty === "hard" || diffTag === "متقدم") ? 6 : 5,
+          difficulty_label: diffTag
+        });
+      } else if (qType === "tf") {
+        const makeFalse = (i % 2 === 1);
+        const statement = makeFalse ? buildNegatedStatement(shortSeg) : shortSeg;
+        result.push({
+          q_type: "tf",
+          q: `حدّد صحة أو خطأ العبارة التالية (${examObj?.sub || "الدرس"}): "${statement}"`,
+          o1: "صح",
+          o2: "خطأ",
+          o3: "",
+          o4: "",
+          correct: makeFalse ? 1 : 0,
+          essay_points: 0,
+          difficulty_label: diffTag
+        });
+      } else {
+        const stem = (difficulty === "hard" || diffTag === "متقدم")
+          ? `أي من الخيارات التالية يعبّر بدقة تحليلية عن: "${shortSeg}"؟`
+          : `ما الفكرة الصحيحة المرتبطة بـ: "${shortSeg}"؟`;
+
+        const distractorA = otherSeg1 !== seg ? (otherSeg1.length > 65 ? otherSeg1.slice(0, 62) + "..." : otherSeg1) : "خيار غير مطابق للنص";
+        const distractorB = otherSeg2 !== seg ? (otherSeg2.length > 65 ? otherSeg2.slice(0, 62) + "..." : otherSeg2) : "عبارة مناقضة للدرس";
+        const distractorC = otherSeg3 !== seg ? (otherSeg3.length > 65 ? otherSeg3.slice(0, 62) + "..." : otherSeg3) : "لا يرد في نص الدرس";
+
+        result.push({
+          q_type: "mcq",
+          q: stem,
+          o1: shortSeg,
+          o2: distractorA,
+          o3: distractorB,
+          o4: distractorC,
+          correct: 0,
+          essay_points: 0,
+          difficulty_label: diffTag
+        });
+      }
+    }
+
+    return result;
+  }
+
+  function normalizeDraftItem(rawItem, fallbackType = "mcq", fallbackDiff = "متنوع") {
+    const rawType = String(rawItem?.q_type || rawItem?.type || fallbackType).toLowerCase();
+    const qType = (rawType === "essay" || rawType === "tf" || rawType === "mcq") ? rawType : fallbackType;
+    const qText = String(rawItem?.q || rawItem?.question || "").trim();
+    if (!qText) return null;
+
+    if (qType === "essay") {
+      const pts = Number(rawItem?.essay_points ?? rawItem?.points ?? 5);
+      return {
+        q_type: "essay",
+        q: qText,
+        o1: "",
+        o2: "",
+        o3: "",
+        o4: "",
+        correct: -1,
+        essay_points: Number.isFinite(pts) && pts > 0 ? roundScore(pts) : 5,
+        difficulty_label: String(rawItem?.difficulty || rawItem?.difficulty_label || fallbackDiff)
+      };
+    }
+
+    if (qType === "tf") {
+      const corrNum = Number(rawItem?.correct);
+      return {
+        q_type: "tf",
+        q: qText,
+        o1: String(rawItem?.o1 || "صح").trim() || "صح",
+        o2: String(rawItem?.o2 || "خطأ").trim() || "خطأ",
+        o3: "",
+        o4: "",
+        correct: corrNum === 1 ? 1 : 0,
+        essay_points: 0,
+        difficulty_label: String(rawItem?.difficulty || rawItem?.difficulty_label || fallbackDiff)
+      };
+    }
+
+    const o1 = String(rawItem?.o1 || rawItem?.options?.[0] || "الخيار الأول").trim();
+    const o2 = String(rawItem?.o2 || rawItem?.options?.[1] || "الخيار الثاني").trim();
+    const o3 = String(rawItem?.o3 || rawItem?.options?.[2] || "الخيار الثالث").trim();
+    const o4 = String(rawItem?.o4 || rawItem?.options?.[3] || "الخيار الرابع").trim();
+    const corr = Number(rawItem?.correct);
+    const safeCorr = (Number.isInteger(corr) && corr >= 0 && corr <= 3) ? corr : 0;
+
+    return {
+      q_type: "mcq",
+      q: qText,
+      o1,
+      o2,
+      o3,
+      o4,
+      correct: safeCorr,
+      essay_points: 0,
+      difficulty_label: String(rawItem?.difficulty || rawItem?.difficulty_label || fallbackDiff)
+    };
+  }
+
+  async function generateAiDraftsViaApi(endpointUrl, payloadObj) {
+    const response = await fetch(endpointUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify(payloadObj)
+    });
+
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      const errMsg = data?.error || data?.message || `فشل استدعاء الذكاء الاصطناعي (${response.status})`;
+      throw new Error(errMsg);
+    }
+
+    const rawList = Array.isArray(data)
+      ? data
+      : (Array.isArray(data?.questions) ? data.questions : (Array.isArray(data?.drafts) ? data.drafts : []));
+
+    if (!rawList.length) {
+      throw new Error("لم تعد خدمة الذكاء الاصطناعي قائمة أسئلة صالحة.");
+    }
+
+    return rawList
+      .map(item => normalizeDraftItem(item, payloadObj.types?.[0] || "mcq", payloadObj.difficulty || "متنوع"))
+      .filter(Boolean);
+  }
+
+  async function generateDraftQuestionsFromLesson() {
+    if (generatorBusy) return;
+    const text = document.getElementById('lessonSourceText').value.trim();
+    if (!text) return alert("أدخل نص الدرس أو ارفع ملفاً أولاً.");
+
+    const types = getSelectedGeneratorTypes();
+    if (!types.length) return alert("يرجى اختيار نوع سؤال واحد على الأقل للتوليد.");
+
+    const count = Math.max(1, Math.min(25, Number(document.getElementById('genQuestionCount')?.value) || 6));
+    const difficulty = document.getElementById('genDifficultyLevel')?.value || "mixed";
+    const engineMode = document.getElementById('genEngineMode')?.value || "local";
+    const examId = Number(document.getElementById('teacherSelectedExam')?.value);
+    const examObj = cacheExams.find(e => Number(e.id) === examId) || null;
+
+    if (engineMode === "ai_api") {
+      const endpointInput = document.getElementById("aiEndpointUrlInput");
+      const endpointUrl = String(endpointInput?.value || "").trim();
+      if (!endpointUrl || !isSafeUrl(endpointUrl)) {
+        return alert("يرجى إدخال رابط صحيح لدالة الذكاء الاصطناعي الخلفية (يبدأ بـ https:// أو http://) أو اختر المسار المحلي.");
+      }
+
+      try {
+        localStorage.setItem(AI_ENDPOINT_STORAGE_KEY, endpointUrl);
+      } catch (_) {}
+
+      const btn = document.getElementById("generateDraftsBtn");
+      generatorBusy = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ جاري التوليد عبر الذكاء الاصطناعي...";
+      }
+
+      try {
+        const aiDrafts = await generateAiDraftsViaApi(endpointUrl, {
+          text,
+          count,
+          types,
+          difficulty,
+          subject: examObj?.sub || currentUser?.sub || "عام",
+          grade: examObj?.grade || "",
+          exam_title: examObj?.title || ""
+        });
+        generatedDrafts = aiDrafts;
+        renderGeneratedDrafts();
+        showToast(`تم توليد ${generatedDrafts.length} مسودة عبر الذكاء الاصطناعي.`);
+      } catch (err) {
+        alert("تعذر التوليد عبر الذكاء الاصطناعي: " + (err?.message || "خطأ في الاتصال") + "\nيمكنك التبديل إلى «توليد محلي (فوري ومجاني)» للمتابعة فوراً.");
+      } finally {
+        generatorBusy = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "⚡ توليد مسودة الأسئلة للمراجعة";
+        }
+      }
+      return;
+    }
+
+    const localDrafts = generateLocalDrafts(text, count, types, difficulty, examObj);
+    if (!localDrafts.length) {
+      return alert("النص قصير جداً أو غير واضح لاستخراج أسئلة؛ أضف جملة أو فقرة أوضح.");
+    }
+
+    generatedDrafts = localDrafts;
+    renderGeneratedDrafts();
+    showToast(`تم توليد ${generatedDrafts.length} مسودة محلياً للمراجعة.`);
+  }
+
+  function renderGeneratedDrafts() {
+    const listEl = document.getElementById('generatedDraftsList');
+    const bulkBar = document.getElementById('draftsBulkActions');
+    const summaryEl = document.getElementById('draftsCountSummary');
+
+    if (!generatedDrafts.length) {
+      bulkBar?.classList.add("hidden");
+      listEl.innerHTML = "";
+      return;
+    }
+
+    bulkBar?.classList.remove("hidden");
+    if (summaryEl) {
+      summaryEl.textContent = `عدد المسودات الجاهزة للمراجعة: ${generatedDrafts.length}`;
+    }
+
+    listEl.innerHTML = generatedDrafts.map((d, i) => {
+      const qType = d.q_type || "mcq";
+      const typeBadge = qType === "essay"
+        ? `<span class="badge badge-yellow">مقالي (${d.essay_points || 5} درجة)</span>`
+        : (qType === "tf"
+            ? `<span class="badge badge-blue">صح وخطأ</span>`
+            : `<span class="badge badge-green">اختيار من متعدد</span>`);
+
+      let detailsHtml = "";
+      if (qType === "essay") {
+        detailsHtml = `
+          <div class="grid-2" style="margin-top:6px;">
+            <div>
+              <label for="draftEssayPts_${i}" style="font-size:11px;">درجة السؤال المقالي</label>
+              <input type="number" id="draftEssayPts_${i}" value="${escapeHtml(String(d.essay_points || 5))}" min="0.5" step="0.5" style="margin-bottom:0;" />
+            </div>
+          </div>
+        `;
+      } else if (qType === "tf") {
+        detailsHtml = `
+          <div style="margin-top:6px;">
+            <label for="draftTfCorr_${i}" style="font-size:11px;">الإجابة الصحيحة</label>
+            <select id="draftTfCorr_${i}" style="margin-bottom:0;">
+              <option value="0" ${Number(d.correct) === 0 ? "selected" : ""}>صح</option>
+              <option value="1" ${Number(d.correct) === 1 ? "selected" : ""}>خطأ</option>
+            </select>
+          </div>
+        `;
+      } else {
+        detailsHtml = `
+          <div class="grid-2" style="margin-top:6px;">
+            <input type="text" id="draftO1_${i}" value="${escapeHtml(d.o1 || '')}" placeholder="الخيار 1" style="margin-bottom:0;" />
+            <input type="text" id="draftO2_${i}" value="${escapeHtml(d.o2 || '')}" placeholder="الخيار 2" style="margin-bottom:0;" />
+            <input type="text" id="draftO3_${i}" value="${escapeHtml(d.o3 || '')}" placeholder="الخيار 3" style="margin-bottom:0;" />
+            <input type="text" id="draftO4_${i}" value="${escapeHtml(d.o4 || '')}" placeholder="الخيار 4" style="margin-bottom:0;" />
+          </div>
+          <div style="margin-top:6px;">
+            <label for="draftMcqCorr_${i}" style="font-size:11px;">الإجابة الصحيحة</label>
+            <select id="draftMcqCorr_${i}" style="margin-bottom:0;">
+              <option value="0" ${Number(d.correct) === 0 ? "selected" : ""}>الخيار الأول (أ)</option>
+              <option value="1" ${Number(d.correct) === 1 ? "selected" : ""}>الخيار الثاني (ب)</option>
+              <option value="2" ${Number(d.correct) === 2 ? "selected" : ""}>الخيار الثالث (ج)</option>
+              <option value="3" ${Number(d.correct) === 3 ? "selected" : ""}>الخيار الرابع (د)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="draft-card">
+          <div class="list-item-header" style="margin-bottom:6px;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <strong>مسودة ${i + 1}</strong>
+              ${typeBadge}
+              <span class="badge badge-green">${escapeHtml(d.difficulty_label || "متنوع")}</span>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeDraftQuestion(${i})">حذف</button>
+          </div>
+          <label for="draftQ_${i}">نص السؤال (قابل للتعديل قبل الاعتماد):</label>
+          <input type="text" id="draftQ_${i}" value="${escapeHtml(d.q)}" />
+          ${detailsHtml}
+          <div class="actions-row">
+            <button class="btn btn-save btn-sm" onclick="approveDraftQuestion(${i})">✅ اعتماد وإضافة للاختبار</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function buildQuestionRowFromDraftIndex(idx, examId) {
+    const d = generatedDrafts[idx];
+    if (!d) return null;
+    const editedQ = document.getElementById(`draftQ_${idx}`)?.value?.trim() || "";
+    if (!editedQ) return null;
+
+    const qType = d.q_type || "mcq";
+    if (qType === "essay") {
+      const ptsVal = Number(document.getElementById(`draftEssayPts_${idx}`)?.value ?? d.essay_points ?? 5);
+      const safePts = Number.isFinite(ptsVal) && ptsVal > 0 ? roundScore(ptsVal) : 5;
+      return {
+        exam_id: examId,
+        q: editedQ,
+        o1: encodeEssayPayload(safePts),
+        o2: "",
+        o3: "",
+        o4: "",
+        correct: -1,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      };
+    }
+
+    if (qType === "tf") {
+      const corrVal = Number(document.getElementById(`draftTfCorr_${idx}`)?.value ?? d.correct ?? 0);
+      return {
+        exam_id: examId,
+        q: editedQ,
+        o1: d.o1 || "صح",
+        o2: d.o2 || "خطأ",
+        o3: "",
+        o4: "",
+        correct: corrVal === 1 ? 1 : 0,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      };
+    }
+
+    const o1 = document.getElementById(`draftO1_${idx}`)?.value?.trim() || d.o1 || "الخيار الأول";
+    const o2 = document.getElementById(`draftO2_${idx}`)?.value?.trim() || d.o2 || "الخيار الثاني";
+    const o3 = document.getElementById(`draftO3_${idx}`)?.value?.trim() || d.o3 || "";
+    const o4 = document.getElementById(`draftO4_${idx}`)?.value?.trim() || d.o4 || "";
+    const corrVal = Number(document.getElementById(`draftMcqCorr_${idx}`)?.value ?? d.correct ?? 0);
+
+    return {
+      exam_id: examId,
+      q: editedQ,
+      o1,
+      o2,
+      o3,
+      o4,
+      correct: (Number.isInteger(corrVal) && corrVal >= 0 && corrVal <= 3) ? corrVal : 0,
+      teacher_id: currentUser.id,
+      school_id: currentUser.school_id
+    };
+  }
+
+  function removeDraftQuestion(idx) {
+    generatedDrafts.splice(idx, 1);
+    renderGeneratedDrafts();
+  }
+
+  function clearDraftQuestions() {
+    generatedDrafts = [];
+    renderGeneratedDrafts();
+  }
+
+  async function approveDraftQuestion(idx) {
+    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    if (!examId) return alert("اختر اختباراً أولاً.");
+    const rowToInsert = buildQuestionRowFromDraftIndex(idx, examId);
+    if (!rowToInsert) return alert("لا يمكن أن يكون نص السؤال فارغاً.");
+
+    const { error } = await db.from('questions').insert(rowToInsert);
+    if (error) return alert("تعذر إضافة السؤال: " + error.message);
+
+    generatedDrafts.splice(idx, 1);
+    renderGeneratedDrafts();
+    showToast("تم اعتماد السؤال وإضافته للاختبار!");
+    await loadTeacherExamQuestions();
+    await loadTeacherData();
+  }
+
+  async function approveAllDraftQuestions() {
+    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    if (!examId) return alert("اختر اختباراً أولاً.");
+    if (!generatedDrafts.length) return;
+
+    const rows = [];
+    for (let i = 0; i < generatedDrafts.length; i++) {
+      const built = buildQuestionRowFromDraftIndex(i, examId);
+      if (built) rows.push(built);
+    }
+
+    if (!rows.length) return alert("لا توجد مسودات صالحة للاعتماد.");
+
+    const { error } = await db.from('questions').insert(rows);
+    if (error) return alert("تعذر اعتماد المسودات: " + error.message);
+
+    generatedDrafts = [];
+    renderGeneratedDrafts();
+    showToast(`تم اعتماد وإضافة ${rows.length} سؤال إلى الاختبار!`);
+    await loadTeacherExamQuestions();
+    await loadTeacherData();
   }
 
   function buildRtcConfig() {
@@ -2169,7 +3952,6 @@
     }
   }
 
-  // التحقق من كود المالك عبر Supabase (جدول app_owner_settings أو دالة RPC إن وُجدت) دون تضمين كود صريح في الواجهة
   async function verifyOwnerCode(inputCode) {
     const code = String(inputCode ?? "").trim();
     if (!code) return false;
@@ -2346,7 +4128,8 @@
     cacheTeachers = tcRes.data || [];
     cacheExams = exRes.data || [];
     cacheResults = rsRes.data || [];
-    cacheAlerts = alRes.data || [];
+    cacheLogsRaw = alRes.data || [];
+    cacheAlerts = cacheLogsRaw.filter(row => !isBreakdownLogRow(row) && !isGradingMetaRow(row));
     cacheSessions = seRes.data || [];
 
     document.getElementById('statStudents').textContent = cacheStudents.length;
@@ -2469,19 +4252,46 @@
   async function viewExamQuestionsModal(examId) {
     const ex = cacheExams.find(item => Number(item.id) === Number(examId));
     const { data } = await db.from('questions').select('*').eq('exam_id', examId);
+    const list = data || [];
     document.getElementById('genericModalTitle').textContent = "أسئلة: " + (ex?.title || "");
-    if (!data || !data.length) {
+    if (!list.length) {
       document.getElementById('genericModalBody').innerHTML = "<p>لا توجد أسئلة مضافة لهذا الامتحان بعد.</p>";
     } else {
-      document.getElementById('genericModalBody').innerHTML = data.map((q, i) => `
-        <div class="list-item">
-          <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
-          <div style="font-size:12px; margin-top:4px;">
-            1) ${escapeHtml(q.o1 || '-')} | 2) ${escapeHtml(q.o2 || '-')} | 3) ${escapeHtml(q.o3 || '-')} | 4) ${escapeHtml(q.o4 || '-')}
-            <br><span class="badge badge-green">الإجابة الصحيحة رقم: ${(q.correct ?? 0) + 1}</span>
+      document.getElementById('genericModalBody').innerHTML = list.map((q, i) => {
+        const kind = getQuestionKind(q);
+        const pts = getQuestionWeight(q, list, examId);
+        if (kind === "essay") {
+          const meta = parseEssayMeta(q);
+          return `
+            <div class="list-item">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div style="font-size:12px; margin-top:4px;">
+                <span class="badge badge-yellow">سؤال مقالي • الدرجة: ${escapeHtml(String(pts))} • حد أقصى: ${meta.maxWords} كلمة</span>
+              </div>
+            </div>
+          `;
+        }
+        if (kind === "tf") {
+          const ansText = Number(q.correct) === 1 ? "خطأ" : "صح";
+          return `
+            <div class="list-item">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div style="font-size:12px; margin-top:4px;">
+                <span class="badge badge-green">صح وخطأ • الدرجة: ${escapeHtml(String(pts))} • الإجابة الصحيحة: ${escapeHtml(ansText)}</span>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="list-item">
+            <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+            <div style="font-size:12px; margin-top:4px;">
+              1) ${escapeHtml(q.o1 || '-')} | 2) ${escapeHtml(q.o2 || '-')} | 3) ${escapeHtml(q.o3 || '-')} | 4) ${escapeHtml(q.o4 && !String(q.o4).startsWith('__PTS__:') ? q.o4 : '-')}
+              <br><span class="badge badge-green">الدرجة: ${escapeHtml(String(pts))} • الإجابة الصحيحة رقم: ${(q.correct ?? 0) + 1}</span>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
     openModal('genericModal');
   }
@@ -2588,6 +4398,7 @@
       <div class="list-item">
         <strong>${escapeHtml(r.exam)}</strong>: ${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}
         <span class="badge ${r.is_hidden ? 'badge-yellow' : 'badge-green'}">${r.is_hidden ? 'محجوبة' : 'ظاهرة'}</span>
+        ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: false, showStudentEssaysBtn: false })}
       </div>
     `).join('') : "<p>لا توجد نتائج مسجلة لهذا الطالب.</p>";
     openModal('genericModal');
@@ -2803,10 +4614,11 @@
           <div class="list-item-header">
             <div>
               <strong>${escapeHtml(r.student)}</strong> (${escapeHtml(r.student_number || '-')})
-              <div style="font-size:12px; color:var(--muted);">${escapeHtml(r.exam)} • الدرجة: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong> • كاميرا: ${r.camera_verified ? '✅' : '—'} • ميكروفون: ${r.mic_verified ? '✅' : '—'} • صوت: ${Number(r.audio_alerts || 0)}</div>
+              <div style="font-size:12px; color:var(--muted);">${escapeHtml(r.exam)} • الدرجة الكلية: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong> • كاميرا: ${r.camera_verified ? '✅' : '—'} • ميكروفون: ${r.mic_verified ? '✅' : '—'} • صوت: ${Number(r.audio_alerts || 0)}</div>
             </div>
             <span class="badge ${r.is_hidden ? 'badge-yellow' : 'badge-green'}">${r.is_hidden ? 'محجوبة' : 'ظاهرة'}</span>
           </div>
+          ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: false, showStudentEssaysBtn: false })}
           <div class="actions-row">
             <button class="btn btn-warn btn-sm" onclick="toggleResultHide(${rId}, ${!r.is_hidden})">${r.is_hidden ? 'إظهار النتيجة' : 'حجب النتيجة'}</button>
             <button class="btn btn-edit btn-sm" onclick="printCertificateByResultId(${rId})">🖨️ شهادة</button>
@@ -2835,17 +4647,23 @@
   }
 
   function exportResultsExcel() {
-    const rows = cacheResults.map(r => ({
-      "الرقم المدرسي": r.student_number,
-      "اسم الطالب": r.student,
-      "الامتحان": r.exam,
-      "الدرجة": r.score,
-      "الدرجة الكلية": r.total,
-      "تحقق الكاميرا": r.camera_verified ? "نعم" : "لا",
-      "تحقق الميكروفون": r.mic_verified ? "نعم" : "لا",
-      "تنبيهات الصوت": Number(r.audio_alerts || 0),
-      "الحالة": r.is_hidden ? "محجوبة" : "ظاهرة"
-    }));
+    const rows = cacheResults.map(r => {
+      const bd = findResultBreakdown(r);
+      return {
+        "الرقم المدرسي": r.student_number,
+        "اسم الطالب": r.student,
+        "الامتحان": r.exam,
+        "الدرجة الكلية": r.score,
+        "مجموع الدرجات": r.total,
+        "درجة الموضوعي": bd ? `${bd.objective_score}/${bd.objective_total}` : `${r.score}/${r.total}`,
+        "درجة المقالي": bd ? `${bd.essay_score}/${bd.essay_max_points}` : "0/0",
+        "حالة تصحيح المقالي": bd && bd.essay_count > 0 ? (bd.essay_graded ? "معتمد" : "بانتظار التصحيح") : "لا يوجد مقالي",
+        "تحقق الكاميرا": r.camera_verified ? "نعم" : "لا",
+        "تحقق الميكروفون": r.mic_verified ? "نعم" : "لا",
+        "تنبيهات الصوت": Number(r.audio_alerts || 0),
+        "الحالة": r.is_hidden ? "محجوبة" : "ظاهرة"
+      };
+    });
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Results");
@@ -2988,6 +4806,9 @@
     document.getElementById('tProfUser').textContent = currentUser.username;
     document.getElementById('tProfSub').textContent = currentUser.sub || "-";
 
+    initGeneratorEndpointInput();
+    onGeneratorEngineChanged();
+    toggleQuestionTypeFields();
     await loadTeacherData();
     subscribeSupervisorSessions(currentUser.school_id, loadTeacherData);
     startSupervisorCadenceTimer(loadTeacherData);
@@ -2998,6 +4819,7 @@
     document.getElementById('teacherTab' + tab).classList.remove('hidden');
     document.querySelectorAll('#teacherView .nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    if (tab === 'Questions') toggleQuestionTypeFields();
   }
 
   async function loadTeacherData() {
@@ -3016,11 +4838,13 @@
     const myExamIds = new Set(myExams.map(e => String(e.id)));
     const myExamTitles = myExams.map(e => e.title);
     const myResults = (rRes.data || []).filter(r => myExamTitles.includes(r.exam));
-    const myAlerts = (aRes.data || []).filter(a => myExamTitles.includes(a.exam));
+    const logsAll = aRes.data || [];
+    const myAlerts = logsAll.filter(a => !isBreakdownLogRow(a) && !isGradingMetaRow(a) && myExamTitles.includes(a.exam));
 
     cacheExams = myExams;
     cacheStudents = stRes.data || [];
     cacheResults = myResults;
+    cacheLogsRaw = logsAll;
     cacheAlerts = myAlerts;
     cacheSessions = seRes.data || [];
 
@@ -3070,10 +4894,22 @@
     if (prevSelected && myExams.some(e => String(e.id) === String(prevSelected))) {
       sel.value = prevSelected;
     }
-    if (myExams.length) loadTeacherExamQuestions();
+    if (myExams.length) {
+      onTeacherExamChanged();
+    } else {
+      currentExamQuestionsCache = [];
+      updateGradingSummaryBanner([]);
+      document.getElementById('teacherQuestionsList').innerHTML = "<p style='color:var(--muted);'>أنشئ اختباراً أولاً لإضافة الأسئلة.</p>";
+    }
 
     document.getElementById('teacherResultsList').innerHTML = myResults.length ? myResults.map(r => `
-      <div class="list-item"><strong>${escapeHtml(r.student)}</strong> — ${escapeHtml(r.exam)}: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong> <span style="font-size:12px; color:var(--muted);">• تنبيهات صوت: ${Number(r.audio_alerts || 0)}</span></div>
+      <div class="list-item">
+        <div>
+          <strong>${escapeHtml(r.student)}</strong> — ${escapeHtml(r.exam)}: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong>
+          <span style="font-size:12px; color:var(--muted);">• تنبيهات صوت: ${Number(r.audio_alerts || 0)}</span>
+        </div>
+        ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: true, showStudentEssaysBtn: false })}
+      </div>
     `).join('') : "<p style='color:var(--muted);'>لا توجد نتائج بعد.</p>";
 
     document.getElementById('teacherAlertsList').innerHTML = myAlerts.length ? myAlerts.map(a => `
@@ -3119,25 +4955,93 @@
     const examId = document.getElementById('teacherSelectedExam').value;
     if (!examId) return;
     const { data } = await db.from('questions').select('*').eq('exam_id', examId).order('id', { ascending: true });
-    document.getElementById('teacherQuestionsList').innerHTML = (data && data.length) ? data.map((q, i) => `
-      <div class="list-item">
-        <div class="list-item-header">
-          <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
-          <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+    const list = data || [];
+    currentExamQuestionsCache = list;
+
+    const el = document.getElementById('teacherQuestionsList');
+    if (!list.length) {
+      el.innerHTML = "<p style='color:var(--muted);'>لا توجد أسئلة في هذا الاختبار بعد.</p>";
+      updateGradingSummaryBanner([]);
+      return;
+    }
+
+    el.innerHTML = list.map((q, i) => {
+      const kind = getQuestionKind(q);
+      const pts = getQuestionWeight(q, list, examId);
+      const locked = isObjectiveScoreLockedByAuto(q, examId);
+
+      if (kind === "essay") {
+        const meta = parseEssayMeta(q);
+        return `
+          <div class="list-item">
+            <div class="list-item-header">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div class="q-side-controls">
+                <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0.5" step="0.5" title="درجة السؤال المقالي" oninput="onGradingConfigInput()" />
+                <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              <span class="badge badge-yellow">سؤال مقالي</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • حد أقصى: ${meta.maxWords} كلمة
+            </div>
+          </div>
+        `;
+      }
+
+      if (kind === "tf") {
+        const ansLabel = Number(q.correct) === 1 ? "خطأ" : "صح";
+        return `
+          <div class="list-item">
+            <div class="list-item-header">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div class="q-side-controls">
+                <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0" step="0.5" ${locked ? 'disabled' : ''} title="درجة السؤال" oninput="onGradingConfigInput()" />
+                <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" ${locked ? 'disabled' : ''} onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              <span class="badge badge-green">صح وخطأ</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • الإجابة الصحيحة: <strong>${escapeHtml(ansLabel)}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      const cleanO4 = q.o4 && !String(q.o4).startsWith("__PTS__:") ? q.o4 : '-';
+      return `
+        <div class="list-item">
+          <div class="list-item-header">
+            <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+            <div class="q-side-controls">
+              <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0" step="0.5" ${locked ? 'disabled' : ''} title="درجة السؤال" oninput="onGradingConfigInput()" />
+              <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" ${locked ? 'disabled' : ''} onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+            <span class="badge badge-green">اختيار من متعدد</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • أ) ${escapeHtml(q.o1)} • ب) ${escapeHtml(q.o2)} • ج) ${escapeHtml(q.o3 || '-')} • د) ${escapeHtml(cleanO4)}
+          </div>
         </div>
-        <div style="font-size:12px; color:var(--muted); margin-top:4px;">
-          أ) ${escapeHtml(q.o1)} • ب) ${escapeHtml(q.o2)} • ج) ${escapeHtml(q.o3 || '-')} • د) ${escapeHtml(q.o4 || '-')}
-        </div>
-      </div>
-    `).join('') : "<p style='color:var(--muted);'>لا توجد أسئلة في هذا الاختبار بعد.</p>";
+      `;
+    }).join('');
+
+    updateGradingSummaryBanner(list);
   }
 
   function previewRephrasedQuestion() {
     const raw = document.getElementById('qText').value.trim();
     if (!raw) return alert("اكتب نص السؤال أولاً لإعادة صياغته.");
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
     let polished = raw.replace(/\s+/g, ' ');
     if (!polished.endsWith('؟') && !polished.endsWith('?')) polished += '؟';
-    polished = "اختر الإجابة الصحيحة مما يلي: " + polished;
+    if (qType === "essay") {
+      polished = "أجب بدقة واختصار (بحد أقصى 100 كلمة) عن السؤال التالي: " + polished;
+    } else if (qType === "tf") {
+      polished = "بيّن ما إذا كانت العبارة التالية صحيحة أم خاطئة: " + polished;
+    } else {
+      polished = "اختر الإجابة الصحيحة مما يلي: " + polished;
+    }
     document.getElementById('rephrasedText').value = polished;
     document.getElementById('rephrasePreviewBox').classList.remove('hidden');
   }
@@ -3151,13 +5055,75 @@
   async function saveDirectQuestion() {
     const examId = Number(document.getElementById('teacherSelectedExam').value);
     const q = document.getElementById('qText').value.trim();
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+
+    if (!examId || !q) return alert("يرجى اختيار الاختبار وكتابة نص السؤال.");
+
+    if (qType === "essay") {
+      const pts = Number(document.getElementById("qEssayPoints")?.value);
+      if (!Number.isFinite(pts) || pts <= 0) {
+        return alert("يرجى تحديد درجة صحيحة للسؤال المقالي.");
+      }
+
+      const { error } = await db.from('questions').insert({
+        exam_id: examId,
+        q,
+        o1: encodeEssayPayload(pts),
+        o2: "",
+        o3: "",
+        o4: "",
+        correct: -1,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      });
+
+      if (error) return alert(error.message);
+      document.getElementById('qText').value = "";
+      document.getElementById('qEssayPoints').value = "5";
+      loadTeacherExamQuestions();
+      loadTeacherData();
+      return;
+    }
+
+    if (qType === "tf") {
+      const tfCorrect = Number(document.getElementById("qTfCorrect")?.value);
+      const tfManualPts = mode === "manual_per_question"
+        ? roundScore(Number(document.getElementById("qTfManualPoints")?.value) || 1)
+        : 0;
+      const o4Val = mode === "manual_per_question" ? `__PTS__:${tfManualPts}` : "";
+
+      const { error } = await db.from('questions').insert({
+        exam_id: examId,
+        q,
+        o1: "صح",
+        o2: "خطأ",
+        o3: "",
+        o4: o4Val,
+        correct: tfCorrect === 1 ? 1 : 0,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      });
+
+      if (error) return alert(error.message);
+      document.getElementById('qText').value = "";
+      loadTeacherExamQuestions();
+      loadTeacherData();
+      return;
+    }
+
     const o1 = document.getElementById('qO1').value.trim();
     const o2 = document.getElementById('qO2').value.trim();
     const o3 = document.getElementById('qO3').value.trim();
-    const o4 = document.getElementById('qO4').value.trim();
+    let o4 = document.getElementById('qO4').value.trim();
     const correct = Number(document.getElementById('qCorrect').value);
 
-    if (!examId || !q || !o1 || !o2) return alert("يرجى اختيار الاختبار وكتابة السؤال وخيارين على الأقل.");
+    if (!o1 || !o2) return alert("يرجى كتابة خيارين على الأقل لسؤال الاختيار من متعدد.");
+
+    if (mode === "manual_per_question" && !o4) {
+      const mcqManualPts = roundScore(Number(document.getElementById("qMcqManualPoints")?.value) || 1);
+      o4 = `__PTS__:${mcqManualPts}`;
+    }
 
     const { error } = await db.from('questions').insert({
       exam_id: examId, q, o1, o2, o3, o4, correct,
@@ -3213,7 +5179,7 @@
       const rawText = await file.text();
       const printableMatches = rawText.match(/[A-Za-z0-9\u0600-\u06FF\s\.,؛،؟!؟\-:()]{15,}/g);
       const cleaned = printableMatches
-        ? printableMatches.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 15).slice(0, 25).join("\n")
+        ? printableMatches.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 15).slice(0, 35).join("\n")
         : "";
 
       if (cleaned && !fileName.endsWith('.docx')) {
@@ -3224,45 +5190,6 @@
     } catch (err) {
       targetBox.value = `تم اختيار الملف (${file.name}). يمكنك إدخال أو تعديل نص الدرس هنا لتوليد الأسئلة.`;
     }
-  }
-
-  function generateDraftQuestionsFromLesson() {
-    const text = document.getElementById('lessonSourceText').value.trim();
-    if (!text) return alert("أدخل نص الدرس أو ارفع ملفاً أولاً.");
-    const lines = text.split(/[\.\n]+/).map(l => l.trim()).filter(l => l.length > 10).slice(0, 5);
-    if (!lines.length) return alert("النص قصير جداً لاستخراج أسئلة.");
-
-    generatedDrafts = lines.map((line) => ({
-      q: `بناءً على المحتوى: ما صحة العبارة التالية: "${line}"؟`,
-      o1: "عبارة صحيحة وفق المحتوى",
-      o2: "عبارة غير صحيحة",
-      o3: "تنطبق جزئياً فقط",
-      o4: "غير وارد في المحتوى",
-      correct: 0
-    }));
-
-    document.getElementById('generatedDraftsList').innerHTML = generatedDrafts.map((d, i) => `
-      <div class="list-item">
-        <label for="draftQ_${i}">سؤال مقترح ${i + 1} (قابل للتعديل قبل الموافقة):</label>
-        <input type="text" id="draftQ_${i}" value="${escapeHtml(d.q)}" />
-        <button class="btn btn-save btn-sm" onclick="approveDraftQuestion(${i})">✅ اعتماد وإضافة للاختبار</button>
-      </div>
-    `).join('');
-  }
-
-  async function approveDraftQuestion(idx) {
-    const examId = Number(document.getElementById('teacherSelectedExam').value);
-    if (!examId) return alert("اختر اختباراً أولاً.");
-    const d = generatedDrafts[idx];
-    if (!d) return;
-    const editedQ = document.getElementById(`draftQ_${idx}`).value.trim();
-    if (!editedQ) return alert("لا يمكن أن يكون نص السؤال فارغاً.");
-    await db.from('questions').insert({
-      exam_id: examId, q: editedQ, o1: d.o1, o2: d.o2, o3: d.o3, o4: d.o4, correct: d.correct,
-      teacher_id: currentUser.id, school_id: currentUser.school_id
-    });
-    showToast("تم اعتماد السؤال وإضافته للاختبار!");
-    loadTeacherExamQuestions();
   }
 
   async function updateTeacherPin() {
@@ -3297,10 +5224,13 @@
   }
 
   async function loadStudentData() {
-    const [exRes, resRes] = await Promise.all([
+    const [exRes, resRes, logsRes] = await Promise.all([
       db.from('exams').select('*').eq('school_id', currentUser.school_id).eq('is_active', true),
-      db.from('results').select('*').eq('student_id', currentUser.id).order('id', { ascending: false })
+      db.from('results').select('*').eq('student_id', currentUser.id).order('id', { ascending: false }),
+      db.from('proctoring_logs').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false })
     ]);
+
+    cacheLogsRaw = logsRes.data || [];
 
     const exams = (exRes.data || []).filter(e => !e.grade || e.grade === currentUser.grade);
     availableExamsMap.clear();
@@ -3324,6 +5254,7 @@
     }).join('') : "<p style='color:var(--muted);'>لا توجد امتحانات متاحة لصفك حالياً.</p>";
 
     const results = resRes.data || [];
+    cacheResults = results;
     document.getElementById('studentResultsList').innerHTML = results.length ? results.map(r => {
       const rId = Number(r.id);
       return `
@@ -3334,9 +5265,10 @@
                  ⚠️ النتيجة محجوبة حالياً، يرجى مراجعة إدارة المدرسة.
                </div>`
             : `<div style="margin-top:6px; font-size:15px; color:var(--primary); font-weight:800;">
-                 الدرجة: ${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}
+                 الدرجة الكلية: ${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}
                  <button class="btn btn-outline btn-sm" style="float:left;" onclick="printStudentCertificateById(${rId})">طباعة شهادة</button>
-               </div>`
+               </div>
+               ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: false, showStudentEssaysBtn: true })}`
           }
         </div>
       `;
@@ -3462,6 +5394,8 @@
     activeExam = exam;
     activeQuestions = exam.shuffle_questions ? [...qs].sort(() => Math.random() - 0.5) : qs;
     studentAnswersMap = {};
+    essaySavedReadyMap = {};
+    currentEditingEssayQuestionId = null;
     currentQIndex = 0;
     exitCounter = 0;
     audioAlertCounter = 0;
@@ -3538,23 +5472,65 @@
   function renderCurrentQuestion() {
     const q = activeQuestions[currentQIndex];
     if (!q) return;
-    document.getElementById('currentQuestionTitle').textContent = `سؤال ${currentQIndex + 1} من ${activeQuestions.length}: ${q.q}`;
-    let opts = [
-      { idx: 0, text: q.o1 },
-      { idx: 1, text: q.o2 },
-      { idx: 2, text: q.o3 },
-      { idx: 3, text: q.o4 }
-    ].filter(o => o.text);
+    const kind = getQuestionKind(q);
 
-    if (activeExam?.shuffle_options) {
-      opts = [...opts].sort(() => Math.random() - 0.5);
+    if (kind === "essay") {
+      const meta = parseEssayMeta(q);
+      const savedAns = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id].trim() : "";
+      const isReady = Boolean(essaySavedReadyMap[q.id]) && savedAns.length > 0;
+      const wordCount = countWords(savedAns);
+
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-yellow">مقالي • ${escapeHtml(String(meta.points))} درجة</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+
+      document.getElementById('currentQuestionOptions').innerHTML = `
+        <div class="essay-student-card" onclick="openEssayAnswerModal(${Number(q.id)})">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>✍️ اضغط هنا لفتح نافذة الإجابة المقالية</strong>
+            <span class="badge ${isReady ? 'badge-green' : 'badge-yellow'}">
+              ${isReady ? `محفوظ (${wordCount}/${meta.maxWords} كلمة)` : `حد أقصى ${meta.maxWords} كلمة`}
+            </span>
+          </div>
+          <p style="font-size:13px; color:#065F46; margin:8px 0 0; word-break:break-word;">
+            ${savedAns ? escapeHtml(savedAns) : "لم تكتب إجابة بعد — اضغط لفتح نافذة الكتابة والحفظ."}
+          </p>
+        </div>
+      `;
+    } else if (kind === "tf") {
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-green">صح وخطأ</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+
+      const tfOpts = [
+        { idx: 0, text: q.o1 || "صح" },
+        { idx: 1, text: q.o2 || "خطأ" }
+      ];
+
+      document.getElementById('currentQuestionOptions').innerHTML = tfOpts.map(o => `
+        <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${Number(q.id)}, ${Number(o.idx)})">
+          ${escapeHtml(o.text)}
+        </div>
+      `).join('');
+    } else {
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-green">اختيار من متعدد</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+
+      let opts = [
+        { idx: 0, text: q.o1 },
+        { idx: 1, text: q.o2 },
+        { idx: 2, text: q.o3 },
+        { idx: 3, text: q.o4 && !String(q.o4).startsWith("__PTS__:") ? q.o4 : "" }
+      ].filter(o => o.text);
+
+      if (activeExam?.shuffle_options) {
+        opts = [...opts].sort(() => Math.random() - 0.5);
+      }
+
+      document.getElementById('currentQuestionOptions').innerHTML = opts.map(o => `
+        <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${Number(q.id)}, ${Number(o.idx)})">
+          ${escapeHtml(o.text)}
+        </div>
+      `).join('');
     }
-
-    document.getElementById('currentQuestionOptions').innerHTML = opts.map(o => `
-      <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${Number(q.id)}, ${Number(o.idx)})">
-        ${escapeHtml(o.text)}
-      </div>
-    `).join('');
 
     document.getElementById('prevQBtn').disabled = (currentQIndex === 0 || activeExam.allow_back === false);
     document.getElementById('nextQBtn').textContent = (currentQIndex === activeQuestions.length - 1) ? "المراجعة" : "التالي";
@@ -3585,7 +5561,7 @@
   }
 
   function openExamReviewModal() {
-    const answeredCount = activeQuestions.filter(q => studentAnswersMap[q.id] !== undefined).length;
+    const answeredCount = activeQuestions.filter(q => isQuestionAnswered(q)).length;
     const unansweredCount = activeQuestions.length - answeredCount;
 
     document.getElementById('genericModalTitle').textContent = "مراجعة الإجابات قبل التسليم";
@@ -3595,7 +5571,7 @@
       </p>
       <div class="review-grid">
         ${activeQuestions.map((q, idx) => {
-          const isAns = studentAnswersMap[q.id] !== undefined;
+          const isAns = isQuestionAnswered(q);
           return `
             <div class="review-pill ${isAns ? 'answered' : 'unanswered'}" onclick="jumpToQuestionFromReview(${idx})">
               س ${idx + 1}<br>${isAns ? '✓ مجاب' : '—'}
@@ -3632,13 +5608,62 @@
     document.removeEventListener('visibilitychange', handleVisibilityProctoring);
     cleanupProctorSession();
     cleanupMediaAndAudio();
+    closeModal('essayAnswerModal');
 
-    let score = 0;
+    const cfg = getExamGradingConfig(activeExam.id);
+    let objectiveScore = 0;
+    let objectiveTotal = 0;
+    let mcqCount = 0;
+    let tfCount = 0;
+    let essayCount = 0;
+    let essayMaxPoints = 0;
+    const essayScore = 0;
+    const essaySubmissions = [];
+
     const answersRows = activeQuestions.map(q => {
+      const kind = getQuestionKind(q);
+      const weight = getQuestionWeight(q, activeQuestions, activeExam.id);
+
+      if (kind === "essay") {
+        essayCount++;
+        essayMaxPoints += weight;
+
+        const rawEssay = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id].trim() : "";
+        const clampedEssay = clampTextToMaxWords(rawEssay, ESSAY_MAX_WORDS).trim();
+
+        essaySubmissions.push({
+          question_id: q.id,
+          question_text: q.q,
+          points: weight,
+          awarded_score: 0,
+          teacher_note: "",
+          answer_text: clampedEssay
+        });
+
+        return {
+          attempt_id: currentAttemptId,
+          question_id: q.id,
+          answer: clampedEssay ? -2 : -1
+        };
+      }
+
+      objectiveTotal += weight;
+      if (kind === "tf") tfCount++;
+      else mcqCount++;
+
       const chosen = studentAnswersMap[q.id] !== undefined ? studentAnswersMap[q.id] : -1;
-      if (chosen === q.correct) score++;
+      if (chosen === q.correct) objectiveScore += weight;
       return { attempt_id: currentAttemptId, question_id: q.id, answer: chosen };
     });
+
+    objectiveScore = roundScore(objectiveScore);
+    objectiveTotal = roundScore(objectiveTotal);
+    essayMaxPoints = roundScore(essayMaxPoints);
+
+    const totalScore = roundScore(objectiveScore + essayScore);
+    const totalPossibleDisplay = cfg.mode === "manual_per_question" && cfg.manualExamTotal > 0
+      ? roundScore(cfg.manualExamTotal)
+      : roundScore(objectiveTotal + essayMaxPoints);
 
     if (currentAttemptId && answersRows.length) {
       await db.from('student_answers').insert(answersRows);
@@ -3649,27 +5674,67 @@
       }).eq('id', currentAttemptId);
     }
 
+    const breakdownPayload = {
+      exam_id: activeExam.id,
+      exam_title: activeExam.title,
+      student_id: currentUser.id,
+      student_number: currentUser.student_number,
+      student_name: currentUser.name,
+      grading_mode: cfg.mode,
+      objective_score: objectiveScore,
+      objective_total: objectiveTotal,
+      mcq_count: mcqCount,
+      tf_count: tfCount,
+      essay_count: essayCount,
+      essay_score: essayScore,
+      essay_max_points: essayMaxPoints,
+      essay_graded: essayCount === 0,
+      essays: essaySubmissions,
+      recorded_at: new Date().toISOString()
+    };
+
+    await db.from('proctoring_logs').insert({
+      student: currentUser.name,
+      exam: activeExam.title,
+      msg: BREAKDOWN_PREFIX + JSON.stringify(breakdownPayload),
+      school_id: currentUser.school_id
+    }).catch(() => {});
+
     await db.from('results').insert({
       student: currentUser.name,
       student_id: currentUser.id,
       student_number: currentUser.student_number,
       exam: activeExam.title,
       exam_id: activeExam.id,
-      score,
-      total: activeQuestions.length,
+      score: totalScore,
+      total: totalPossibleDisplay,
       camera_verified: Boolean(cameraVerifiedBool),
       mic_verified: Boolean(micVerifiedBool),
       audio_alerts: Number(audioAlertCounter || 0),
-      is_hidden: activeExam.show_result === false,
+      is_hidden: false,
       school_id: currentUser.school_id
     });
 
+    const showRes = activeExam.show_result !== false;
     activeExam = null;
+    activeQuestions = [];
+    studentAnswersMap = {};
+    essaySavedReadyMap = {};
+    currentEditingEssayQuestionId = null;
+    currentAttemptId = null;
+
     document.getElementById('studentExamRoom').classList.add('hidden');
     document.getElementById('studentBottomNav').classList.remove('hidden');
-    document.getElementById('studentTabResults').classList.remove('hidden');
+    switchStudentTab('Results', document.querySelectorAll('#studentBottomNav .nav-btn')[1]);
     await loadStudentData();
-    alert("تم تسليم الامتحان بنجاح!");
+
+    if (!showRes) {
+      alert("تم تسليم الامتحان بنجاح. سيتم إعلان النتيجة من قِبل الإدارة أو المعلم.");
+    } else if (essayCount > 0) {
+      alert(`تم تسليم الامتحان!\nدرجة الموضوعي: ${objectiveScore} / ${objectiveTotal}\nدرجة المقالي (${essayCount} سؤال، مجموعها ${essayMaxPoints}): بانتظار تصحيح المعلم.`);
+    } else {
+      alert(`تم تسليم الامتحان!\nدرجتك في الأسئلة الموضوعية: ${objectiveScore} من ${totalPossibleDisplay}`);
+    }
   }
 
   async function updateStudentPin() {
@@ -3677,16 +5742,157 @@
     if (!pin) return alert("أدخل الرقم السري الجديد.");
     await db.from('students').update({ pin, must_change: false }).eq('id', currentUser.id);
     document.getElementById('sNewPin').value = "";
-    alert("تم تحديث الرقم السري بنجاح.");
+    alert("تم حفظ الرقم السري الجديد بنجاح.");
   }
 
-  window.addEventListener("beforeunload", () => {
+  window.addEventListener('beforeunload', () => {
     cleanupProctorSession();
     cleanupMediaAndAudio();
     cleanupViewerWebRTC();
     stopSupervisorCadenceTimer();
   });
+
+  // ==================== أيقونة العين، الوضع الليلي/النهاري، وتبديل حساب الطالب ====================
+  const THEME_PREF_KEY = "imtihani_dark_theme_v1";
+
+  function togglePasswordVisibilityById(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const showNow = inp.type === "password";
+    inp.type = showNow ? "text" : "password";
+    if (btnEl) btnEl.textContent = showNow ? "🙈" : "👁️";
+  }
+
+  function applySavedThemePreference() {
+    let isDark = false;
+    try {
+      isDark = localStorage.getItem(THEME_PREF_KEY) === "1";
+    } catch (_) {}
+    document.body.classList.toggle("dark-theme", isDark);
+    const labelEl = document.getElementById("themeModeStatusText");
+    const btnEl = document.getElementById("themeToggleActionBtn");
+    if (labelEl) labelEl.textContent = isDark ? "الوضع الليلي (غامق)" : "الوضع النهاري (فاتح)";
+    if (btnEl) btnEl.textContent = isDark ? "تبديل إلى نهاري" : "تبديل إلى ليلي";
+  }
+
+  function toggleThemeMode() {
+    const nextDark = !document.body.classList.contains("dark-theme");
+    try {
+      localStorage.setItem(THEME_PREF_KEY, nextDark ? "1" : "0");
+    } catch (_) {}
+    applySavedThemePreference();
+  }
+
+  function toggleOwnerContactSection() {
+    const sec = document.getElementById("ownerContactSection");
+    if (sec) sec.classList.toggle("hidden");
+  }
+
+  function attachEyeToPasswordInput(inputEl) {
+    if (!inputEl || inputEl.dataset.eyeAttached === "1") return;
+    inputEl.dataset.eyeAttached = "1";
+
+    if (inputEl.type !== "password") {
+      inputEl.type = "password";
+    }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-field-wrap";
+
+    const parent = inputEl.parentNode;
+    if (!parent) return;
+    parent.insertBefore(wrapper, inputEl);
+    wrapper.appendChild(inputEl);
+
+    const eyeBtn = document.createElement("button");
+    eyeBtn.type = "button";
+    eyeBtn.className = "password-eye-btn";
+    eyeBtn.setAttribute("aria-label", "إظهار أو إخفاء كلمة المرور");
+    eyeBtn.title = "إظهار أو إخفاء الرمز";
+    eyeBtn.textContent = "👁️";
+
+    eyeBtn.addEventListener("click", () => {
+      const showNow = inputEl.type === "password";
+      inputEl.type = showNow ? "text" : "password";
+      eyeBtn.textContent = showNow ? "🙈" : "👁️";
+    });
+
+    wrapper.appendChild(eyeBtn);
+  }
+
+  function initAllPasswordEyeIcons() {
+    document
+      .querySelectorAll('input[type="password"], #mStPin, #mTcPin')
+      .forEach(attachEyeToPasswordInput);
+  }
+
+  function openSwitchStudentModal() {
+    const schoolInp = document.getElementById("switchSchoolIdInput");
+    const numInp = document.getElementById("switchStudentNumInput");
+    const pinInp = document.getElementById("switchStudentPinInput");
+    if (schoolInp) schoolInp.value = currentUser?.school_id || currentSchool?.id || "";
+    if (numInp) numInp.value = "";
+    if (pinInp) {
+      pinInp.value = "";
+      pinInp.type = "password";
+      const btn = pinInp.parentElement?.querySelector(".password-eye-btn");
+      if (btn) btn.textContent = "👁️";
+    }
+    openModal("switchStudentModal");
+  }
+
+  async function switchStudentAccountFromProfile() {
+    const schoolIdVal = String(document.getElementById("switchSchoolIdInput")?.value || "").trim();
+    const studentNum = String(document.getElementById("switchStudentNumInput")?.value || "").trim();
+    const pin = String(document.getElementById("switchStudentPinInput")?.value || "").trim();
+
+    if (!studentNum || !pin) {
+      return alert("يرجى إدخال رقم الطالب والكود الخاص به.");
+    }
+
+    let query = db.from("students").select("*").eq("student_number", studentNum).eq("pin", pin);
+    if (schoolIdVal) {
+      query = query.eq("school_id", Number(schoolIdVal));
+    }
+
+    const { data, error } = await query.limit(1);
+    if (error || !data || !data.length) {
+      return alert("رقم المدرسة أو رقم الطالب أو الكود غير صحيح.");
+    }
+
+    const targetStudent = data[0];
+    if (targetStudent.is_blocked) {
+      return alert("هذا الحساب موقوف حالياً، يرجى مراجعة إدارة المدرسة.");
+    }
+
+    currentUser = targetStudent;
+    currentRole = "student";
+
+    const { data: sch } = await db.from("schools").select("*").eq("id", targetStudent.school_id).single();
+    if (sch) applySchoolTheme(sch);
+
+    closeModal("switchStudentModal");
+    const homeBtn = document.querySelectorAll("#studentBottomNav .nav-btn")[0];
+    if (homeBtn) switchStudentTab("Home", homeBtn);
+    await initStudentDashboard();
+    showToast(`تم التبديل إلى حساب الطالب: ${targetStudent.name}`);
+  }
+
+  const _origOpenStudentFormModal = openStudentFormModal;
+  openStudentFormModal = function(studentId = null) {
+    _origOpenStudentFormModal(studentId);
+    initAllPasswordEyeIcons();
+  };
+
+  const _origOpenTeacherFormModal = openTeacherFormModal;
+  openTeacherFormModal = function(teacherId = null) {
+    _origOpenTeacherFormModal(teacherId);
+    initAllPasswordEyeIcons();
+  };
+
+  applySavedThemePreference();
+  initAllPasswordEyeIcons();
+
 </script>
 </body>
 </html>
-```
