@@ -2258,8 +2258,6 @@
     });
   }
 
-  const ORAL_STORAGE_BUCKET = "oral-audio";
-
   async function uploadAndAttachOralAudio(questionId, blob, mimeType, durationSec) {
     oralUploadingQuestionId = Number(questionId);
     renderCurrentQuestion();
@@ -2267,32 +2265,20 @@
     const ext = mimeType.includes("mp4") ? "m4a" : (mimeType.includes("ogg") ? "ogg" : "webm");
     const safeExamId = activeExam?.id || "exam";
     const safeStudentId = currentUser?.id || "student";
-    const filePath = `exam_${safeExamId}/student_${safeStudentId}_q${questionId}_${Date.now()}.${ext}`;
+    const filePath = `oral_answers/exam_${safeExamId}/student_${safeStudentId}_q${questionId}_${Date.now()}.${ext}`;
 
     let audioUrl = "";
     try {
       const { error: upErr } = await db.storage
-        .from(ORAL_STORAGE_BUCKET)
+        .from(SNAPSHOT_BUCKET)
         .upload(filePath, blob, {
           contentType: mimeType,
           upsert: false
         });
 
       if (!upErr) {
-        const { data: pubData } = db.storage.from(ORAL_STORAGE_BUCKET).getPublicUrl(filePath);
+        const { data: pubData } = db.storage.from(SNAPSHOT_BUCKET).getPublicUrl(filePath);
         audioUrl = pubData?.publicUrl || "";
-      } else {
-        const fallbackPath = `oral_answers/${filePath}`;
-        const { error: fbErr } = await db.storage
-          .from(SNAPSHOT_BUCKET)
-          .upload(fallbackPath, blob, {
-            contentType: mimeType,
-            upsert: false
-          });
-        if (!fbErr) {
-          const { data: fbPub } = db.storage.from(SNAPSHOT_BUCKET).getPublicUrl(fallbackPath);
-          audioUrl = fbPub?.publicUrl || "";
-        }
       }
     } catch (_) {}
 
@@ -6282,18 +6268,18 @@
     const hintEl = document.getElementById('verifyRequirementHint');
     if (hintEl) {
       if (reqCam && reqMic) {
-        hintEl.textContent = "يُفضّل تفعيل الكاميرا والميكروفون للتحقق والمراقبة، ويمكنك المتابعة عند تعذر الوصول إليهما.";
+        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الكاميرا والميكروفون للتحقق والمراقبة.";
       } else if (reqCam) {
-        hintEl.textContent = "يُفضّل تفعيل الكاميرا للتحقق والمراقبة، ويمكنك المتابعة عند تعذر الوصول إليها.";
+        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الكاميرا للتحقق والمراقبة.";
       } else if (reqMic) {
-        hintEl.textContent = "يُفضّل تفعيل الميكروفون للتحقق والصوت، ويمكنك المتابعة عند تعذر الوصول إليه.";
+        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الميكروفون للتحقق والصوت.";
       } else {
         hintEl.textContent = "يمكنك تفعيل الكاميرا والميكروفون للتحقق المسبق قبل البدء.";
       }
     }
 
-    document.getElementById('confirmStartExamBtn').disabled = false;
-    document.getElementById('verifyStatusText').textContent = "اضغط على «تفعيل الكاميرا والصوت» أو اضغط «بدء الامتحان الآن» مباشرة";
+    document.getElementById('confirmStartExamBtn').disabled = (reqCam || reqMic);
+    document.getElementById('verifyStatusText').textContent = "اضغط على تفعيل الكاميرا والصوت للمتابعة";
     openModal('preVerifyModal');
   }
 
@@ -6333,13 +6319,13 @@
       cameraVerifiedStatus = (hasVideo || hasAudio) ? "verified" : "skipped";
 
       if (reqCam && !hasVideo) {
-        document.getElementById('verifyStatusText').textContent = "لم يتم العثور على كاميرا؛ يمكنك بدء الامتحان الآن وسيتم تسجيل الحالة.";
-        document.getElementById('confirmStartExamBtn').disabled = false;
+        document.getElementById('verifyStatusText').textContent = "الكاميرا إلزامية لهذا الاختبار ولم يتم العثور عليها.";
+        document.getElementById('confirmStartExamBtn').disabled = true;
         return;
       }
       if (reqMic && !hasAudio) {
-        document.getElementById('verifyStatusText').textContent = "لم يتم العثور على ميكروفون؛ يمكنك بدء الامتحان الآن وسيتم تسجيل الحالة.";
-        document.getElementById('confirmStartExamBtn').disabled = false;
+        document.getElementById('verifyStatusText').textContent = "الميكروفون إلزامي لهذا الاختبار ولم يتم العثور عليه.";
+        document.getElementById('confirmStartExamBtn').disabled = true;
         return;
       }
 
@@ -6349,8 +6335,8 @@
       cameraVerifiedBool = false;
       micVerifiedBool = false;
       cameraVerifiedStatus = "denied";
-      document.getElementById('verifyStatusText').textContent = "تعذر الوصول للكاميرا/الميكروفون (" + (err?.message || "غير متاح") + ") — يمكنك المتابعة بالضغط على «بدء الامتحان الآن».";
-      document.getElementById('confirmStartExamBtn').disabled = false;
+      document.getElementById('verifyStatusText').textContent = "تعذر الوصول إلى الكاميرا أو الميكروفون: " + (err?.message || "يرجى السماح بالصلاحيات");
+      document.getElementById('confirmStartExamBtn').disabled = (reqCam || reqMic);
     }
   }
 
