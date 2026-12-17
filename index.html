@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>امتحاني - منصة الاختبارات المدرسية</title>
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#0E7A5A" />
   <!-- مكتبة Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- مكتبة SheetJS لاستيراد وتصدير Excel -->
@@ -438,7 +436,7 @@
       background: #fff !important;
     }
 
-    /* تفصيل درجة الموضوعي عن المقالي والشفوي في النتيجة */
+    /* تفصيل درجة الموضوعي عن المقالي في النتيجة */
     .score-breakdown-box {
       margin-top: 8px;
       padding: 9px 11px;
@@ -481,7 +479,7 @@
       font-weight: 700;
     }
 
-    /* نافذة تصحيح المقالي والشفوي للمعلم */
+    /* نافذة تصحيح المقالي للمعلم */
     .essay-grade-item {
       border: 1px solid #D1FAE5;
       background: #F9FAFB;
@@ -514,44 +512,13 @@
       font-weight: 700;
     }
 
-    /* وعاء السؤال المقالي والشفوي */
+    /* وعاء السؤال المقالي ونافذة إجابة الطالب */
     .essay-box {
       border: 1.5px dashed #0E7A5A;
       background: #F0FDF4;
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 10px;
-    }
-
-    .oral-box {
-      border: 1.5px dashed #2563EB;
-      background: #EFF6FF;
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .oral-recorder-panel {
-      background: #F8FAFC;
-      border: 1.5px solid #93C5FD;
-      border-radius: 14px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-
-    .oral-timer-pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: #DBEAFE;
-      color: #1E3A8A;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .oral-timer-pill.recording {
-      background: #FEE2E2;
-      color: #991B1B;
     }
 
     .tf-box {
@@ -885,8 +852,7 @@
     body.dark-theme .grading-config-box,
     body.dark-theme .generator-controls-box,
     body.dark-theme .proctor-tile,
-    body.dark-theme .review-pill,
-    body.dark-theme .oral-recorder-panel {
+    body.dark-theme .review-pill {
       background: #1E293B;
       color: #F8FAFC;
       border-color: #334155;
@@ -922,58 +888,10 @@
 
     body.dark-theme .ai-endpoint-box,
     body.dark-theme .tf-box,
-    body.dark-theme .essay-teacher-note-display,
-    body.dark-theme .oral-box {
+    body.dark-theme .essay-teacher-note-display {
       background: #172554;
       color: #DBEAFE;
       border-color: #1D4ED8;
-    }
-
-    /* ==================== وضع العمل بدون إنترنت (Offline Mode + Sync Queue) ==================== */
-    .offline-status-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      border: 1px solid #BBF7D0;
-      background: #ECFDF5;
-      color: #065F46;
-    }
-
-    .offline-status-bar.is-offline {
-      background: #FEF3C7;
-      border-color: #F59E0B;
-      color: #92400E;
-    }
-
-    .offline-status-bar.has-pending {
-      background: #EFF6FF;
-      border-color: #60A5FA;
-      color: #1E40AF;
-    }
-
-    body.dark-theme .offline-status-bar {
-      background: #064E3B;
-      border-color: #059669;
-      color: #ECFDF5;
-    }
-
-    body.dark-theme .offline-status-bar.is-offline {
-      background: #78350F;
-      border-color: #F59E0B;
-      color: #FEF3C7;
-    }
-
-    body.dark-theme .offline-status-bar.has-pending {
-      background: #1E3A8A;
-      border-color: #60A5FA;
-      color: #DBEAFE;
     }
   </style>
 </head>
@@ -1010,10 +928,7 @@
       <input type="text" id="loginUsername" placeholder="أدخل رقم الطالب" />
 
       <label id="loginPassLabel" for="loginPin">الرقم السري (PIN)</label>
-      <div class="password-field-wrap">
-        <input type="password" id="loginPin" data-eye-attached="1" placeholder="••••••" />
-        <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('loginPin', this)">👁️</button>
-      </div>
+      <div class="password-field-wrap"><input type="password" id="loginPin" data-eye-attached="1" placeholder="••••••" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('loginPin', this)">👁️</button></div>
 
       <button class="btn btn-save btn-block" onclick="handleLogin()">تسجيل الدخول</button>
 
@@ -1040,11 +955,6 @@
   </div>
 
   <div class="container">
-    <div class="offline-status-bar" data-offline-bar="1">
-      <span data-offline-label="1">🌐 متصل بالإنترنت • لا توجد تغييرات معلّقة</span>
-      <button type="button" class="btn btn-save btn-sm hidden" data-offline-sync-btn="1" onclick="syncOfflineQueue(true)">🔄 تأكيد ومزامنة التغييرات</button>
-    </div>
-
     <!-- 4 أرقام إحصائية -->
     <div class="stats-grid">
       <div class="stat-box"><span class="stat-num" id="statStudents">0</span><span class="stat-label">الطلاب</span></div>
@@ -1155,10 +1065,7 @@
         <label for="editAdminName">اسم المدير</label>
         <input type="text" id="editAdminName" />
         <label for="editAdminPass">كلمة المرور الجديدة</label>
-        <div class="password-field-wrap">
-          <input type="password" id="editAdminPass" data-eye-attached="1" placeholder="اتركه فارغاً للإبقاء على الحالية" />
-          <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editAdminPass', this)">👁️</button>
-        </div>
+        <div class="password-field-wrap"><input type="password" id="editAdminPass" data-eye-attached="1" placeholder="اتركه فارغاً للإبقاء على الحالية" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editAdminPass', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="saveAdminProfile()">حفظ بيانات المدير</button>
       </div>
 
@@ -1171,10 +1078,7 @@
         <label for="editSchoolColor">لون التطبيق الرئيسي</label>
         <input type="color" id="editSchoolColor" value="#0E7A5A" style="height:44px;" />
         <label for="editOwnerCode">كود المالك للمدرسة (للتحقق أو التحديث)</label>
-        <div class="password-field-wrap">
-          <input type="password" id="editOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك للتحقق أو التحديث" />
-          <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editOwnerCode', this)">👁️</button>
-        </div>
+        <div class="password-field-wrap"><input type="password" id="editOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك للتحقق أو التحديث" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('editOwnerCode', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="saveSchoolSettings()">حفظ إعدادات المدرسة</button>
       </div>
 
@@ -1218,11 +1122,6 @@
   </div>
 
   <div class="container">
-    <div class="offline-status-bar" data-offline-bar="1">
-      <span data-offline-label="1">🌐 متصل بالإنترنت • لا توجد تغييرات معلّقة</span>
-      <button type="button" class="btn btn-save btn-sm hidden" data-offline-sync-btn="1" onclick="syncOfflineQueue(true)">🔄 تأكيد ومزامنة التغييرات</button>
-    </div>
-
     <div class="stats-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
       <div class="stat-box"><span class="stat-num" id="tStatExams">0</span><span class="stat-label">اختباراتي</span></div>
       <div class="stat-box"><span class="stat-num" id="tStatQuestions">0</span><span class="stat-label">أسئلتي</span></div>
@@ -1234,8 +1133,8 @@
       <div class="card">
         <div class="card-title"><span>➕ إنشاء اختبار جديد</span></div>
         <label for="newExamTitle">عنوان الاختبار</label>
-        <input type="text" id="newExamTitle" placeholder="مثال: اختبار الشهر الأول - رياضيات أو اختبار شفوي - تلاوة" />
-        <div class="grid-3">
+        <input type="text" id="newExamTitle" placeholder="مثال: اختبار الشهر الأول - رياضيات" />
+        <div class="grid-2">
           <div>
             <label for="newExamGrade">الصف الدراسي</label>
             <input type="text" id="newExamGrade" placeholder="مثال: السادس" />
@@ -1244,16 +1143,6 @@
             <label for="newExamTime">المدة (بالدقائق)</label>
             <input type="number" id="newExamTime" value="30" min="1" />
           </div>
-          <div>
-            <label for="newExamKind">نوع الاختبار</label>
-            <select id="newExamKind" onchange="onNewExamKindChange()">
-              <option value="written">تحريري / إلكتروني عادي</option>
-              <option value="oral">🎙️ اختبار شفوي (Oral - 7 طلاب يومياً)</option>
-            </select>
-          </div>
-        </div>
-        <div id="oralExamNoticeBox" class="oral-box hidden" style="margin-bottom:10px; font-size:12.5px; font-weight:700;">
-          🎙️ <strong>نظام الاختبار الشفوي:</strong> يُحدَّد تلقائياً بحد أقصى <strong>7 طلاب يومياً</strong> لكل اختبار شفوي، مع تسجيل صوت واضح للطالب ليستمع إليه المعلم ويقيّمه.
         </div>
         <div class="grid-2">
           <label><input type="checkbox" id="newExamActive" checked style="width:auto;" /> تفعيل الاختبار فوراً</label>
@@ -1269,7 +1158,7 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>📋 قائمة اختباراتي (مع عدّاد الشفوي اليومي 7/يوم)</span></div>
+        <div class="card-title"><span>📋 قائمة اختباراتي</span></div>
         <div id="teacherExamsList"></div>
       </div>
     </div>
@@ -1286,7 +1175,7 @@
             <div>
               <label for="gradingModeSelect">طريقة توزيع الدرجات</label>
               <select id="gradingModeSelect" onchange="onGradingModeChange()">
-                <option value="auto_objective">1) توزيع تلقائي للموضوعي + درجة للمقالي/الشفوي</option>
+                <option value="auto_objective">1) توزيع تلقائي للموضوعي + درجة للمقالي</option>
                 <option value="manual_per_question">2) توزيع يدوي لكل سؤال مع الدرجة الكلية</option>
               </select>
             </div>
@@ -1307,13 +1196,12 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span>✍️ إضافة سؤال (اختيار من متعدد / صح وخطأ / مقالي / شفوي Oral)</span></div>
+        <div class="card-title"><span>✍️ إضافة سؤال (اختيار من متعدد / صح وخطأ / مقالي)</span></div>
         <label for="qTypeSelect">نوع السؤال</label>
         <select id="qTypeSelect" onchange="toggleQuestionTypeFields()">
           <option value="mcq">اختيار من متعدد</option>
           <option value="tf">صح وخطأ</option>
           <option value="essay">سؤال مقالي (حد أقصى 100 كلمة)</option>
-          <option value="oral">🎙️ سؤال شفوي (Oral - تسجيل صوتي للاستماع والتقييم)</option>
         </select>
 
         <!-- إعداد سؤال صح وخطأ -->
@@ -1343,23 +1231,6 @@
             <div style="font-size:12px; color:#065F46; font-weight:700; padding-bottom:10px;">
               📌 يظهر للطالب في وعاء مخصص بحد أقصى 100 كلمة للإجابة.
             </div>
-          </div>
-        </div>
-
-        <!-- وعاء السؤال الشفوي (Oral) ودرجته والحد الزمني للتسجيل -->
-        <div id="oralQuestionContainer" class="oral-box hidden">
-          <div class="grid-2" style="align-items:end;">
-            <div>
-              <label for="qOralPoints">درجة السؤال الشفوي</label>
-              <input type="number" id="qOralPoints" value="10" min="0.5" max="100" step="0.5" placeholder="مثال: 10" style="margin-bottom:0;" />
-            </div>
-            <div>
-              <label for="qOralMaxSeconds">الحد الأقصى للتسجيل (بالثواني)</label>
-              <input type="number" id="qOralMaxSeconds" value="60" min="15" max="180" step="5" style="margin-bottom:0;" />
-            </div>
-          </div>
-          <div style="font-size:12px; color:#1E3A8A; font-weight:700; margin-top:8px;">
-            🎙️ يسجّل الطالب صوته بوضوح (عزل ضوضاء وصدى) ويُرفع للمعلم للاستماع إليه وتقييمه؛ ويُطبَّق حد <strong>7 طلاب يومياً</strong> على الاختبار الشفوي.
           </div>
         </div>
 
@@ -1505,7 +1376,7 @@
         <div id="teacherAlertsList"></div>
       </div>
       <div class="card">
-        <div class="card-title"><span>📊 نتائج الطلاب في اختباراتي (تصحيح المقالي والاستماع للشفوي واعتماد الدرجة)</span></div>
+        <div class="card-title"><span>📊 نتائج الطلاب في اختباراتي (تصحيح المقالي واعتماد الدرجة)</span></div>
         <div id="teacherResultsList"></div>
       </div>
     </div>
@@ -1518,10 +1389,7 @@
         <p><strong>اسم المستخدم:</strong> <span id="tProfUser"></span></p>
         <p><strong>المادة:</strong> <span id="tProfSub"></span></p>
         <label for="tNewPin">تغيير الرقم السري (PIN)</label>
-        <div class="password-field-wrap">
-          <input type="password" id="tNewPin" data-eye-attached="1" placeholder="أدخل الرمز الجديد" />
-          <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('tNewPin', this)">👁️</button>
-        </div>
+        <div class="password-field-wrap"><input type="password" id="tNewPin" data-eye-attached="1" placeholder="أدخل الرمز الجديد" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('tNewPin', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="updateTeacherPin()">تحديث الرمز</button>
       </div>
       <button class="btn btn-danger btn-block" onclick="logout()">🚪 تسجيل الخروج</button>
@@ -1552,17 +1420,12 @@
   </div>
 
   <div class="container" style="max-width:680px;">
-    <div class="offline-status-bar" data-offline-bar="1">
-      <span data-offline-label="1">🌐 متصل بالإنترنت • لا توجد تغييرات معلّقة</span>
-      <button type="button" class="btn btn-save btn-sm hidden" data-offline-sync-btn="1" onclick="syncOfflineQueue(true)">🔄 تأكيد ومزامنة التغييرات</button>
-    </div>
-
     <!-- رئيسية الطالب والامتحانات -->
     <div id="studentTabHome">
       <div class="card" style="background:linear-gradient(135deg,#ECFDF5,#D1FAE5); border:1px solid #A7F3D0;">
-        <div class="card-title" style="margin-bottom:4px;"><span>🛡️ نظام المراقبة والاختبارات الشفوية</span></div>
+        <div class="card-title" style="margin-bottom:4px;"><span>🛡️ نظام المراقبة الذكية</span></div>
         <p style="font-size:13px; margin:0; color:#065F46;">
-          يتم تطبيق التحقق المسبق عبر الكاميرا والميكروفون تلقائياً مع التقاط لقطات دورية خفيفة، كما يدعم التطبيق الاختبار الشفوي بحد أقصى <strong>7 طلاب يومياً</strong> وتسجيل صوت واضح للمعلم.
+          يتم تطبيق التحقق المسبق عبر الكاميرا والميكروفون تلقائياً مع التقاط لقطات دورية خفيفة وتفعيل البث الحي عند طلب المعلم، إضافة إلى رصد مغادرة الشاشة وتنبيهات الصوت.
         </p>
       </div>
 
@@ -1597,7 +1460,7 @@
     <!-- تبويب النتائج للطالب -->
     <div id="studentTabResults" class="hidden">
       <div class="card">
-        <div class="card-title"><span>🏆 نتائجي (تفصيل الموضوعي والمقالي والشفوي)</span></div>
+        <div class="card-title"><span>🏆 نتائجي (تفصيل الموضوعي والمقالي)</span></div>
         <div id="studentResultsList"></div>
       </div>
     </div>
@@ -1610,10 +1473,7 @@
         <p><strong>الرقم المدرسي:</strong> <span id="sProfNum"></span></p>
         <p><strong>الصف:</strong> <span id="sProfGrade"></span></p>
         <label for="sNewPin">تغيير الرقم السري (PIN)</label>
-        <div class="password-field-wrap">
-          <input type="password" id="sNewPin" data-eye-attached="1" placeholder="أدخل الرقم السري الجديد" />
-          <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('sNewPin', this)">👁️</button>
-        </div>
+        <div class="password-field-wrap"><input type="password" id="sNewPin" data-eye-attached="1" placeholder="أدخل الرقم السري الجديد" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('sNewPin', this)">👁️</button></div>
         <button class="btn btn-save btn-block" onclick="updateStudentPin()">حفظ الرقم السري</button>
       </div>
       <div class="card">
@@ -1640,10 +1500,7 @@
   <div class="modal-box">
     <div class="card-title"><span>🏫 تسجيل مدرسة جديدة</span><button class="btn btn-danger btn-sm" onclick="closeModal('registerSchoolModal')">✕</button></div>
     <label for="regOwnerCode">كود المالك (مطلوب للتفعيل)</label>
-    <div class="password-field-wrap">
-      <input type="password" id="regOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك الممنوح لك" />
-      <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regOwnerCode', this)">👁️</button>
-    </div>
+    <div class="password-field-wrap"><input type="password" id="regOwnerCode" data-eye-attached="1" placeholder="أدخل كود المالك الممنوح لك" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regOwnerCode', this)">👁️</button></div>
     <label for="regSchoolName">اسم المدرسة</label>
     <input type="text" id="regSchoolName" placeholder="مثال: مدارس النور الأهلية" />
     <label for="regAdminName">اسم مدير المدرسة</label>
@@ -1651,10 +1508,7 @@
     <label for="regAdminUser">اسم مستخدم المدير للدخول</label>
     <input type="text" id="regAdminUser" placeholder="مثال: admin_noor" />
     <label for="regAdminPass">كلمة مرور المدير</label>
-    <div class="password-field-wrap">
-      <input type="password" id="regAdminPass" data-eye-attached="1" placeholder="••••••" />
-      <button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regAdminPass', this)">👁️</button>
-    </div>
+    <div class="password-field-wrap"><input type="password" id="regAdminPass" data-eye-attached="1" placeholder="••••••" /><button type="button" class="password-eye-btn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePasswordVisibilityById('regAdminPass', this)">👁️</button></div>
     <button class="btn btn-save btn-block" onclick="registerNewSchool()">تسجيل وتفعيل المدرسة</button>
   </div>
 </div>
@@ -1696,12 +1550,12 @@
   </div>
 </div>
 
-<!-- 4. نافذة تصحيح الأسئلة المقالية والشفوية واعتماد الدرجة للمعلم -->
+<!-- 4. نافذة تصحيح الأسئلة المقالية واعتماد الدرجة للمعلم -->
 <div id="essayGradingModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="card-title">
-      <span id="essayGradingModalTitle">✍️ تصحيح المقالي والشفوي</span>
-      <button class="btn btn-danger btn-sm" onclick="closeEssayGradingModal()">✕</button>
+      <span id="essayGradingModalTitle">✍️ تصحيح الأسئلة المقالية</span>
+      <button class="btn btn-danger btn-sm" onclick="closeModal('essayGradingModal')">✕</button>
     </div>
     <div id="essayGradingModalSubtitle" style="font-size:12px; color:var(--muted); margin-bottom:10px;"></div>
     <div id="essayGradingItemsContainer"></div>
@@ -1785,9 +1639,6 @@
   const ESSAY_NOTE_MAX_CHARS = 160;
   const BREAKDOWN_PREFIX = "[RESULT_BREAKDOWN]:";
   const GRADING_META_PREFIX = "[EXAM_GRADING_META]:";
-  const ORAL_DAILY_LIMIT = 7;
-  const ORAL_META_PREFIX = "[ORAL_EXAM_META]:";
-  const ORAL_SLOT_PREFIX = "[ORAL_DAILY_SLOT]:";
   const STANDARD_GRADES = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع"];
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -1838,15 +1689,6 @@
   let generatedDrafts = [];
   let generatorBusy = false;
 
-  // حالة تسجيل الصوت للاختبار الشفوي (Oral)
-  let oralMediaRecorder = null;
-  let oralRecordStream = null;
-  let oralAudioChunks = [];
-  let oralRecordTimer = null;
-  let oralRecordSeconds = 0;
-  let oralRecordingQuestionId = null;
-  let oralUploadingQuestionId = null;
-
   // حالة جلسة المراقبة واللقطات الدورية وبث WebRTC عند الطلب
   let proctorSessionRow = null;
   let proctorRealtimeChannel = null;
@@ -1896,18 +1738,7 @@
     if (!str) return false;
     try {
       const parsed = new URL(str, window.location.origin);
-      return parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "data:";
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function isSafeAudioSrc(url) {
-    const str = String(url ?? "").trim();
-    if (!str) return false;
-    try {
-      const parsed = new URL(str, window.location.origin);
-      return parsed.protocol === "https:" || parsed.protocol === "http:" || parsed.protocol === "blob:" || parsed.protocol === "data:";
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
     } catch (_) {
       return false;
     }
@@ -1933,382 +1764,6 @@
     const val = Number(num);
     if (!Number.isFinite(val)) return 0;
     return Math.round(val * 100) / 100;
-  }
-
-  // ==================== نظام الاختبار الشفوي (Oral) وحد 7 طلاب يومياً ====================
-  function getTodayDateKey() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  }
-
-  function isOralMetaRow(row) {
-    return typeof row?.msg === "string" && row.msg.startsWith(ORAL_META_PREFIX);
-  }
-
-  function parseOralMetaRow(row) {
-    if (!isOralMetaRow(row)) return null;
-    try {
-      return JSON.parse(row.msg.slice(ORAL_META_PREFIX.length));
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function isOralSlotRow(row) {
-    return typeof row?.msg === "string" && row.msg.startsWith(ORAL_SLOT_PREFIX);
-  }
-
-  function parseOralSlotRow(row) {
-    if (!isOralSlotRow(row)) return null;
-    try {
-      return JSON.parse(row.msg.slice(ORAL_SLOT_PREFIX.length));
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function isOralExam(examObj) {
-    if (!examObj) return false;
-    if (examObj.exam_kind === "oral" || examObj.is_oral === true) return true;
-    const eid = String(examObj.id);
-    const meta = (cacheLogsRaw || []).map(parseOralMetaRow).find(m => m && String(m.exam_id) === eid);
-    if (meta && meta.is_oral) return true;
-    const t = String(examObj.title || "").toLowerCase();
-    return t.includes("شفوي") || t.includes("oral");
-  }
-
-  function getOralDailyLimit(examObj) {
-    const eid = String(examObj?.id || "");
-    const meta = (cacheLogsRaw || []).map(parseOralMetaRow).find(m => m && String(m.exam_id) === eid);
-    const lim = Number(meta?.daily_limit ?? ORAL_DAILY_LIMIT);
-    return Number.isFinite(lim) && lim > 0 ? Math.min(ORAL_DAILY_LIMIT, Math.round(lim)) : ORAL_DAILY_LIMIT;
-  }
-
-  function getTodayOralSlotsForExam(examId, dateKey = getTodayDateKey()) {
-    const eid = String(examId);
-    const seenStudentIds = new Set();
-    const slots = [];
-    for (const row of (cacheLogsRaw || [])) {
-      const slot = parseOralSlotRow(row);
-      if (!slot) continue;
-      if (String(slot.exam_id) !== eid) continue;
-      if (String(slot.date_key) !== String(dateKey)) continue;
-      const sid = String(slot.student_id || "");
-      if (!sid || seenStudentIds.has(sid)) continue;
-      seenStudentIds.add(sid);
-      slots.push(slot);
-    }
-    return slots;
-  }
-
-  function getOralDailyBookingStatus(examObj, studentObj) {
-    const dateKey = getTodayDateKey();
-    const limit = getOralDailyLimit(examObj);
-    const slots = getTodayOralSlotsForExam(examObj.id, dateKey);
-    const sid = String(studentObj?.id || "");
-    const alreadyBookedToday = slots.some(s => String(s.student_id) === sid);
-    const bookedCount = slots.length;
-    const isFullToday = !alreadyBookedToday && bookedCount >= limit;
-
-    return {
-      dateKey,
-      limit,
-      bookedCount,
-      alreadyBookedToday,
-      isFullToday,
-      remainingToday: Math.max(0, limit - bookedCount)
-    };
-  }
-
-  async function ensureStudentOralDailySlot(examObj, studentObj) {
-    const status = getOralDailyBookingStatus(examObj, studentObj);
-    if (status.alreadyBookedToday) {
-      return { allowed: true, ...status };
-    }
-    if (status.isFullToday) {
-      return { allowed: false, ...status };
-    }
-
-    const slotPayload = {
-      exam_id: String(examObj.id),
-      exam_title: examObj.title,
-      student_id: String(studentObj.id),
-      student_number: String(studentObj.student_number || ""),
-      student_name: String(studentObj.name || ""),
-      date_key: status.dateKey,
-      booked_at: new Date().toISOString()
-    };
-
-    const msgStr = ORAL_SLOT_PREFIX + JSON.stringify(slotPayload);
-    const { data: inserted } = await db.from("proctoring_logs").insert({
-      student: studentObj.name,
-      exam: examObj.title,
-      msg: msgStr,
-      school_id: studentObj.school_id
-    }).select().single().catch(() => ({ data: null }));
-
-    if (inserted) {
-      cacheLogsRaw.unshift(inserted);
-    } else {
-      cacheLogsRaw.unshift({
-        id: "local_slot_" + Date.now(),
-        student: studentObj.name,
-        exam: examObj.title,
-        msg: msgStr,
-        school_id: studentObj.school_id
-      });
-    }
-
-    return {
-      allowed: true,
-      dateKey: status.dateKey,
-      limit: status.limit,
-      bookedCount: status.bookedCount + 1,
-      alreadyBookedToday: true,
-      isFullToday: false,
-      remainingToday: Math.max(0, status.limit - (status.bookedCount + 1))
-    };
-  }
-
-  function onNewExamKindChange() {
-    const kind = document.getElementById("newExamKind")?.value || "written";
-    const notice = document.getElementById("oralExamNoticeBox");
-    const micChk = document.getElementById("newExamRequireMic");
-    if (kind === "oral") {
-      notice?.classList.remove("hidden");
-      if (micChk) micChk.checked = true;
-    } else {
-      notice?.classList.add("hidden");
-    }
-  }
-
-  function isOralQuestion(qObj) {
-    if (!qObj) return false;
-    if (qObj.q_type === "oral" || qObj.question_type === "oral" || qObj.is_oral === true) return true;
-    const rawO1 = String(qObj.o1 ?? "");
-    return rawO1.startsWith("__ORAL_Q__:");
-  }
-
-  function parseOralMeta(qObj) {
-    const rawO1 = String(qObj?.o1 ?? "");
-    let points = Number(qObj?.points ?? qObj?.oral_points ?? 10);
-    let maxSeconds = 60;
-    if (!Number.isFinite(points) || points <= 0) points = 10;
-    if (rawO1.startsWith("__ORAL_Q__:")) {
-      try {
-        const meta = JSON.parse(rawO1.slice("__ORAL_Q__:".length));
-        if (meta && Number(meta.points) > 0) points = Number(meta.points);
-        if (meta && Number(meta.maxSeconds) >= 10) maxSeconds = Number(meta.maxSeconds);
-      } catch (_) {}
-    }
-    return { points, maxSeconds };
-  }
-
-  function encodeOralPayload(points, maxSeconds = 60) {
-    const safePts = Number(points) > 0 ? Number(points) : 10;
-    const safeSec = Number(maxSeconds) >= 10 ? Math.min(180, Math.round(Number(maxSeconds))) : 60;
-    return "__ORAL_Q__:" + JSON.stringify({ type: "oral", points: safePts, maxSeconds: safeSec });
-  }
-
-  function isOralAnswerObject(val) {
-    return Boolean(val && typeof val === "object" && (val.audioUrl || val.audioDataUrl || val.durationSec));
-  }
-
-  function stopOralRecorderResources() {
-    if (oralRecordTimer) {
-      clearInterval(oralRecordTimer);
-      oralRecordTimer = null;
-    }
-    if (oralMediaRecorder && oralMediaRecorder.state !== "inactive") {
-      try { oralMediaRecorder.stop(); } catch (_) {}
-    }
-    oralMediaRecorder = null;
-    if (oralRecordStream) {
-      oralRecordStream.getTracks().forEach(t => {
-        try { t.stop(); } catch (_) {}
-      });
-      oralRecordStream = null;
-    }
-    oralRecordingQuestionId = null;
-  }
-
-  function formatDurationSec(sec) {
-    const s = Math.max(0, Math.round(Number(sec) || 0));
-    const mm = String(Math.floor(s / 60)).padStart(2, "0");
-    const ss = String(s % 60).padStart(2, "0");
-    return `${mm}:${ss}`;
-  }
-
-  async function toggleOralRecording(questionId, maxSeconds = 60) {
-    const qIdNum = Number(questionId);
-    if (oralUploadingQuestionId === qIdNum) return;
-
-    if (oralMediaRecorder && oralMediaRecorder.state === "recording" && oralRecordingQuestionId === qIdNum) {
-      try { oralMediaRecorder.stop(); } catch (_) {}
-      return;
-    }
-
-    stopOralRecorderResources();
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-      return alert("المتصفح أو الجهاز الحالي لا يدعم تسجيل الصوت المباشر.");
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1
-        },
-        video: false
-      });
-
-      oralRecordStream = stream;
-      oralAudioChunks = [];
-      oralRecordSeconds = 0;
-      oralRecordingQuestionId = qIdNum;
-
-      const mimeCandidates = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-        "audio/ogg"
-      ];
-      let chosenMime = "";
-      for (const m of mimeCandidates) {
-        if (typeof MediaRecorder.isTypeSupported === "function" && MediaRecorder.isTypeSupported(m)) {
-          chosenMime = m;
-          break;
-        }
-      }
-
-      const recorder = chosenMime
-        ? new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 64000 })
-        : new MediaRecorder(stream);
-
-      oralMediaRecorder = recorder;
-
-      recorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) {
-          oralAudioChunks.push(ev.data);
-        }
-      };
-
-      recorder.onstop = async () => {
-        const recordedDuration = Math.max(1, oralRecordSeconds);
-        const finalMime = recorder.mimeType || chosenMime || "audio/webm";
-        const blob = new Blob(oralAudioChunks, { type: finalMime });
-
-        if (oralRecordTimer) {
-          clearInterval(oralRecordTimer);
-          oralRecordTimer = null;
-        }
-        if (oralRecordStream) {
-          oralRecordStream.getTracks().forEach(t => {
-            try { t.stop(); } catch (_) {}
-          });
-          oralRecordStream = null;
-        }
-        oralMediaRecorder = null;
-        oralRecordingQuestionId = null;
-
-        if (!blob || blob.size < 200) {
-          showToast("لم يتم التقاط صوت كافٍ؛ أعد المحاولة وتحدث بوضوح.", "warn");
-          renderCurrentQuestion();
-          return;
-        }
-
-        await uploadAndAttachOralAudio(qIdNum, blob, finalMime, recordedDuration);
-      };
-
-      recorder.start(250);
-      showToast("🎙️ بدأ تسجيل الصوت بجودة عالية؛ تحدّث بوضوح.");
-      renderCurrentQuestion();
-
-      oralRecordTimer = setInterval(() => {
-        oralRecordSeconds++;
-        const timerEl = document.getElementById(`oralTimer_${qIdNum}`);
-        if (timerEl) {
-          timerEl.textContent = `🔴 جاري التسجيل: ${formatDurationSec(oralRecordSeconds)} / ${formatDurationSec(maxSeconds)}`;
-        }
-        if (oralRecordSeconds >= maxSeconds) {
-          if (recorder && recorder.state === "recording") {
-            try { recorder.stop(); } catch (_) {}
-          }
-        }
-      }, 1000);
-    } catch (err) {
-      stopOralRecorderResources();
-      alert("تعذر الوصول إلى الميكروفون: " + (err?.message || "يرجى السماح بصلاحية الميكروفون"));
-      renderCurrentQuestion();
-    }
-  }
-
-  function blobToDataUrl(blob) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("تعذر قراءة الملف الصوتي"));
-      reader.readAsDataURL(blob);
-    });
-  }
-
-  async function uploadAndAttachOralAudio(questionId, blob, mimeType, durationSec) {
-    oralUploadingQuestionId = Number(questionId);
-    renderCurrentQuestion();
-
-    const ext = mimeType.includes("mp4") ? "m4a" : (mimeType.includes("ogg") ? "ogg" : "webm");
-    const safeExamId = activeExam?.id || "exam";
-    const safeStudentId = currentUser?.id || "student";
-    const filePath = `oral_answers/exam_${safeExamId}/student_${safeStudentId}_q${questionId}_${Date.now()}.${ext}`;
-
-    let audioUrl = "";
-    try {
-      const { error: upErr } = await db.storage
-        .from(SNAPSHOT_BUCKET)
-        .upload(filePath, blob, {
-          contentType: mimeType,
-          upsert: false
-        });
-
-      if (!upErr) {
-        const { data: pubData } = db.storage.from(SNAPSHOT_BUCKET).getPublicUrl(filePath);
-        audioUrl = pubData?.publicUrl || "";
-      }
-    } catch (_) {}
-
-    let fallbackDataUrl = "";
-    if (!audioUrl && blob.size <= 1600000) {
-      try {
-        fallbackDataUrl = await blobToDataUrl(blob);
-      } catch (_) {}
-    }
-
-    studentAnswersMap[questionId] = {
-      type: "oral",
-      audioUrl: audioUrl || "",
-      audioDataUrl: !audioUrl ? fallbackDataUrl : "",
-      mimeType,
-      durationSec,
-      recordedAt: new Date().toISOString()
-    };
-
-    oralUploadingQuestionId = null;
-    showToast("✅ تم حفظ المقطع الصوتي بنجاح وجاهز للاستماع والتقييم.");
-    renderCurrentQuestion();
-  }
-
-  function clearOralAnswer(questionId) {
-    if (oralRecordingQuestionId === Number(questionId)) {
-      stopOralRecorderResources();
-    }
-    delete studentAnswersMap[questionId];
-    renderCurrentQuestion();
   }
 
   // ==================== إعدادات توزيع الدرجات (خياران + حقل بجانب كل سؤال) ====================
@@ -2354,10 +1809,6 @@
       return roundScore(parseEssayMeta(qObj).points);
     }
 
-    if (kind === "oral") {
-      return roundScore(parseOralMeta(qObj).points);
-    }
-
     if (cfg.mode === "manual_per_question") {
       if (qObj?.o4 && String(qObj.o4).startsWith("__PTS__:")) {
         const parsedPts = Number(String(qObj.o4).slice("__PTS__:".length));
@@ -2369,7 +1820,7 @@
       return 1;
     }
 
-    const objectiveQuestions = (questionsList || []).filter(item => getQuestionKind(item) === "mcq" || getQuestionKind(item) === "tf");
+    const objectiveQuestions = (questionsList || []).filter(item => getQuestionKind(item) !== "essay");
     const objCount = objectiveQuestions.length;
     if (objCount <= 0) return 0;
     return roundScore(cfg.autoObjectiveTotal / objCount);
@@ -2379,7 +1830,7 @@
     const targetExamId = examId ?? qObj?.exam_id ?? document.getElementById("teacherSelectedExam")?.value;
     const cfg = getExamGradingConfig(targetExamId);
     const kind = getQuestionKind(qObj);
-    return cfg.mode === "auto_objective" && (kind === "mcq" || kind === "tf");
+    return cfg.mode === "auto_objective" && kind !== "essay";
   }
 
   function onTeacherExamChanged() {
@@ -2431,7 +1882,7 @@
 
   function updateAutoObjectiveBadgesPreview(questionsList) {
     const autoTotal = Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0;
-    const objQs = (questionsList || []).filter(q => getQuestionKind(q) === "mcq" || getQuestionKind(q) === "tf");
+    const objQs = (questionsList || []).filter(q => getQuestionKind(q) !== "essay");
     const perQ = objQs.length > 0 ? roundScore(autoTotal / objQs.length) : 0;
 
     objQs.forEach(q => {
@@ -2445,15 +1896,14 @@
   function syncInlineScoreInputsState() {
     const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
     const autoTotal = Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0;
-    const objQs = (currentExamQuestionsCache || []).filter(q => getQuestionKind(q) === "mcq" || getQuestionKind(q) === "tf");
+    const objQs = (currentExamQuestionsCache || []).filter(q => getQuestionKind(q) !== "essay");
     const perQ = objQs.length > 0 ? roundScore(autoTotal / objQs.length) : 0;
 
     (currentExamQuestionsCache || []).forEach(q => {
       const inp = document.getElementById(`inlineScore_${q.id}`);
       const saveBtn = document.getElementById(`inlineSaveBtn_${q.id}`);
       if (!inp) return;
-      const kind = getQuestionKind(q);
-      const isObj = (kind === "mcq" || kind === "tf");
+      const isObj = getQuestionKind(q) !== "essay";
       const lockIt = mode === "auto_objective" && isObj;
       inp.disabled = lockIt;
       if (lockIt) {
@@ -2471,21 +1921,19 @@
 
     const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
     const qs = questionsList || [];
-    const objQs = qs.filter(q => getQuestionKind(q) === "mcq" || getQuestionKind(q) === "tf");
+    const objQs = qs.filter(q => getQuestionKind(q) !== "essay");
     const essayQs = qs.filter(q => getQuestionKind(q) === "essay");
-    const oralQs = qs.filter(q => getQuestionKind(q) === "oral");
 
     const essaySum = roundScore(essayQs.reduce((acc, q) => acc + parseEssayMeta(q).points, 0));
-    const oralSum = roundScore(oralQs.reduce((acc, q) => acc + parseOralMeta(q).points, 0));
 
     if (mode === "auto_objective") {
       const objTotal = roundScore(Number(document.getElementById("autoObjectiveTotalInput")?.value) || 0);
       const eachObj = objQs.length > 0 ? roundScore(objTotal / objQs.length) : 0;
-      const combinedTotal = roundScore(objTotal + essaySum + oralSum);
+      const combinedTotal = roundScore(objTotal + essaySum);
       banner.classList.remove("mismatch");
       banner.innerHTML = `
-        <span>توزيع تلقائي للموضوعي: <strong>${eachObj}</strong> لكل سؤال (${objQs.length} سؤال = <strong>${objTotal}</strong>)</span>
-        <span>مقالي: <strong>${essaySum}</strong> • شفوي: <strong>${oralSum}</strong> • الإجمالي: <strong>${combinedTotal}</strong></span>
+        <span>توزيع تلقائي للموضوعي: <strong>${eachObj}</strong> درجة لكل سؤال (${objQs.length} سؤال = <strong>${objTotal}</strong>)</span>
+        <span>درجات المقالي: <strong>${essaySum}</strong> • الإجمالي: <strong>${combinedTotal}</strong></span>
       `;
       return;
     }
@@ -2571,14 +2019,6 @@
       if (error) return alert("تعذر تحديث درجة السؤال المقالي: " + error.message);
       q.o1 = encoded;
       inp.value = String(safeEssayPts);
-    } else if (getQuestionKind(q) === "oral") {
-      const safeOralPts = newPts > 0 ? newPts : 1;
-      const oralMeta = parseOralMeta(q);
-      const encodedOral = encodeOralPayload(safeOralPts, oralMeta.maxSeconds);
-      const { error } = await db.from("questions").update({ o1: encodedOral }).eq("id", questionId);
-      if (error) return alert("تعذر تحديث درجة السؤال الشفوي: " + error.message);
-      q.o1 = encodedOral;
-      inp.value = String(safeOralPts);
     } else {
       const currentO4 = String(q.o4 || "");
       const cleanO4 = currentO4.startsWith("__PTS__:") ? "" : currentO4;
@@ -2596,7 +2036,7 @@
     showToast("تم تحديث درجة السؤال.");
   }
 
-  // ==================== تفصيل درجة الموضوعي عن المقالي والشفوي وتصحيحها ====================
+  // ==================== تفصيل درجة الموضوعي عن المقالي وتصحيح المقالي ====================
   function isBreakdownLogRow(row) {
     return typeof row?.msg === "string" && row.msg.startsWith(BREAKDOWN_PREFIX);
   }
@@ -2643,7 +2083,7 @@
         <div class="score-breakdown-box">
           <div class="score-breakdown-row">
             <span class="score-pill-obj">موضوعي: ${escapeHtml(String(scoreVal))} / ${escapeHtml(String(totalVal))}</span>
-            <span class="score-pill-essay">مقالي/شفوي: لا توجد أسئلة إضافية مسجلة</span>
+            <span class="score-pill-essay">مقالي: لا توجد أسئلة مقالية مسجلة</span>
           </div>
         </div>
       `;
@@ -2656,40 +2096,28 @@
     const essayCount = Number(bd.essay_count ?? 0);
     const essayMax = roundScore(bd.essay_max_points ?? 0);
     const essayScore = roundScore(bd.essay_score ?? 0);
+    const isEssayGraded = Boolean(bd.essay_graded === true);
 
-    const oralCount = Number(bd.oral_count ?? 0);
-    const oralMax = roundScore(bd.oral_max_points ?? 0);
-    const oralScore = roundScore(bd.oral_score ?? 0);
-
-    const manualCount = essayCount + oralCount;
-    const manualMax = roundScore(essayMax + oralMax);
-    const manualScore = roundScore(essayScore + oralScore);
-    const isManualGraded = Boolean(bd.essay_graded === true || bd.oral_graded === true);
-
-    const hasManual = manualCount > 0;
-    const pillClass = !hasManual
+    const hasEssays = essayCount > 0;
+    const essayPillClass = !hasEssays
       ? "score-pill-essay"
-      : (isManualGraded ? "score-pill-graded" : "score-pill-essay");
+      : (isEssayGraded ? "score-pill-graded" : "score-pill-essay");
 
-    let extraLabel = "مقالي/شفوي: لا يوجد";
-    if (hasManual) {
-      const parts = [];
-      if (essayCount > 0) parts.push(`مقالي (${essayCount}): ${essayScore}/${essayMax}`);
-      if (oralCount > 0) parts.push(`شفوي 🎙️ (${oralCount}): ${oralScore}/${oralMax}`);
-      extraLabel = isManualGraded
-        ? `✅ معتمد (${parts.join(" • ")} • المجموع: ${manualScore}/${manualMax})`
-        : `⏳ بانتظار التصحيح/الاستماع (${parts.join(" • ")})`;
-    }
+    const essayLabelText = !hasEssays
+      ? "مقالي: 0 سؤال"
+      : (isEssayGraded
+          ? `✅ مقالي معتمد (${essayCount} سؤال): ${essayScore} / ${essayMax}`
+          : `⏳ مقالي بانتظار التصحيح (${essayCount} سؤال): ${essayScore} / ${essayMax}`);
 
-    const gradeBtnHtml = (showTeacherGradeBtn && hasManual)
-      ? `<button class="btn ${isManualGraded ? 'btn-outline' : 'btn-save'} btn-sm" onclick="openEssayGradingModal(${Number(resultRow.id)})">
-           ${isManualGraded ? '✏️ تعديل المقالي/الشفوي' : (oralCount > 0 ? '🎧 استماع وتقييم الشفوي/المقالي' : '✍️ تصحيح المقالي')}
+    const gradeBtnHtml = (showTeacherGradeBtn && hasEssays)
+      ? `<button class="btn ${isEssayGraded ? 'btn-outline' : 'btn-save'} btn-sm" onclick="openEssayGradingModal(${Number(resultRow.id)})">
+           ${isEssayGraded ? '✏️ تعديل درجة المقالي' : '✍️ تصحيح المقالي'}
          </button>`
       : "";
 
-    const studentEssaysBtnHtml = (showStudentEssaysBtn && hasManual && !resultRow?.is_hidden)
+    const studentEssaysBtnHtml = (showStudentEssaysBtn && hasEssays && !resultRow?.is_hidden)
       ? `<button class="btn btn-outline btn-sm" onclick="openStudentEssaysViewModal(${Number(resultRow.id)})">
-           ${isManualGraded ? '📄 إجاباتي وملاحظات المعلم' : '📄 إجاباتي المقالية والشفوية'}
+           ${isEssayGraded ? '📄 إجاباتي وملاحظات المعلم' : '📄 إجاباتي المقالية'}
          </button>`
       : "";
 
@@ -2699,8 +2127,8 @@
           <span class="score-pill-obj">
             موضوعي (${mcqTotal} اختيار متعدد + ${tfTotal} صح وخطأ): <strong>${escapeHtml(String(objScore))}</strong> / <strong>${escapeHtml(String(objTotal))}</strong>
           </span>
-          <span class="${pillClass}">
-            ${escapeHtml(extraLabel)}
+          <span class="${essayPillClass}">
+            ${escapeHtml(essayLabelText)}
           </span>
           ${gradeBtnHtml}
           ${studentEssaysBtnHtml}
@@ -2709,31 +2137,24 @@
     `;
   }
 
-  function closeEssayGradingModal() {
-    document.querySelectorAll("#essayGradingModal audio").forEach(a => {
-      try { a.pause(); } catch (_) {}
-    });
-    closeModal("essayGradingModal");
-  }
-
   function openEssayGradingModal(resultId) {
     const r = cacheResults.find(item => Number(item.id) === Number(resultId));
     const bd = r ? findResultBreakdown(r) : null;
-    if (!r || !bd) return showToast("تعذر العثور على بيانات الإجابات لهذه النتيجة.", "error");
+    if (!r || !bd) return showToast("تعذر العثور على بيانات الإجابات المقالية لهذه النتيجة.", "error");
 
     const essays = Array.isArray(bd.essays) ? bd.essays : [];
-    const orals = Array.isArray(bd.orals) ? bd.orals : [];
-    if (!essays.length && !orals.length) return showToast("لا توجد أسئلة مقالية أو شفوية في هذه النتيجة.", "warn");
+    if (!essays.length) return showToast("لا توجد أسئلة مقالية في هذه النتيجة.", "warn");
 
     activeGradingResultId = Number(resultId);
-    const isGraded = Boolean(bd.essay_graded === true || bd.oral_graded === true);
-    document.getElementById("essayGradingModalTitle").textContent = `🎧 تصحيح المقالي والشفوي — ${r.student}`;
+    document.getElementById("essayGradingModalTitle").textContent = `✍️ تصحيح المقالي — ${r.student}`;
     document.getElementById("essayGradingModalSubtitle").textContent =
-      `الاختبار: ${r.exam} • درجة الموضوعي: ${roundScore(bd.objective_score ?? 0)} / ${roundScore(bd.objective_total ?? 0)} • الحالة: ${isGraded ? 'معتمد' : 'بانتظار التقييم'}`;
+      `الاختبار: ${r.exam} • درجة الموضوعي: ${roundScore(bd.objective_score ?? 0)} / ${roundScore(bd.objective_total ?? 0)} • الحالة: ${bd.essay_graded ? 'معتمد' : 'بانتظار التصحيح'}`;
 
-    const essaysHtml = essays.map((item, idx) => {
+    document.getElementById("essayGradingItemsContainer").innerHTML = essays.map((item, idx) => {
       const maxPts = roundScore(item.points ?? 0);
-      const currentAwarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
+      const currentAwarded = bd.essay_graded
+        ? roundScore(item.awarded_score ?? 0)
+        : 0;
       const noteVal = escapeHtml(item.teacher_note || "");
       const ansText = item.answer_text && String(item.answer_text).trim()
         ? escapeHtml(item.answer_text)
@@ -2762,44 +2183,6 @@
       `;
     }).join("");
 
-    const oralsHtml = orals.map((item, idx) => {
-      const maxPts = roundScore(item.points ?? 0);
-      const currentAwarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
-      const noteVal = escapeHtml(item.teacher_note || "");
-      const audioSrcRaw = item.audio_url || item.audio_data_url || "";
-      const safeAudio = isSafeAudioSrc(audioSrcRaw) ? escapeHtml(audioSrcRaw) : "";
-      const durText = item.duration_sec ? `المدة: ${formatDurationSec(item.duration_sec)}` : "";
-
-      return `
-        <div class="essay-grade-item" style="border-color:#93C5FD;">
-          <div class="list-item-header">
-            <strong>🎙️ سؤال شفوي ${idx + 1} (الحد الأقصى: ${escapeHtml(String(maxPts))} درجة)</strong>
-            <span class="badge badge-blue">${escapeHtml(durText || "مقطع صوتي")}</span>
-          </div>
-          <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
-
-          ${safeAudio
-            ? `<div style="margin:8px 0 10px;">
-                 <audio controls preload="metadata" src="${safeAudio}" style="width:100%; height:38px;"></audio>
-               </div>`
-            : `<div class="essay-student-answer-box" style="color:#991B1B;">لم يتم رفع مقطع صوتي لهذا السؤال الشفوي.</div>`
-          }
-
-          <div class="grid-2" style="align-items:end;">
-            <div>
-              <label for="oralAwardInput_${idx}">الدرجة المستحقة (من ${escapeHtml(String(maxPts))})</label>
-              <input type="number" id="oralAwardInput_${idx}" min="0" max="${escapeHtml(String(maxPts))}" step="0.5" value="${escapeHtml(String(currentAwarded))}" style="margin-bottom:0;" />
-            </div>
-            <div>
-              <label for="oralNoteInput_${idx}">ملاحظة شفوية/نطقية للطالب (اختياري)</label>
-              <input type="text" id="oralNoteInput_${idx}" maxlength="${ESSAY_NOTE_MAX_CHARS}" value="${noteVal}" placeholder="مثال: مخارج الحروف واضحة والنطق سليم" style="margin-bottom:0;" />
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    document.getElementById("essayGradingItemsContainer").innerHTML = essaysHtml + oralsHtml;
     openModal("essayGradingModal");
   }
 
@@ -2810,9 +2193,7 @@
     if (!r || !bd) return;
 
     const essays = Array.isArray(bd.essays) ? [...bd.essays] : [];
-    const orals = Array.isArray(bd.orals) ? [...bd.orals] : [];
     let totalEssayAwarded = 0;
-    let totalOralAwarded = 0;
 
     for (let i = 0; i < essays.length; i++) {
       const maxPts = roundScore(essays[i].points ?? 0);
@@ -2837,31 +2218,8 @@
       };
     }
 
-    for (let j = 0; j < orals.length; j++) {
-      const maxPts = roundScore(orals[j].points ?? 0);
-      const rawVal = Number(document.getElementById(`oralAwardInput_${j}`)?.value);
-      if (!Number.isFinite(rawVal) || rawVal < 0) {
-        return alert(`يرجى إدخال درجة صالحة للسؤال الشفوي رقم ${j + 1}.`);
-      }
-      if (rawVal > maxPts + 0.0001) {
-        return alert(`درجة السؤال الشفوي رقم ${j + 1} (${rawVal}) تتجاوز الدرجة القصوى (${maxPts}).`);
-      }
-
-      const clampedScore = roundScore(Math.min(maxPts, Math.max(0, rawVal)));
-      const noteText = String(document.getElementById(`oralNoteInput_${j}`)?.value || "")
-        .trim()
-        .slice(0, ESSAY_NOTE_MAX_CHARS);
-
-      totalOralAwarded = roundScore(totalOralAwarded + clampedScore);
-      orals[j] = {
-        ...orals[j],
-        awarded_score: clampedScore,
-        teacher_note: noteText
-      };
-    }
-
     const objScore = roundScore(bd.objective_score ?? 0);
-    const newFinalScore = roundScore(objScore + totalEssayAwarded + totalOralAwarded);
+    const newFinalScore = roundScore(objScore + totalEssayAwarded);
     const nowIso = new Date().toISOString();
 
     const { _log_id, ...cleanBreakdown } = bd;
@@ -2869,12 +2227,9 @@
       ...cleanBreakdown,
       essay_score: totalEssayAwarded,
       essay_graded: true,
-      oral_score: totalOralAwarded,
-      oral_graded: true,
       graded_at: nowIso,
       graded_by: currentUser?.name || "معلم",
-      essays,
-      orals
+      essays
     };
 
     const { error: resErr } = await db
@@ -2898,9 +2253,9 @@
     }
 
     r.score = newFinalScore;
-    closeEssayGradingModal();
+    closeModal("essayGradingModal");
     activeGradingResultId = null;
-    showToast(`تم اعتماد الدرجات وتحديث النتيجة الكلية إلى ${newFinalScore}.`);
+    showToast(`تم اعتماد درجة المقالي (${totalEssayAwarded}) وتحديث النتيجة الكلية إلى ${newFinalScore}.`);
 
     if (currentRole === "teacher") await loadTeacherData();
     if (currentRole === "admin") await refreshAdminData();
@@ -2911,78 +2266,50 @@
     const bd = r ? findResultBreakdown(r) : null;
     if (!r || !bd || r.is_hidden) return;
 
-    const isGraded = Boolean(bd.essay_graded === true || bd.oral_graded === true);
+    const isGraded = Boolean(bd.essay_graded === true);
     const essays = Array.isArray(bd.essays) ? bd.essays : [];
-    const orals = Array.isArray(bd.orals) ? bd.orals : [];
 
     document.getElementById("genericModalTitle").textContent =
-      isGraded ? "إجاباتي وملاحظات المعلم" : "إجاباتي المقالية والشفوية (بانتظار التصحيح)";
-
-    const essaysCardsHtml = essays.map((item, idx) => {
-      const maxPts = roundScore(item.points ?? 0);
-      const awarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
-      const noteDisplay = (isGraded && item.teacher_note)
-        ? `<div class="essay-teacher-note-display">💬 ملاحظة المعلم: ${escapeHtml(item.teacher_note)}</div>`
-        : "";
-
-      return `
-        <div class="essay-grade-item">
-          <div class="list-item-header">
-            <strong>سؤال مقالي ${idx + 1}</strong>
-            <span class="badge ${isGraded ? 'badge-blue' : 'badge-yellow'}">
-              ${isGraded ? `الدرجة: ${awarded} / ${maxPts}` : `من ${maxPts} درجة (قيد التصحيح)`}
-            </span>
-          </div>
-          <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
-          <div class="essay-student-answer-box">
-            ${escapeHtml(item.answer_text || "لم تكتب إجابة لهذا السؤال.")}
-          </div>
-          ${noteDisplay}
-        </div>
-      `;
-    }).join("");
-
-    const oralsCardsHtml = orals.map((item, idx) => {
-      const maxPts = roundScore(item.points ?? 0);
-      const awarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
-      const audioSrcRaw = item.audio_url || item.audio_data_url || "";
-      const safeAudio = isSafeAudioSrc(audioSrcRaw) ? escapeHtml(audioSrcRaw) : "";
-      const noteDisplay = (isGraded && item.teacher_note)
-        ? `<div class="essay-teacher-note-display">💬 ملاحظة المعلم: ${escapeHtml(item.teacher_note)}</div>`
-        : "";
-
-      return `
-        <div class="essay-grade-item" style="border-color:#93C5FD;">
-          <div class="list-item-header">
-            <strong>🎙️ سؤال شفوي ${idx + 1}</strong>
-            <span class="badge ${isGraded ? 'badge-blue' : 'badge-yellow'}">
-              ${isGraded ? `الدرجة: ${awarded} / ${maxPts}` : `من ${maxPts} درجة (قيد التقييم)`}
-            </span>
-          </div>
-          <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
-          ${safeAudio
-            ? `<div style="margin:8px 0;"><audio controls preload="metadata" src="${safeAudio}" style="width:100%; height:36px;"></audio></div>`
-            : `<div class="essay-student-answer-box">مقطع صوتي مسجّل</div>`
-          }
-          ${noteDisplay}
-        </div>
-      `;
-    }).join("");
+      isGraded ? "إجاباتي المقالية وملاحظات المعلم" : "إجاباتي المقالية (بانتظار التصحيح)";
 
     document.getElementById("genericModalBody").innerHTML = `
       <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <span class="badge ${isGraded ? 'badge-green' : 'badge-yellow'}">
-          ${isGraded ? '✅ تم اعتماد الدرجات' : '⏳ بانتظار تصحيح/استماع المعلم'}
+          ${isGraded ? '✅ تم اعتماد درجة المقالي' : '⏳ بانتظار تصحيح المعلم'}
         </span>
+        <strong style="font-size:13px; color:var(--primary);">
+          درجة المقالي: ${roundScore(bd.essay_score ?? 0)} / ${roundScore(bd.essay_max_points ?? 0)}
+        </strong>
       </div>
-      ${essaysCardsHtml}
-      ${oralsCardsHtml}
+      ${essays.map((item, idx) => {
+        const maxPts = roundScore(item.points ?? 0);
+        const awarded = isGraded ? roundScore(item.awarded_score ?? 0) : 0;
+        const noteDisplay = (isGraded && item.teacher_note)
+          ? `<div class="essay-teacher-note-display">💬 ملاحظة المعلم: ${escapeHtml(item.teacher_note)}</div>`
+          : "";
+
+        return `
+          <div class="essay-grade-item">
+            <div class="list-item-header">
+              <strong>سؤال مقالي ${idx + 1}</strong>
+              <span class="badge ${isGraded ? 'badge-blue' : 'badge-yellow'}">
+                ${isGraded ? `الدرجة: ${awarded} / ${maxPts}` : `من ${maxPts} درجة (قيد التصحيح)`}
+              </span>
+            </div>
+            <p style="font-size:13px; font-weight:700; margin:6px 0 0; color:#111827;">${escapeHtml(item.question_text || "")}</p>
+            <div class="essay-student-answer-box">
+              ${escapeHtml(item.answer_text || "لم تكتب إجابة لهذا السؤال.")}
+            </div>
+            ${noteDisplay}
+          </div>
+        `;
+      }).join("")}
     `;
 
     openModal("genericModal");
   }
 
-  // ==================== تصنيف أنواع الأسئلة (اختيار من متعدد / صح وخطأ / مقالي / شفوي) ====================
+  // ==================== تصنيف أنواع الأسئلة (اختيار من متعدد / صح وخطأ / مقالي) ====================
   function isEssayQuestion(qObj) {
     if (!qObj) return false;
     if (qObj.q_type === "essay" || qObj.question_type === "essay" || qObj.is_essay === true) return true;
@@ -2991,7 +2318,7 @@
   }
 
   function isTrueFalseQuestion(qObj) {
-    if (!qObj || isEssayQuestion(qObj) || isOralQuestion(qObj)) return false;
+    if (!qObj || isEssayQuestion(qObj)) return false;
     if (qObj.q_type === "tf" || qObj.question_type === "tf" || qObj.is_tf === true) return true;
     const o1 = String(qObj.o1 ?? "").trim();
     const o2 = String(qObj.o2 ?? "").trim();
@@ -3002,7 +2329,6 @@
   }
 
   function getQuestionKind(qObj) {
-    if (isOralQuestion(qObj)) return "oral";
     if (isEssayQuestion(qObj)) return "essay";
     if (isTrueFalseQuestion(qObj)) return "tf";
     return "mcq";
@@ -3046,9 +2372,6 @@
     if (isEssayQuestion(qObj)) {
       return typeof val === "string" && val.trim().length > 0;
     }
-    if (isOralQuestion(qObj)) {
-      return isOralAnswerObject(val);
-    }
     return val !== undefined && val !== null && val !== -1;
   }
 
@@ -3056,20 +2379,16 @@
     const qType = document.getElementById("qTypeSelect")?.value || "mcq";
     const tfBox = document.getElementById("tfQuestionContainer");
     const essayBox = document.getElementById("essayQuestionContainer");
-    const oralBox = document.getElementById("oralQuestionContainer");
     const mcqBox = document.getElementById("mcqOptionsContainer");
 
     tfBox?.classList.add("hidden");
     essayBox?.classList.add("hidden");
-    oralBox?.classList.add("hidden");
     mcqBox?.classList.add("hidden");
 
     if (qType === "tf") {
       tfBox?.classList.remove("hidden");
     } else if (qType === "essay") {
       essayBox?.classList.remove("hidden");
-    } else if (qType === "oral") {
-      oralBox?.classList.remove("hidden");
     } else {
       mcqBox?.classList.remove("hidden");
     }
@@ -3975,13 +3294,10 @@
   }
 
   function cleanupMediaAndAudio() {
-    stopOralRecorderResources();
     stopPeriodicSnapshots();
     stopAudioMonitor();
     if (mediaStream) {
-      mediaStream.getTracks().forEach(t => {
-        try { t.stop(); } catch (_) {}
-      });
+      mediaStream.getTracks().forEach(t => t.stop());
       mediaStream = null;
     }
   }
@@ -4045,7 +3361,7 @@
       const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
       audioMonitorInterval = setInterval(async () => {
-        if (!activeExam || document.hidden || oralRecordingQuestionId !== null) return;
+        if (!activeExam || document.hidden) return;
         analyser.getByteFrequencyData(dataArray);
         let sum = 0;
         for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
@@ -4812,7 +4128,7 @@
     cacheExams = exRes.data || [];
     cacheResults = rsRes.data || [];
     cacheLogsRaw = alRes.data || [];
-    cacheAlerts = cacheLogsRaw.filter(row => !isBreakdownLogRow(row) && !isGradingMetaRow(row) && !isOralMetaRow(row) && !isOralSlotRow(row));
+    cacheAlerts = cacheLogsRaw.filter(row => !isBreakdownLogRow(row) && !isGradingMetaRow(row));
     cacheSessions = seRes.data || [];
 
     document.getElementById('statStudents').textContent = cacheStudents.length;
@@ -4911,15 +4227,11 @@
     }
     el.innerHTML = cacheExams.map(ex => {
       const exId = Number(ex.id);
-      const oralFlag = isOralExam(ex);
-      const todayCount = oralFlag ? getTodayOralSlotsForExam(ex.id).length : 0;
-      const dailyCap = oralFlag ? getOralDailyLimit(ex) : ORAL_DAILY_LIMIT;
       return `
         <div class="list-item">
           <div class="list-item-header">
             <div>
               <strong>${escapeHtml(ex.title)}</strong>
-              ${oralFlag ? `<span class="badge badge-blue" style="margin-right:6px;">🎙️ شفوي اليوم: ${todayCount} / ${dailyCap}</span>` : ''}
               <div style="font-size:12px; color:var(--muted);">الصف: ${escapeHtml(ex.grade || '-')} • المادة: ${escapeHtml(ex.sub || '-')} • المعلم: ${escapeHtml(ex.teacher_name || '-')} • كاميرا: ${ex.require_camera ? 'نعم' : 'لا'} • ميكروفون: ${ex.require_microphone ? 'نعم' : 'لا'}</div>
             </div>
             <span class="badge ${ex.is_active ? 'badge-green' : 'badge-red'}">${ex.is_active ? 'نشط' : 'متوقف'}</span>
@@ -4947,17 +4259,6 @@
       document.getElementById('genericModalBody').innerHTML = list.map((q, i) => {
         const kind = getQuestionKind(q);
         const pts = getQuestionWeight(q, list, examId);
-        if (kind === "oral") {
-          const meta = parseOralMeta(q);
-          return `
-            <div class="list-item">
-              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
-              <div style="font-size:12px; margin-top:4px;">
-                <span class="badge badge-blue">🎙️ سؤال شفوي • الدرجة: ${escapeHtml(String(pts))} • مدة التسجيل: ${meta.maxSeconds} ثانية</span>
-              </div>
-            </div>
-          `;
-        }
         if (kind === "essay") {
           const meta = parseEssayMeta(q);
           return `
@@ -5355,7 +4656,7 @@
         "مجموع الدرجات": r.total,
         "درجة الموضوعي": bd ? `${bd.objective_score}/${bd.objective_total}` : `${r.score}/${r.total}`,
         "درجة المقالي": bd ? `${bd.essay_score}/${bd.essay_max_points}` : "0/0",
-        "درجة الشفوي": bd ? `${bd.oral_score || 0}/${bd.oral_max_points || 0}` : "0/0",
+        "حالة تصحيح المقالي": bd && bd.essay_count > 0 ? (bd.essay_graded ? "معتمد" : "بانتظار التصحيح") : "لا يوجد مقالي",
         "تحقق الكاميرا": r.camera_verified ? "نعم" : "لا",
         "تحقق الميكروفون": r.mic_verified ? "نعم" : "لا",
         "تنبيهات الصوت": Number(r.audio_alerts || 0),
@@ -5506,7 +4807,6 @@
 
     initGeneratorEndpointInput();
     onGeneratorEngineChanged();
-    onNewExamKindChange();
     toggleQuestionTypeFields();
     await loadTeacherData();
     subscribeSupervisorSessions(currentUser.school_id, loadTeacherData);
@@ -5538,7 +4838,7 @@
     const myExamTitles = myExams.map(e => e.title);
     const myResults = (rRes.data || []).filter(r => myExamTitles.includes(r.exam));
     const logsAll = aRes.data || [];
-    const myAlerts = logsAll.filter(a => !isBreakdownLogRow(a) && !isGradingMetaRow(a) && !isOralMetaRow(a) && !isOralSlotRow(a) && myExamTitles.includes(a.exam));
+    const myAlerts = logsAll.filter(a => !isBreakdownLogRow(a) && !isGradingMetaRow(a) && myExamTitles.includes(a.exam));
 
     cacheExams = myExams;
     cacheStudents = stRes.data || [];
@@ -5570,35 +4870,22 @@
 
     document.getElementById('teacherExamsList').innerHTML = myExams.length ? myExams.map(ex => {
       const exId = Number(ex.id);
-      const oralFlag = isOralExam(ex);
-      const todaySlots = oralFlag ? getTodayOralSlotsForExam(ex.id) : [];
-      const dailyCap = oralFlag ? getOralDailyLimit(ex) : ORAL_DAILY_LIMIT;
-      const oralBadge = oralFlag
-        ? `<span class="badge badge-blue" style="margin-right:6px;">🎙️ شفوي اليوم: ${todaySlots.length} / ${dailyCap}</span>`
-        : '';
-      const bookedNames = (oralFlag && todaySlots.length)
-        ? `<div style="font-size:11.5px; color:#1E3A8A; margin-top:4px;">طلاب اليوم (${getTodayDateKey()}): ${escapeHtml(todaySlots.map(s => s.student_name).join("، "))}</div>`
-        : '';
-
       return `
         <div class="list-item">
           <div class="list-item-header">
             <div>
               <strong>${escapeHtml(ex.title)}</strong>
-              ${oralBadge}
-              <div style="font-size:12px; color:var(--muted);">الصف: ${escapeHtml(ex.grade || '-')} • المدة: ${Number(ex.time_limit || 30)} دقيقة • كاميرا: ${ex.require_camera ? 'نعم' : 'لا'} • ميكروفون: ${ex.require_microphone ? 'نعم' : 'لا'}</div>
-              ${bookedNames}
+              <div style="font-size:12px; color:var(--muted);">الصف: ${escapeHtml(ex.grade || '-')} • المدة: ${escapeHtml(String(ex.time))} د • كاميرا: ${ex.require_camera ? 'نعم' : 'لا'} • ميكروفون: ${ex.require_microphone ? 'نعم' : 'لا'}</div>
             </div>
-            <span class="badge ${ex.is_active ? 'badge-green' : 'badge-red'}">${ex.is_active ? 'نشط' : 'متوقف'}</span>
+            <span class="badge ${ex.is_active ? 'badge-green' : 'badge-red'}">${ex.is_active ? 'نشط' : 'مسودة/متوقف'}</span>
           </div>
           <div class="actions-row">
-            <button class="btn btn-edit btn-sm" onclick="selectExamForQuestions(${exId})">إدارة الأسئلة</button>
-            <button class="btn btn-warn btn-sm" onclick="toggleExamStatus(${exId}, ${!ex.is_active})">${ex.is_active ? 'إيقاف' : 'تفعيل'}</button>
+            <button class="btn ${ex.is_active ? 'btn-warn' : 'btn-save'} btn-sm" onclick="toggleExamStatus(${exId}, ${!ex.is_active})">${ex.is_active ? 'إيقاف' : 'نشر وتشغيل'}</button>
             <button class="btn btn-danger btn-sm" onclick="deleteExam(${exId})">حذف</button>
           </div>
         </div>
       `;
-    }).join('') : "<p style='color:var(--muted);'>لم تقم بإنشاء اختبارات بعد.</p>";
+    }).join('') : "<p style='color:var(--muted);'>لم تقم بإنشاء أي اختبار بعد.</p>";
 
     const sel = document.getElementById('teacherSelectedExam');
     const prevSelected = sel.value;
@@ -5610,29 +4897,23 @@
       onTeacherExamChanged();
     } else {
       currentExamQuestionsCache = [];
-      document.getElementById('teacherQuestionsList').innerHTML = "";
       updateGradingSummaryBanner([]);
+      document.getElementById('teacherQuestionsList').innerHTML = "<p style='color:var(--muted);'>أنشئ اختباراً أولاً لإضافة الأسئلة.</p>";
     }
-
-    document.getElementById('teacherAlertsList').innerHTML = myAlerts.length ? myAlerts.map(a => `
-      <div class="list-item">
-        <strong>${escapeHtml(a.student)}</strong> — ${escapeHtml(a.exam)}
-        <div style="font-size:12px; color:#B91C1C;">${escapeHtml(a.msg)}</div>
-      </div>
-    `).join('') : "<p style='color:var(--muted);'>لا توجد تنبيهات.</p>";
 
     document.getElementById('teacherResultsList').innerHTML = myResults.length ? myResults.map(r => `
       <div class="list-item">
-        <div class="list-item-header">
-          <div>
-            <strong>${escapeHtml(r.student)}</strong> — ${escapeHtml(r.exam)}
-            <div style="font-size:12px;">الدرجة الكلية: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong> • صوت: ${Number(r.audio_alerts || 0)} • خروج: ${Number(r.exit_count || 0)}</div>
-          </div>
-          <span class="badge ${r.is_hidden ? 'badge-yellow' : 'badge-green'}">${r.is_hidden ? 'محجوبة' : 'ظاهرة'}</span>
+        <div>
+          <strong>${escapeHtml(r.student)}</strong> — ${escapeHtml(r.exam)}: <strong>${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</strong>
+          <span style="font-size:12px; color:var(--muted);">• تنبيهات صوت: ${Number(r.audio_alerts || 0)}</span>
         </div>
         ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: true, showStudentEssaysBtn: false })}
       </div>
     `).join('') : "<p style='color:var(--muted);'>لا توجد نتائج بعد.</p>";
+
+    document.getElementById('teacherAlertsList').innerHTML = myAlerts.length ? myAlerts.map(a => `
+      <div class="list-item"><strong>${escapeHtml(a.student)}</strong> (${escapeHtml(a.exam)}): <span style="color:#B91C1C;">${escapeHtml(a.msg)}</span></div>
+    `).join('') : "<p style='color:var(--muted);'>لا توجد تنبيهات.</p>";
   }
 
   async function createTeacherExam() {
@@ -5645,7 +4926,7 @@
 
     if (!title || !grade) return alert("يرجى إدخال عنوان الاختبار والصف الدراسي.");
 
-    const { data: createdExam, error } = await db.from('exams').insert({
+    const examPayload = {
       title,
       grade,
       time_limit,
@@ -5661,9 +4942,33 @@
       shuffle_o: document.getElementById('newExamShuffleO').checked,
       show_result: document.getElementById('newExamShowRes').checked,
       allow_back: document.getElementById('newExamAllowBack').checked
-    }).select().single().catch(() => ({ data: null, error: null }));
+    };
 
-    if (error) return alert("خطأ أثناء إنشاء الاختبار: " + error.message);
+    let createdExam = null;
+    let insertError = null;
+
+    try {
+      const insertBuilder = db.from('exams').insert(examPayload);
+      const queryWithSelect = (typeof insertBuilder.select === 'function')
+        ? (typeof insertBuilder.select().single === 'function'
+            ? insertBuilder.select().single()
+            : insertBuilder.select())
+        : insertBuilder;
+
+      const res = await queryWithSelect;
+      insertError = res?.error || null;
+      if (Array.isArray(res?.data)) {
+        createdExam = res.data[0] || null;
+      } else {
+        createdExam = res?.data || null;
+      }
+    } catch (err) {
+      insertError = err;
+    }
+
+    if (insertError) {
+      return alert("خطأ أثناء إنشاء الاختبار: " + (insertError.message || String(insertError)));
+    }
 
     if (isOralSelected && createdExam?.id) {
       const oralMetaMsg = ORAL_META_PREFIX + JSON.stringify({
@@ -5677,7 +4982,7 @@
         exam: title,
         msg: oralMetaMsg,
         school_id: currentUser.school_id
-      }).catch(() => {});
+      }).then(() => null, () => null);
     }
 
     document.getElementById('newExamTitle').value = "";
@@ -5691,187 +4996,8 @@
     loadTeacherData();
   }
 
-  function selectExamForQuestions(examId) {
-    document.getElementById('teacherSelectedExam').value = examId;
-    const questionsNavBtn = document.querySelectorAll('#teacherView .nav-btn')[1];
-    switchTeacherTab('Questions', questionsNavBtn);
-    onTeacherExamChanged();
-  }
-
-  function buildQuestionPayloadFromForm(questionText) {
-    const exam_id = Number(document.getElementById('teacherSelectedExam').value);
-    const qType = document.getElementById('qTypeSelect')?.value || 'mcq';
-    const gradingMode = document.getElementById('gradingModeSelect')?.value || 'auto_objective';
-
-    if (qType === 'oral') {
-      const oralPts = Number(document.getElementById('qOralPoints')?.value);
-      const maxSec = Number(document.getElementById('qOralMaxSeconds')?.value) || 60;
-      if (!Number.isFinite(oralPts) || oralPts <= 0) {
-        return { error: "يرجى إدخال درجة صالحة للسؤال الشفوي (أكبر من 0)." };
-      }
-      return {
-        row: {
-          exam_id,
-          q: questionText,
-          o1: encodeOralPayload(oralPts, maxSec),
-          o2: "",
-          o3: "",
-          o4: "",
-          correct: -1,
-          teacher_id: currentUser.id,
-          school_id: currentUser.school_id
-        }
-      };
-    }
-
-    if (qType === 'essay') {
-      const essayPts = Number(document.getElementById('qEssayPoints')?.value);
-      if (!Number.isFinite(essayPts) || essayPts <= 0) {
-        return { error: "يرجى إدخال درجة صالحة للسؤال المقالي (أكبر من 0)." };
-      }
-      return {
-        row: {
-          exam_id,
-          q: questionText,
-          o1: encodeEssayPayload(essayPts),
-          o2: "",
-          o3: "",
-          o4: "",
-          correct: -1,
-          teacher_id: currentUser.id,
-          school_id: currentUser.school_id
-        }
-      };
-    }
-
-    if (qType === 'tf') {
-      const corrVal = Number(document.getElementById('qTfCorrect')?.value ?? 0);
-      const tfPts = Number(document.getElementById('qTfManualPoints')?.value);
-      const o4Val = (gradingMode === 'manual_per_question' && Number.isFinite(tfPts) && tfPts >= 0)
-        ? `__PTS__:${roundScore(tfPts)}`
-        : "";
-      return {
-        row: {
-          exam_id,
-          q: questionText,
-          o1: "صح",
-          o2: "خطأ",
-          o3: "",
-          o4: o4Val,
-          correct: corrVal === 1 ? 1 : 0,
-          teacher_id: currentUser.id,
-          school_id: currentUser.school_id
-        }
-      };
-    }
-
-    const o1 = document.getElementById('qO1').value.trim();
-    const o2 = document.getElementById('qO2').value.trim();
-    const o3 = document.getElementById('qO3').value.trim();
-    let o4 = document.getElementById('qO4').value.trim();
-    const correct = Number(document.getElementById('qCorrect').value);
-    if (!o1 || !o2) return { error: "يرجى إدخال الخيارات المطلوبة." };
-
-    const mcqPts = Number(document.getElementById('qMcqManualPoints')?.value);
-    if (!o4 && gradingMode === 'manual_per_question' && Number.isFinite(mcqPts) && mcqPts >= 0) {
-      o4 = `__PTS__:${roundScore(mcqPts)}`;
-    }
-
-    return {
-      row: {
-        exam_id,
-        q: questionText,
-        o1,
-        o2,
-        o3,
-        o4,
-        correct,
-        teacher_id: currentUser.id,
-        school_id: currentUser.school_id
-      }
-    };
-  }
-
-  function resetQuestionFormInputs() {
-    document.getElementById('qText').value = "";
-    document.getElementById('qO1').value = "";
-    document.getElementById('qO2').value = "";
-    document.getElementById('qO3').value = "";
-    document.getElementById('qO4').value = "";
-    document.getElementById('rephrasePreviewBox').classList.add('hidden');
-  }
-
-  function previewRephrasedQuestion() {
-    const q = document.getElementById('qText').value.trim();
-    if (!q) return alert("اكتب نص السؤال أولاً.");
-    const polished = q.endsWith("؟") || q.endsWith("?") ? `وضّح بدقة: ${q}` : `ما المقصود بـ: ${q}؟`;
-    document.getElementById('rephrasedText').value = polished;
-    document.getElementById('rephrasePreviewBox').classList.remove('hidden');
-  }
-
-  async function approveAndSaveRephrased() {
-    const polished = document.getElementById('rephrasedText').value.trim();
-    if (!polished) return alert("النص فارغ.");
-    await insertQuestionWithText(polished);
-  }
-
-  async function saveDirectQuestion() {
-    const q = document.getElementById('qText').value.trim();
-    if (!q) return alert("اكتب نص السؤال.");
-    await insertQuestionWithText(q);
-  }
-
-  async function insertQuestionWithText(questionText) {
-    const exam_id = Number(document.getElementById('teacherSelectedExam').value);
-    if (!exam_id) return alert("اختر اختباراً أولاً.");
-
-    const built = buildQuestionPayloadFromForm(questionText);
-    if (built.error) return alert(built.error);
-
-    const { error } = await db.from('questions').insert(built.row);
-    if (error) return alert("خطأ أثناء حفظ السؤال: " + error.message);
-
-    resetQuestionFormInputs();
-    showToast("تم حفظ السؤال بنجاح!");
-    await loadTeacherExamQuestions();
-    await loadTeacherData();
-  }
-
-  function readLessonFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const lowerName = (file.name || "").toLowerCase();
-
-    if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerName.endsWith(".csv")) {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        try {
-          const wb = XLSX.read(evt.target.result, { type: "binary" });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
-          const extracted = (rows || [])
-            .map(row => (Array.isArray(row) ? row.filter(cell => cell !== null && cell !== undefined && String(cell).trim() !== "").join(" - ") : ""))
-            .filter(Boolean)
-            .join("\n");
-          document.getElementById('lessonSourceText').value = extracted || "";
-          if (!extracted) showToast("الملف فارغ أو لا يحتوي على نص واضح.", "warn");
-        } catch (_) {
-          showToast("تعذر قراءة ملف الجدول؛ جرّب ملفاً نصياً TXT.", "error");
-        }
-      };
-      reader.readAsBinaryString(file);
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      document.getElementById('lessonSourceText').value = evt.target.result || "";
-    };
-    reader.readAsText(file);
-  }
-
   async function loadTeacherExamQuestions() {
-    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    const examId = document.getElementById('teacherSelectedExam').value;
     if (!examId) return;
     const { data } = await db.from('questions').select('*').eq('exam_id', examId).order('id', { ascending: true });
     const list = data || [];
@@ -5884,245 +5010,242 @@
       return;
     }
 
-    el.innerHTML = list.map((q, idx) => {
-      const qId = Number(q.id);
+    el.innerHTML = list.map((q, i) => {
       const kind = getQuestionKind(q);
-      const currentPts = getQuestionWeight(q, list, examId);
-      const lockedByAuto = isObjectiveScoreLockedByAuto(q, examId);
+      const pts = getQuestionWeight(q, list, examId);
+      const locked = isObjectiveScoreLockedByAuto(q, examId);
 
-      let typeBadgeHtml = `<span class="badge badge-green">اختيار من متعدد</span>`;
-      let metaLineHtml = `1) ${escapeHtml(q.o1 || '-')} | 2) ${escapeHtml(q.o2 || '-')} | 3) ${escapeHtml(q.o3 || '-')} | 4) ${escapeHtml(q.o4 && !String(q.o4).startsWith('__PTS__:') ? q.o4 : '-')} • الإجابة: ${(q.correct ?? 0) + 1}`;
-
-      if (kind === "oral") {
-        const meta = parseOralMeta(q);
-        typeBadgeHtml = `<span class="badge badge-blue">🎙️ شفوي (${meta.maxSeconds}ث)</span>`;
-        metaLineHtml = `سؤال شفوي • مسموح للتسجيل الصوتي حتى ${meta.maxSeconds} ثانية • يقيّمه المعلم بالاستماع`;
-      } else if (kind === "essay") {
-        typeBadgeHtml = `<span class="badge badge-yellow">مقالي (${ESSAY_MAX_WORDS} كلمة)</span>`;
-        metaLineHtml = `سؤال مقالي • بحد أقصى ${ESSAY_MAX_WORDS} كلمة • يصححه المعلم`;
-      } else if (kind === "tf") {
-        const ansLabel = Number(q.correct) === 1 ? "خطأ" : "صح";
-        typeBadgeHtml = `<span class="badge badge-blue">صح وخطأ</span>`;
-        metaLineHtml = `الإجابة الصحيحة: <strong>${ansLabel}</strong>`;
+      if (kind === "essay") {
+        const meta = parseEssayMeta(q);
+        return `
+          <div class="list-item">
+            <div class="list-item-header">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div class="q-side-controls">
+                <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0.5" step="0.5" title="درجة السؤال المقالي" oninput="onGradingConfigInput()" />
+                <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              <span class="badge badge-yellow">سؤال مقالي</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • حد أقصى: ${meta.maxWords} كلمة
+            </div>
+          </div>
+        `;
       }
 
+      if (kind === "tf") {
+        const ansLabel = Number(q.correct) === 1 ? "خطأ" : "صح";
+        return `
+          <div class="list-item">
+            <div class="list-item-header">
+              <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
+              <div class="q-side-controls">
+                <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0" step="0.5" ${locked ? 'disabled' : ''} title="درجة السؤال" oninput="onGradingConfigInput()" />
+                <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" ${locked ? 'disabled' : ''} onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+              <span class="badge badge-green">صح وخطأ</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • الإجابة الصحيحة: <strong>${escapeHtml(ansLabel)}</strong>
+            </div>
+          </div>
+        `;
+      }
+
+      const cleanO4 = q.o4 && !String(q.o4).startsWith("__PTS__:") ? q.o4 : '-';
       return `
         <div class="list-item">
           <div class="list-item-header">
-            <div style="min-width:0; flex:1;">
-              <strong>${idx + 1}. ${escapeHtml(q.q)}</strong> ${typeBadgeHtml}
-              <div style="font-size:12px; color:var(--muted); margin-top:3px;">${metaLineHtml}</div>
-            </div>
+            <strong>${i + 1}. ${escapeHtml(q.q)}</strong>
             <div class="q-side-controls">
-              <label for="inlineScore_${qId}" style="font-size:11px; margin:0; color:var(--muted);">درجة:</label>
-              <input
-                type="number"
-                id="inlineScore_${qId}"
-                class="q-inline-score"
-                min="0"
-                step="0.5"
-                value="${escapeHtml(String(currentPts))}"
-                ${lockedByAuto ? "disabled" : ""}
-                oninput="updateGradingSummaryBanner(currentExamQuestionsCache)"
-              />
-              <button
-                type="button"
-                id="inlineSaveBtn_${qId}"
-                class="btn btn-save btn-sm"
-                ${lockedByAuto ? "disabled" : ""}
-                onclick="saveInlineQuestionScore(${qId})"
-              >حفظ</button>
+              <input type="number" id="inlineScore_${Number(q.id)}" class="q-inline-score" value="${escapeHtml(String(pts))}" min="0" step="0.5" ${locked ? 'disabled' : ''} title="درجة السؤال" oninput="onGradingConfigInput()" />
+              <button id="inlineSaveBtn_${Number(q.id)}" class="btn btn-edit btn-sm" ${locked ? 'disabled' : ''} onclick="saveInlineQuestionScore(${Number(q.id)})">حفظ</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${Number(q.id)})">حذف</button>
             </div>
           </div>
-          <div class="actions-row">
-            <button class="btn btn-edit btn-sm" onclick="editQuestionModal(${qId})">تعديل</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteQuestion(${qId})">حذف</button>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">
+            <span class="badge badge-green">اختيار من متعدد</span> • الدرجة: <strong>${escapeHtml(String(pts))}</strong> • أ) ${escapeHtml(q.o1)} • ب) ${escapeHtml(q.o2)} • ج) ${escapeHtml(q.o3 || '-')} • د) ${escapeHtml(cleanO4)}
           </div>
         </div>
       `;
     }).join('');
 
     updateGradingSummaryBanner(list);
-    syncInlineScoreInputsState();
   }
 
-  async function editQuestionModal(id) {
-    const { data } = await db.from('questions').select('*').eq('id', id).single();
-    if (!data) return;
-    const kind = getQuestionKind(data);
+  function previewRephrasedQuestion() {
+    const raw = document.getElementById('qText').value.trim();
+    if (!raw) return alert("اكتب نص السؤال أولاً لإعادة صياغته.");
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+    let polished = raw.replace(/\s+/g, ' ');
+    if (!polished.endsWith('؟') && !polished.endsWith('?')) polished += '؟';
+    if (qType === "essay") {
+      polished = "أجب بدقة واختصار (بحد أقصى 100 كلمة) عن السؤال التالي: " + polished;
+    } else if (qType === "tf") {
+      polished = "بيّن ما إذا كانت العبارة التالية صحيحة أم خاطئة: " + polished;
+    } else {
+      polished = "اختر الإجابة الصحيحة مما يلي: " + polished;
+    }
+    document.getElementById('rephrasedText').value = polished;
+    document.getElementById('rephrasePreviewBox').classList.remove('hidden');
+  }
 
-    if (kind === "oral") {
-      const meta = parseOralMeta(data);
-      document.getElementById('genericModalTitle').textContent = "تعديل سؤال شفوي (Oral)";
-      document.getElementById('genericModalBody').innerHTML = `
-        <label for="eqText">نص السؤال الشفوي</label>
-        <textarea id="eqText" rows="2">${escapeHtml(data.q)}</textarea>
-        <div class="grid-2">
-          <div>
-            <label for="eqOralPts">درجة السؤال الشفوي</label>
-            <input type="number" id="eqOralPts" value="${escapeHtml(String(meta.points))}" min="0.5" max="100" step="0.5" />
-          </div>
-          <div>
-            <label for="eqOralSec">الحد الأقصى للتسجيل (ثواني)</label>
-            <input type="number" id="eqOralSec" value="${escapeHtml(String(meta.maxSeconds))}" min="15" max="180" step="5" />
-          </div>
-        </div>
-        <button class="btn btn-save btn-block" onclick="saveEditedOralQuestion(${Number(data.id)})">حفظ التعديلات</button>
-      `;
-      openModal('genericModal');
+  async function approveAndSaveRephrased() {
+    document.getElementById('qText').value = document.getElementById('rephrasedText').value.trim();
+    document.getElementById('rephrasePreviewBox').classList.add('hidden');
+    await saveDirectQuestion();
+  }
+
+  async function saveDirectQuestion() {
+    const examId = Number(document.getElementById('teacherSelectedExam').value);
+    const q = document.getElementById('qText').value.trim();
+    const qType = document.getElementById("qTypeSelect")?.value || "mcq";
+    const mode = document.getElementById("gradingModeSelect")?.value || "auto_objective";
+
+    if (!examId || !q) return alert("يرجى اختيار الاختبار وكتابة نص السؤال.");
+
+    if (qType === "essay") {
+      const pts = Number(document.getElementById("qEssayPoints")?.value);
+      if (!Number.isFinite(pts) || pts <= 0) {
+        return alert("يرجى تحديد درجة صحيحة للسؤال المقالي.");
+      }
+
+      const { error } = await db.from('questions').insert({
+        exam_id: examId,
+        q,
+        o1: encodeEssayPayload(pts),
+        o2: "",
+        o3: "",
+        o4: "",
+        correct: -1,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      });
+
+      if (error) return alert(error.message);
+      document.getElementById('qText').value = "";
+      document.getElementById('qEssayPoints').value = "5";
+      loadTeacherExamQuestions();
+      loadTeacherData();
       return;
     }
 
-    if (kind === "essay") {
-      const meta = parseEssayMeta(data);
-      document.getElementById('genericModalTitle').textContent = "تعديل سؤال مقالي";
-      document.getElementById('genericModalBody').innerHTML = `
-        <label for="eqText">نص السؤال المقالي</label>
-        <textarea id="eqText" rows="2">${escapeHtml(data.q)}</textarea>
-        <label for="eqEssayPts">درجة السؤال المقالي</label>
-        <input type="number" id="eqEssayPts" value="${escapeHtml(String(meta.points))}" min="0.5" max="100" step="0.5" />
-        <button class="btn btn-save btn-block" onclick="saveEditedEssayQuestion(${Number(data.id)})">حفظ التعديلات</button>
-      `;
-      openModal('genericModal');
+    if (qType === "tf") {
+      const tfCorrect = Number(document.getElementById("qTfCorrect")?.value);
+      const tfManualPts = mode === "manual_per_question"
+        ? roundScore(Number(document.getElementById("qTfManualPoints")?.value) || 1)
+        : 0;
+      const o4Val = mode === "manual_per_question" ? `__PTS__:${tfManualPts}` : "";
+
+      const { error } = await db.from('questions').insert({
+        exam_id: examId,
+        q,
+        o1: "صح",
+        o2: "خطأ",
+        o3: "",
+        o4: o4Val,
+        correct: tfCorrect === 1 ? 1 : 0,
+        teacher_id: currentUser.id,
+        school_id: currentUser.school_id
+      });
+
+      if (error) return alert(error.message);
+      document.getElementById('qText').value = "";
+      loadTeacherExamQuestions();
+      loadTeacherData();
       return;
     }
 
-    if (kind === "tf") {
-      document.getElementById('genericModalTitle').textContent = "تعديل سؤال صح وخطأ";
-      document.getElementById('genericModalBody').innerHTML = `
-        <label for="eqText">نص السؤال</label>
-        <textarea id="eqText" rows="2">${escapeHtml(data.q)}</textarea>
-        <label for="eqTfCorr">الإجابة الصحيحة</label>
-        <select id="eqTfCorr">
-          <option value="0" ${Number(data.correct) === 0 ? 'selected' : ''}>صح</option>
-          <option value="1" ${Number(data.correct) === 1 ? 'selected' : ''}>خطأ</option>
-        </select>
-        <button class="btn btn-save btn-block" onclick="saveEditedTfQuestion(${Number(data.id)})">حفظ التعديلات</button>
-      `;
-      openModal('genericModal');
-      return;
+    const o1 = document.getElementById('qO1').value.trim();
+    const o2 = document.getElementById('qO2').value.trim();
+    const o3 = document.getElementById('qO3').value.trim();
+    let o4 = document.getElementById('qO4').value.trim();
+    const correct = Number(document.getElementById('qCorrect').value);
+
+    if (!o1 || !o2) return alert("يرجى كتابة خيارين على الأقل لسؤال الاختيار من متعدد.");
+
+    if (mode === "manual_per_question" && !o4) {
+      const mcqManualPts = roundScore(Number(document.getElementById("qMcqManualPoints")?.value) || 1);
+      o4 = `__PTS__:${mcqManualPts}`;
     }
 
-    const cleanO4Val = data.o4 && !String(data.o4).startsWith('__PTS__:') ? data.o4 : '';
-    document.getElementById('genericModalTitle').textContent = "تعديل السؤال";
-    document.getElementById('genericModalBody').innerHTML = `
-      <label for="eqText">نص السؤال</label>
-      <textarea id="eqText" rows="2">${escapeHtml(data.q)}</textarea>
-      <input type="text" id="eqO1" value="${escapeHtml(data.o1 || '')}" />
-      <input type="text" id="eqO2" value="${escapeHtml(data.o2 || '')}" />
-      <input type="text" id="eqO3" value="${escapeHtml(data.o3 || '')}" />
-      <input type="text" id="eqO4" value="${escapeHtml(cleanO4Val)}" />
-      <label for="eqCorr">الإجابة الصحيحة</label>
-      <select id="eqCorr">
-        <option value="0" ${data.correct === 0 ? 'selected' : ''}>الخيار الأول (أ)</option>
-        <option value="1" ${data.correct === 1 ? 'selected' : ''}>الخيار الثاني (ب)</option>
-        <option value="2" ${data.correct === 2 ? 'selected' : ''}>الخيار الثالث (ج)</option>
-        <option value="3" ${data.correct === 3 ? 'selected' : ''}>الخيار الرابع (د)</option>
-      </select>
-      <button class="btn btn-save btn-block" onclick="saveEditedQuestion(${Number(data.id)})">حفظ التعديلات</button>
-    `;
-    openModal('genericModal');
-  }
+    const { error } = await db.from('questions').insert({
+      exam_id: examId, q, o1, o2, o3, o4, correct,
+      teacher_id: currentUser.id, school_id: currentUser.school_id
+    });
+    if (error) return alert(error.message);
 
-  async function saveEditedOralQuestion(id) {
-    const qText = document.getElementById('eqText').value.trim();
-    const ptsVal = Number(document.getElementById('eqOralPts').value);
-    const secVal = Number(document.getElementById('eqOralSec').value) || 60;
-    if (!qText) return alert("يرجى إدخال نص السؤال.");
-    if (!Number.isFinite(ptsVal) || ptsVal <= 0) return alert("يرجى إدخال درجة صالحة.");
-
-    const { error } = await db.from('questions').update({
-      q: qText,
-      o1: encodeOralPayload(ptsVal, secVal),
-      o2: "",
-      o3: "",
-      o4: "",
-      correct: -1
-    }).eq('id', id);
-
-    if (error) return alert("تعذر حفظ التعديل: " + error.message);
-    closeModal('genericModal');
-    showToast("تم تحديث السؤال الشفوي.");
-    await loadTeacherExamQuestions();
-  }
-
-  async function saveEditedEssayQuestion(id) {
-    const qText = document.getElementById('eqText').value.trim();
-    const ptsVal = Number(document.getElementById('eqEssayPts').value);
-    if (!qText) return alert("يرجى إدخال نص السؤال المقالي.");
-    if (!Number.isFinite(ptsVal) || ptsVal <= 0) return alert("يرجى إدخال درجة صالحة.");
-
-    const { error } = await db.from('questions').update({
-      q: qText,
-      o1: encodeEssayPayload(ptsVal),
-      o2: "",
-      o3: "",
-      o4: "",
-      correct: -1
-    }).eq('id', id);
-
-    if (error) return alert("تعذر حفظ التعديل: " + error.message);
-    closeModal('genericModal');
-    showToast("تم تحديث السؤال المقالي.");
-    await loadTeacherExamQuestions();
-  }
-
-  async function saveEditedTfQuestion(id) {
-    const qText = document.getElementById('eqText').value.trim();
-    const corrVal = Number(document.getElementById('eqTfCorr').value);
-    if (!qText) return alert("يرجى إدخال نص السؤال.");
-
-    const { error } = await db.from('questions').update({
-      q: qText,
-      o1: "صح",
-      o2: "خطأ",
-      o3: "",
-      o4: "",
-      correct: corrVal === 1 ? 1 : 0
-    }).eq('id', id);
-
-    if (error) return alert("تعذر حفظ التعديل: " + error.message);
-    closeModal('genericModal');
-    showToast("تم تحديث السؤال.");
-    await loadTeacherExamQuestions();
-  }
-
-  async function saveEditedQuestion(id) {
-    const existing = currentExamQuestionsCache.find(x => Number(x.id) === Number(id));
-    let nextO4 = document.getElementById('eqO4').value.trim();
-    if (!nextO4 && existing?.o4 && String(existing.o4).startsWith('__PTS__:')) {
-      nextO4 = existing.o4;
-    }
-
-    await db.from('questions').update({
-      q: document.getElementById('eqText').value.trim(),
-      o1: document.getElementById('eqO1').value.trim(),
-      o2: document.getElementById('eqO2').value.trim(),
-      o3: document.getElementById('eqO3').value.trim(),
-      o4: nextO4,
-      correct: Number(document.getElementById('eqCorr').value)
-    }).eq('id', id);
-    closeModal('genericModal');
+    ['qText', 'qO1', 'qO2', 'qO3', 'qO4'].forEach(id => document.getElementById(id).value = "");
     loadTeacherExamQuestions();
+    loadTeacherData();
   }
 
   async function deleteQuestion(id) {
-    if (!confirm("حذف هذا السؤال؟")) return;
     await db.from('questions').delete().eq('id', id);
-    await loadTeacherExamQuestions();
-    await loadTeacherData();
+    loadTeacherExamQuestions();
+    loadTeacherData();
+  }
+
+  async function readLessonFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    const fileName = (file.name || "").toLowerCase();
+    const mimeType = (file.type || "").toLowerCase();
+    const targetBox = document.getElementById('lessonSourceText');
+
+    try {
+      if (
+        fileName.endsWith('.xlsx') ||
+        fileName.endsWith('.xls') ||
+        fileName.endsWith('.csv') ||
+        mimeType.includes('spreadsheet') ||
+        mimeType.includes('excel')
+      ) {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+        const textFromSheet = rows
+          .map(r => (r || []).filter(cell => cell !== undefined && cell !== null && String(cell).trim() !== "").join(" - "))
+          .filter(line => line.trim().length > 0)
+          .join("\n");
+
+        targetBox.value = textFromSheet || `تم استيراد ملف الجدول: ${file.name}. أضف أو عدّل النص هنا لتوليد الأسئلة.`;
+        return;
+      }
+
+      if (mimeType.startsWith('image/') || /\.(png|jpe?g|webp|gif|bmp)$/.test(fileName)) {
+        targetBox.value = `ملف صورة مرفق: ${file.name}. اكتب أو الصق ملخص محتوى الصورة هنا ثم اضغط «توليد مسودة أسئلة للمراجعة».`;
+        return;
+      }
+
+      const rawText = await file.text();
+      const printableMatches = rawText.match(/[A-Za-z0-9\u0600-\u06FF\s\.,؛،؟!؟\-:()]{15,}/g);
+      const cleaned = printableMatches
+        ? printableMatches.map(s => s.replace(/\s+/g, ' ').trim()).filter(s => s.length >= 15).slice(0, 35).join("\n")
+        : "";
+
+      if (cleaned && !fileName.endsWith('.docx')) {
+        targetBox.value = cleaned;
+      } else {
+        targetBox.value = `تم إرفاق الملف (${file.name}). أضف أو الصق فقرات الدرس هنا لتوليد مسودة أسئلة للمراجعة.`;
+      }
+    } catch (err) {
+      targetBox.value = `تم اختيار الملف (${file.name}). يمكنك إدخال أو تعديل نص الدرس هنا لتوليد الأسئلة.`;
+    }
   }
 
   async function updateTeacherPin() {
     const pin = document.getElementById('tNewPin').value.trim();
     if (!pin) return alert("أدخل الرمز الجديد.");
-    await db.from('teachers').update({ pin }).eq('id', currentUser.id);
-    currentUser.pin = pin;
+    await db.from('teachers').update({ pin, must_change: false }).eq('id', currentUser.id);
     document.getElementById('tNewPin').value = "";
     alert("تم تحديث الرقم السري بنجاح.");
   }
 
-  // ==================== 4. لوحة الطالب والامتحان والمراقبة ====================
+  // ==================== 4. لوحة الطالب والامتحان ====================
   async function initStudentDashboard() {
     document.getElementById('authView').classList.add('hidden');
     document.getElementById('studentView').classList.remove('hidden');
@@ -6131,459 +5254,343 @@
     document.getElementById('studentSchoolName').textContent = currentSchool?.name || "المدرسة";
     document.getElementById('studentGradeDisplay').textContent = currentUser.grade || "-";
     document.getElementById('studentNumBadge').textContent = "#" + currentUser.student_number;
-    if (isSafeUrl(currentSchool?.logo_url)) {
-      document.getElementById('studentSchoolLogo').innerHTML = `<img src="${escapeHtml(currentSchool.logo_url)}" alt="logo">`;
-    } else {
-      document.getElementById('studentSchoolLogo').textContent = "🎓";
-    }
-
     document.getElementById('sProfName').textContent = currentUser.name;
     document.getElementById('sProfNum').textContent = currentUser.student_number;
     document.getElementById('sProfGrade').textContent = currentUser.grade || "-";
 
-    loadStudentExamsAndResults();
+    await loadStudentData();
   }
 
   function switchStudentTab(tab, btn) {
-    document.getElementById('studentExamRoom').classList.add('hidden');
-    document.getElementById('studentBottomNav').classList.remove('hidden');
     ['Home', 'Results', 'Profile'].forEach(t => document.getElementById('studentTab' + t).classList.add('hidden'));
     document.getElementById('studentTab' + tab).classList.remove('hidden');
-    document.querySelectorAll('#studentView .nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#studentBottomNav .nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
 
-  async function loadStudentExamsAndResults() {
-    const [exRes, rsRes, logsRes] = await Promise.all([
-      db.from('exams').select('*').eq('school_id', currentUser.school_id).eq('is_active', true).order('id', { ascending: false }),
-      db.from('results').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false }),
+  async function loadStudentData() {
+    const [exRes, resRes, logsRes] = await Promise.all([
+      db.from('exams').select('*').eq('school_id', currentUser.school_id).eq('is_active', true),
+      db.from('results').select('*').eq('student_id', currentUser.id).order('id', { ascending: false }),
       db.from('proctoring_logs').select('*').eq('school_id', currentUser.school_id).order('id', { ascending: false })
     ]);
 
     cacheLogsRaw = logsRes.data || [];
 
-    const studentGrade = (currentUser.grade || '').trim();
-    const exams = (exRes.data || []).filter(e => !studentGrade || !e.grade || e.grade.trim() === studentGrade);
+    const exams = (exRes.data || []).filter(e => !e.grade || e.grade === currentUser.grade);
     availableExamsMap.clear();
-    exams.forEach(e => availableExamsMap.set(String(e.id), e));
+    exams.forEach(ex => availableExamsMap.set(String(ex.id), ex));
 
-    document.getElementById('studentExamsList').innerHTML = exams.length ? exams.map(e => {
-      const eId = escapeHtml(String(e.id));
-      const oralFlag = isOralExam(e);
-      const oralStatus = oralFlag ? getOralDailyBookingStatus(e, currentUser) : null;
-
-      let oralInfoHtml = "";
-      let actionBtnHtml = `<button class="btn btn-save btn-sm" onclick="prepareStartExam('${eId}')">بدء الامتحان</button>`;
-
-      if (oralFlag && oralStatus) {
-        const slotBadgeClass = oralStatus.isFullToday
-          ? "badge-red"
-          : (oralStatus.alreadyBookedToday ? "badge-green" : "badge-blue");
-        const slotText = oralStatus.isFullToday
-          ? `🎙️ شفوي اليوم مكتمل (${oralStatus.bookedCount}/${oralStatus.limit}) — يُفتح غداً`
-          : (oralStatus.alreadyBookedToday
-              ? `🎙️ حجزك اليومي مؤكد (${oralStatus.bookedCount}/${oralStatus.limit})`
-              : `🎙️ اختبار شفوي • متاح اليوم: ${oralStatus.remainingToday} من ${oralStatus.limit}`);
-
-        oralInfoHtml = `<div style="margin-top:5px;"><span class="badge ${slotBadgeClass}">${escapeHtml(slotText)}</span></div>`;
-
-        if (oralStatus.isFullToday) {
-          actionBtnHtml = `<button class="btn btn-outline btn-sm" disabled>مكتمل لليوم (7/7)</button>`;
-        } else {
-          actionBtnHtml = `<button class="btn btn-save btn-sm" onclick="prepareStartExam('${eId}')">${oralStatus.alreadyBookedToday ? 'متابعة الشفوي' : 'بدء الشفوي'}</button>`;
-        }
-      }
-
+    document.getElementById('studentExamsList').innerHTML = exams.length ? exams.map(ex => {
+      const safeId = escapeHtml(String(ex.id));
+      const needsVerify = ex.generation_mode === 'verified' || ex.require_camera || ex.require_microphone;
       return `
         <div class="list-item">
           <div class="list-item-header">
             <div>
-              <strong>${escapeHtml(e.title)}</strong>
-              <div style="font-size:12px; color:var(--muted);">المادة: ${escapeHtml(e.sub || '-')} • المدة: ${Number(e.time_limit || 30)} دقيقة • المعلم: ${escapeHtml(e.teacher_name || '-')}</div>
-              ${oralInfoHtml}
+              <strong>${escapeHtml(ex.title)}</strong>
+              <div style="font-size:12px; color:var(--muted);">المادة: ${escapeHtml(ex.sub || '-')} • المدة: ${escapeHtml(String(ex.time))} دقيقة</div>
+              ${needsVerify ? '<span class="badge badge-yellow" style="margin-top:4px;">📸 يتطلب تحقق الكاميرا والصوت</span>' : ''}
             </div>
-            ${actionBtnHtml}
+            <button class="btn btn-save btn-sm" onclick="prepareStartExamById('${safeId}')">بدء الامتحان</button>
           </div>
         </div>
       `;
     }).join('') : "<p style='color:var(--muted);'>لا توجد امتحانات متاحة لصفك حالياً.</p>";
 
-    const myResults = (rsRes.data || []).filter(r =>
-      Number(r.student_id) === Number(currentUser.id) || r.student_number === currentUser.student_number
-    );
-    cacheResults = myResults;
-
-    document.getElementById('studentResultsList').innerHTML = myResults.length ? myResults.map(r => {
+    const results = resRes.data || [];
+    cacheResults = results;
+    document.getElementById('studentResultsList').innerHTML = results.length ? results.map(r => {
       const rId = Number(r.id);
-      if (r.is_hidden) {
-        return `<div class="list-item"><strong>${escapeHtml(r.exam)}</strong> — <span class="badge badge-yellow">النتيجة محجوبة للمراجعة</span></div>`;
-      }
-      const examObj = exams.find(ex => ex.title === r.exam);
-      const canShow = examObj ? examObj.show_result !== false : true;
-      if (!canShow) {
-        return `<div class="list-item"><strong>${escapeHtml(r.exam)}</strong> — <span class="badge badge-yellow">سيتم إعلان النتيجة لاحقاً</span></div>`;
-      }
       return `
         <div class="list-item">
-          <div class="list-item-header">
-            <div>
-              <strong>${escapeHtml(r.exam)}</strong>
-              <div style="font-size:14px; color:var(--primary); font-weight:800;">الدرجة الكلية: ${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}</div>
-            </div>
-            <button class="btn btn-edit btn-sm" onclick="printCertificateByResultId(${rId})">🖨️ طباعة شهادة</button>
-          </div>
-          ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: false, showStudentEssaysBtn: true })}
+          <strong>${escapeHtml(r.exam)}</strong>
+          ${r.is_hidden
+            ? `<div style="margin-top:6px; padding:8px; background:#FEF3C7; color:#92400E; border-radius:10px; font-size:13px; font-weight:700;">
+                 ⚠️ النتيجة محجوبة حالياً، يرجى مراجعة إدارة المدرسة.
+               </div>`
+            : `<div style="margin-top:6px; font-size:15px; color:var(--primary); font-weight:800;">
+                 الدرجة الكلية: ${escapeHtml(String(r.score))} / ${escapeHtml(String(r.total))}
+                 <button class="btn btn-outline btn-sm" style="float:left;" onclick="printStudentCertificateById(${rId})">طباعة شهادة</button>
+               </div>
+               ${renderResultBreakdownHtml(r, { showTeacherGradeBtn: false, showStudentEssaysBtn: true })}`
+          }
         </div>
       `;
-    }).join('') : "<p style='color:var(--muted);'>لم تقم بأداء أي امتحان بعد.</p>";
+    }).join('') : "<p style='color:var(--muted);'>لم تؤدِّ أي امتحان بعد.</p>";
   }
 
-  async function prepareStartExam(examId) {
+  function printStudentCertificateById(resultId) {
+    db.from('results').select('*').eq('id', resultId).eq('student_id', currentUser.id).single().then(({ data }) => {
+      if (data) printCertificate(currentUser.name, data.exam, data.score, data.total);
+    });
+  }
+
+  function prepareStartExamById(examId) {
     const exam = availableExamsMap.get(String(examId));
-    if (!exam) return;
+    if (!exam) return showToast("تعذر العثور على بيانات الاختبار.", "error");
+    prepareStartExam(exam);
+  }
 
-    if (isOralExam(exam)) {
-      const slotCheck = await ensureStudentOralDailySlot(exam, currentUser);
-      if (!slotCheck.allowed) {
-        alert(`عذراً، تم اكتمال حد الاختبار الشفوي اليومي (${slotCheck.limit} طلاب يومياً) لهذا الاختبار اليوم (${slotCheck.dateKey}). يُرجى المحاولة غداً.`);
-        await loadStudentExamsAndResults();
-        return;
-      }
-      showToast(`🎙️ تم تأكيد دورك في الاختبار الشفوي اليوم (${slotCheck.bookedCount} من ${slotCheck.limit}).`);
-    }
-
+  function prepareStartExam(exam) {
     pendingExamToStart = exam;
-    cameraVerifiedStatus = "skipped";
     cameraVerifiedBool = false;
     micVerifiedBool = false;
+    audioAlertCounter = 0;
 
-    const reqCam = exam.require_camera !== false;
-    const reqMic = exam.require_microphone !== false || isOralExam(exam);
+    const needsCam = Boolean(exam.require_camera);
+    const needsMic = Boolean(exam.require_microphone);
+    const needsVerify = exam.generation_mode === 'verified' || needsCam || needsMic;
 
-    if (exam.require_verify === false && !reqCam && !reqMic) {
+    if (needsVerify) {
+      cameraVerifiedStatus = "pending";
+      document.getElementById('confirmStartExamBtn').disabled = true;
+      document.getElementById('verifyRequirementHint').textContent =
+        (needsCam || needsMic)
+          ? `المطلوب في هذا الاختبار: ${needsCam ? 'الكاميرا' : ''}${(needsCam && needsMic) ? ' و ' : ''}${needsMic ? 'الميكروفون' : ''}.`
+          : "طلبت الإدارة أو المعلم التحقق عبر الكاميرا والميكروفون قبل بدء هذا الامتحان.";
+      document.getElementById('verifyStatusText').textContent = "اضغط على تفعيل الكاميرا والميكروفون للمتابعة";
+      openModal('preVerifyModal');
+    } else {
+      cameraVerifiedStatus = "not_required";
       startExamSession(exam);
+    }
+  }
+
+  async function requestCameraAndMic() {
+    const exam = pendingExamToStart || activeExam || {};
+    const wantVideo = Boolean(exam.require_camera);
+    const wantAudio = Boolean(exam.require_microphone) || exam.generation_mode === 'verified';
+    const statusEl = document.getElementById('verifyStatusText');
+    const startBtn = document.getElementById('confirmStartExamBtn');
+
+    cameraVerifiedBool = false;
+    micVerifiedBool = false;
+    cleanupMediaAndAudio();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.textContent = "المتصفح أو بيئة المعاينة لا تدعم mediaDevices؛ يمكنك المتابعة للاختبار.";
+      if (startBtn) startBtn.disabled = false;
       return;
     }
 
-    const hintEl = document.getElementById('verifyRequirementHint');
-    if (hintEl) {
-      if (reqCam && reqMic) {
-        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الكاميرا والميكروفون للتحقق والمراقبة.";
-      } else if (reqCam) {
-        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الكاميرا للتحقق والمراقبة.";
-      } else if (reqMic) {
-        hintEl.textContent = "يتطلب هذا الاختبار تفعيل الميكروفون للتحقق والصوت.";
-      } else {
-        hintEl.textContent = "يمكنك تفعيل الكاميرا والميكروفون للتحقق المسبق قبل البدء.";
+    if (wantAudio) {
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        micVerifiedBool = audioStream.getAudioTracks().length > 0;
+        mediaStream = audioStream;
+      } catch (_) {
+        micVerifiedBool = false;
       }
     }
 
-    document.getElementById('confirmStartExamBtn').disabled = (reqCam || reqMic);
-    document.getElementById('verifyStatusText').textContent = "اضغط على تفعيل الكاميرا والصوت للمتابعة";
-    openModal('preVerifyModal');
+    if (wantVideo) {
+      try {
+        const videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        cameraVerifiedBool = videoStream.getVideoTracks().length > 0;
+        const videoEl = document.getElementById('verifyVideo');
+        if (videoEl && cameraVerifiedBool) {
+          videoEl.srcObject = videoStream;
+          videoEl.play().catch(() => {});
+        }
+        if (mediaStream) {
+          videoStream.getVideoTracks().forEach(track => mediaStream.addTrack(track));
+        } else {
+          mediaStream = videoStream;
+        }
+      } catch (_) {
+        cameraVerifiedBool = false;
+      }
+    }
+
+    if (!cameraVerifiedBool && !micVerifiedBool) {
+      if (statusEl) {
+        statusEl.textContent = "تعذر فتح الكاميرا والصوت داخل المعاينة؛ يمكنك المحاولة أو المتابعة للاختبار.";
+      }
+      if (startBtn) startBtn.disabled = false;
+      return;
+    }
+
+    cameraVerifiedStatus = (cameraVerifiedBool && micVerifiedBool)
+      ? "camera_and_mic_verified"
+      : (cameraVerifiedBool ? "camera_verified" : "mic_verified");
+
+    if (statusEl) {
+      statusEl.textContent = `✅ تم التحقق (${cameraVerifiedBool ? 'الكاميرا مفعلة' : 'الكاميرا غير متاحة'} • ${micVerifiedBool ? 'الميكروفون مفعل' : 'الميكروفون غير مفعل'})`;
+    }
+    if (startBtn) startBtn.disabled = false;
   }
 
   function closePreVerify() {
     cleanupMediaAndAudio();
     closeModal('preVerifyModal');
-    pendingExamToStart = null;
-  }
-
-  async function requestCameraAndMic() {
-    const exam = pendingExamToStart;
-    const reqCam = exam ? (exam.require_camera !== false) : true;
-    const reqMic = exam ? (exam.require_microphone !== false || isOralExam(exam)) : true;
-
-    const constraints = {
-      video: reqCam ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false,
-      audio: reqMic ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false
-    };
-
-    if (!constraints.video && !constraints.audio) {
-      constraints.video = { facingMode: "user" };
-      constraints.audio = true;
-    }
-
-    try {
-      cleanupMediaAndAudio();
-      mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-      const vid = document.getElementById('verifyVideo');
-      if (vid && mediaStream.getVideoTracks().length > 0) {
-        vid.srcObject = mediaStream;
-      }
-
-      const hasVideo = mediaStream.getVideoTracks().length > 0;
-      const hasAudio = mediaStream.getAudioTracks().length > 0;
-      cameraVerifiedBool = hasVideo;
-      micVerifiedBool = hasAudio;
-      cameraVerifiedStatus = (hasVideo || hasAudio) ? "verified" : "skipped";
-
-      if (reqCam && !hasVideo) {
-        document.getElementById('verifyStatusText').textContent = "الكاميرا إلزامية لهذا الاختبار ولم يتم العثور عليها.";
-        document.getElementById('confirmStartExamBtn').disabled = true;
-        return;
-      }
-      if (reqMic && !hasAudio) {
-        document.getElementById('verifyStatusText').textContent = "الميكروفون إلزامي لهذا الاختبار ولم يتم العثور عليه.";
-        document.getElementById('confirmStartExamBtn').disabled = true;
-        return;
-      }
-
-      document.getElementById('verifyStatusText').textContent = "تم التحقق بنجاح! يمكنك بدء الامتحان الآن.";
-      document.getElementById('confirmStartExamBtn').disabled = false;
-    } catch (err) {
-      cameraVerifiedBool = false;
-      micVerifiedBool = false;
-      cameraVerifiedStatus = "denied";
-      document.getElementById('verifyStatusText').textContent = "تعذر الوصول إلى الكاميرا أو الميكروفون: " + (err?.message || "يرجى السماح بالصلاحيات");
-      document.getElementById('confirmStartExamBtn').disabled = (reqCam || reqMic);
-    }
   }
 
   function confirmVerifiedAndStart() {
-    const ex = pendingExamToStart;
     closeModal('preVerifyModal');
-    pendingExamToStart = null;
-    if (ex) startExamSession(ex);
-  }
-
-  function shuffleArray(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
+    startExamSession(pendingExamToStart);
   }
 
   async function startExamSession(exam) {
+    if (!exam) return;
     const { data: qs } = await db.from('questions').select('*').eq('exam_id', exam.id);
-    if (!qs || !qs.length) {
-      cleanupMediaAndAudio();
-      return alert("هذا الاختبار لا يحتوي على أسئلة بعد.");
-    }
+    if (!qs || !qs.length) return alert("هذا الامتحان لا يحتوي على أسئلة بعد.");
 
     activeExam = exam;
+    activeQuestions = exam.shuffle_questions ? [...qs].sort(() => Math.random() - 0.5) : qs;
     studentAnswersMap = {};
     essaySavedReadyMap = {};
     currentEditingEssayQuestionId = null;
-    stopOralRecorderResources();
-    oralUploadingQuestionId = null;
     currentQIndex = 0;
     exitCounter = 0;
     audioAlertCounter = 0;
-    lastAudioAlertAt = 0;
-    document.getElementById('examExitCount').textContent = "0";
-    document.getElementById('examAudioAlertCount').textContent = "0";
+    const audioBadge = document.getElementById('examAudioAlertCount');
+    if (audioBadge) audioBadge.textContent = "0";
+    remainingSeconds = (exam.time || 30) * 60;
 
-    let prepared = qs.map(q => {
-      if (isEssayQuestion(q) || isOralQuestion(q)) {
-        return {
-          ...q,
-          displayOptions: [],
-          correctIndexMapped: -1
-        };
-      }
-      if (isTrueFalseQuestion(q)) {
-        const tfOpts = [
-          { text: "صح", origIdx: 0 },
-          { text: "خطأ", origIdx: 1 }
-        ];
-        const finalTfOpts = exam.shuffle_o ? shuffleArray(tfOpts) : tfOpts;
-        const mappedTfCorr = finalTfOpts.findIndex(o => o.origIdx === q.correct);
-        return {
-          ...q,
-          displayOptions: finalTfOpts.map(o => o.text),
-          correctIndexMapped: mappedTfCorr
-        };
-      }
+    const { data: attempt } = await db.from('exam_attempts').insert({
+      student: currentUser.name,
+      student_id: currentUser.id,
+      exam: exam.title,
+      exam_id: exam.id,
+      status: 'in_progress',
+      current_question: 1,
+      exit_count: 0,
+      audio_alerts: 0,
+      camera_status: cameraVerifiedStatus,
+      last_seen: new Date().toISOString()
+    }).select().single();
 
-      const rawOpts = [q.o1, q.o2, q.o3, q.o4]
-        .map((txt, idx) => {
-          const cleanTxt = (idx === 3 && txt && String(txt).startsWith("__PTS__:")) ? "" : txt;
-          return { text: cleanTxt, origIdx: idx };
-        })
-        .filter(o => o.text && String(o.text).trim() !== "");
+    currentAttemptId = attempt?.id || null;
 
-      const finalOpts = exam.shuffle_o ? shuffleArray(rawOpts) : rawOpts;
-      const mappedCorrect = finalOpts.findIndex(o => o.origIdx === q.correct);
-      return {
-        ...q,
-        displayOptions: finalOpts.map(o => o.text),
-        correctIndexMapped: mappedCorrect
-      };
-    });
-
-    if (exam.shuffle_q) prepared = shuffleArray(prepared);
-    activeQuestions = prepared;
-
-    ['Home', 'Results', 'Profile'].forEach(t => document.getElementById('studentTab' + t).classList.add('hidden'));
+    document.getElementById('studentTabHome').classList.add('hidden');
     document.getElementById('studentBottomNav').classList.add('hidden');
     document.getElementById('studentExamRoom').classList.remove('hidden');
 
-    const previewBox = document.getElementById('liveMonitorPreview');
-    const examVid = document.getElementById('examLiveVideo');
     if (mediaStream && mediaStream.getVideoTracks().length > 0) {
-      previewBox.classList.remove('hidden');
+      document.getElementById('liveMonitorPreview').classList.remove('hidden');
+      const examVid = document.getElementById('examLiveVideo');
       examVid.srcObject = mediaStream;
+      examVid.play().catch(() => {});
     } else {
-      previewBox.classList.add('hidden');
+      document.getElementById('liveMonitorPreview').classList.add('hidden');
     }
+
+    await registerAndListenProctorSession(exam);
 
     if (mediaStream && mediaStream.getAudioTracks().length > 0) {
       startAudioLevelMonitor(mediaStream, exam);
     }
 
-    await registerAndListenProctorSession(exam);
-
-    const { data: att } = await db.from('exam_attempts').insert({
-      student_id: currentUser.id,
-      exam_id: exam.id,
-      school_id: currentUser.school_id,
-      status: 'in_progress',
-      current_question: 1,
-      exit_count: 0,
-      audio_alerts: 0,
-      camera_verified: cameraVerifiedBool,
-      mic_verified: micVerifiedBool,
-      camera_status: cameraVerifiedStatus
-    }).select().single().catch(() => ({ data: null }));
-    currentAttemptId = att?.id || null;
-
-    remainingSeconds = (Number(exam.time_limit) || 30) * 60;
-    updateTimerDisplay();
-    clearInterval(examTimerInterval);
-    examTimerInterval = setInterval(() => {
-      remainingSeconds--;
-      updateTimerDisplay();
-      if (remainingSeconds <= 0) {
-        finishExam(true);
-      }
-    }, 1000);
-
+    document.addEventListener('visibilitychange', handleVisibilityProctoring);
+    startExamTimer();
     renderCurrentQuestion();
   }
 
-  function updateTimerDisplay() {
-    const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
-    const secs = Math.max(0, remainingSeconds) % 60;
-    document.getElementById('examTimerText').textContent =
-      `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  async function handleVisibilityProctoring() {
+    if (document.hidden && activeExam) {
+      exitCounter++;
+      document.getElementById('examExitCount').textContent = exitCounter;
+      if (currentAttemptId) {
+        await db.from('exam_attempts').update({ exit_count: exitCounter, last_seen: new Date().toISOString() }).eq('id', currentAttemptId);
+      }
+      await db.from('proctoring_logs').insert({
+        student: currentUser.name,
+        exam: activeExam.title,
+        msg: `خروج الطالب من شاشة الامتحان (المرة رقم ${exitCounter})`,
+        school_id: currentUser.school_id
+      });
+    }
+  }
+
+  function startExamTimer() {
+    clearInterval(examTimerInterval);
+    examTimerInterval = setInterval(() => {
+      remainingSeconds--;
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('examTimerText').textContent = `${m}:${s}`;
+      if (remainingSeconds <= 0) finishExam(true);
+    }, 1000);
   }
 
   function renderCurrentQuestion() {
     const q = activeQuestions[currentQIndex];
     if (!q) return;
-
     const kind = getQuestionKind(q);
-    const qWeight = getQuestionWeight(q, activeQuestions, activeExam?.id);
-    const kindLabel = kind === "oral"
-      ? `🎙️ سؤال شفوي (الدرجة: ${qWeight})`
-      : (kind === "essay"
-          ? `سؤال مقالي (الدرجة: ${qWeight})`
-          : (kind === "tf"
-              ? `صح وخطأ (الدرجة: ${qWeight})`
-              : `اختيار من متعدد (الدرجة: ${qWeight})`));
 
-    document.getElementById('currentQuestionTitle').innerHTML =
-      `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge ${kind === 'oral' ? 'badge-blue' : 'badge-green'}" style="margin-right:6px;">${escapeHtml(kindLabel)}</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+    if (kind === "essay") {
+      const meta = parseEssayMeta(q);
+      const savedAns = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id].trim() : "";
+      const isReady = Boolean(essaySavedReadyMap[q.id]) && savedAns.length > 0;
+      const wordCount = countWords(savedAns);
 
-    if (kind === "oral") {
-      const meta = parseOralMeta(q);
-      const savedAns = isOralAnswerObject(studentAnswersMap[q.id]) ? studentAnswersMap[q.id] : null;
-      const isRecordingThis = oralMediaRecorder && oralMediaRecorder.state === "recording" && oralRecordingQuestionId === Number(q.id);
-      const isUploadingThis = oralUploadingQuestionId === Number(q.id);
-      const audioSrcRaw = savedAns?.audioUrl || savedAns?.audioDataUrl || "";
-      const safeAudio = isSafeAudioSrc(audioSrcRaw) ? escapeHtml(audioSrcRaw) : "";
-
-      document.getElementById('currentQuestionOptions').innerHTML = `
-        <div class="oral-recorder-panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <span class="oral-timer-pill ${isRecordingThis ? 'recording' : ''}" id="oralTimer_${Number(q.id)}">
-              ${isRecordingThis
-                ? `🔴 جاري التسجيل: ${formatDurationSec(oralRecordSeconds)} / ${formatDurationSec(meta.maxSeconds)}`
-                : `⏱️ الحد الأقصى للتسجيل: ${formatDurationSec(meta.maxSeconds)}`}
-            </span>
-            <span class="badge ${savedAns ? 'badge-green' : 'badge-yellow'}">
-              ${savedAns ? '✅ تم حفظ التسجيل الصوتي' : 'لم يُسجَّل صوت بعد'}
-            </span>
-          </div>
-
-          <p style="font-size:12.5px; color:var(--muted); margin:0 0 10px;">
-            تحدث بصوت واضح ومباشر نحو الميكروفون (مع تفعيل عزل الضوضاء والصدى تلقائياً)، ثم اضغط «إيقاف وحفظ التسجيل».
-          </p>
-
-          <div class="actions-row" style="margin-top:0;">
-            <button
-              type="button"
-              class="btn ${isRecordingThis ? 'btn-danger' : 'btn-edit'}"
-              ${isUploadingThis ? 'disabled' : ''}
-              onclick="toggleOralRecording(${Number(q.id)}, ${Number(meta.maxSeconds)})"
-            >
-              ${isUploadingThis
-                ? '⏳ جاري رفع الصوت...'
-                : (isRecordingThis ? '⏹️ إيقاف وحفظ التسجيل' : (savedAns ? '🎙️ إعادة تسجيل الصوت' : '🎙️ بدء التسجيل الصوتي'))}
-            </button>
-            ${savedAns
-              ? `<button type="button" class="btn btn-outline btn-sm" onclick="clearOralAnswer(${Number(q.id)})">🗑️ حذف المقطع</button>`
-              : ''}
-          </div>
-
-          ${safeAudio
-            ? `<div style="margin-top:12px;">
-                 <div style="font-size:12px; font-weight:700; margin-bottom:4px;">🎧 استمع لتسجيلك قبل المتابعة (المدة: ${formatDurationSec(savedAns.durationSec || 1)}):</div>
-                 <audio controls preload="metadata" src="${safeAudio}" style="width:100%; height:36px;"></audio>
-               </div>`
-            : ''}
-        </div>
-      `;
-    } else if (kind === "essay") {
-      const existingAns = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id] : "";
-      const wordsCount = countWords(existingAns);
-      const isReady = Boolean(essaySavedReadyMap[q.id]) && wordsCount > 0;
-      const statusBadge = wordsCount > 0
-        ? `<span class="badge ${isReady ? 'badge-green' : 'badge-blue'}">${isReady ? 'جاهز للإرسال' : 'محفوظ'} • ${wordsCount}/${ESSAY_MAX_WORDS} كلمة</span>`
-        : `<span class="badge badge-yellow">لم تُكتب إجابة بعد (حد أقصى ${ESSAY_MAX_WORDS} كلمة)</span>`;
-
-      const previewSnippet = wordsCount > 0
-        ? `<div style="margin-top:8px; font-size:12.5px; color:#374151; background:#fff; padding:8px 10px; border-radius:10px; border:1px solid #D1FAE5; white-space:pre-wrap;">${escapeHtml(existingAns)}</div>`
-        : `<div style="margin-top:8px; font-size:12px; color:var(--muted);">اضغط على البطاقة لفتح نافذة الكتابة (الحد الأقصى 100 كلمة).</div>`;
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-yellow">مقالي • ${escapeHtml(String(meta.points))} درجة</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
 
       document.getElementById('currentQuestionOptions').innerHTML = `
         <div class="essay-student-card" onclick="openEssayAnswerModal(${Number(q.id)})">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="color:#065F46; font-size:14px;">✍️ فتح وعاء إجابة السؤال المقالي</strong>
-            ${statusBadge}
+            <strong>✍️ اضغط هنا لفتح نافذة الإجابة المقالية</strong>
+            <span class="badge ${isReady ? 'badge-green' : 'badge-yellow'}">
+              ${isReady ? `محفوظ (${wordCount}/${meta.maxWords} كلمة)` : `حد أقصى ${meta.maxWords} كلمة`}
+            </span>
           </div>
-          ${previewSnippet}
+          <p style="font-size:13px; color:#065F46; margin:8px 0 0; word-break:break-word;">
+            ${savedAns ? escapeHtml(savedAns) : "لم تكتب إجابة بعد — اضغط لفتح نافذة الكتابة والحفظ."}
+          </p>
         </div>
       `;
+    } else if (kind === "tf") {
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-green">صح وخطأ</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+
+      const tfOpts = [
+        { idx: 0, text: q.o1 || "صح" },
+        { idx: 1, text: q.o2 || "خطأ" }
+      ];
+
+      document.getElementById('currentQuestionOptions').innerHTML = tfOpts.map(o => `
+        <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${Number(q.id)}, ${Number(o.idx)})">
+          ${escapeHtml(o.text)}
+        </div>
+      `).join('');
     } else {
-      document.getElementById('currentQuestionOptions').innerHTML = q.displayOptions.map((opt, idx) => {
-        const selected = studentAnswersMap[q.id] === idx ? 'selected' : '';
-        return `<div class="option-card ${selected}" onclick="selectAnswer(${Number(q.id)}, ${idx})">${escapeHtml(opt)}</div>`;
-      }).join('');
+      document.getElementById('currentQuestionTitle').innerHTML =
+        `سؤال ${currentQIndex + 1} من ${activeQuestions.length} <span class="badge badge-green">اختيار من متعدد</span><br><span style="display:block; margin-top:6px;">${escapeHtml(q.q)}</span>`;
+
+      let opts = [
+        { idx: 0, text: q.o1 },
+        { idx: 1, text: q.o2 },
+        { idx: 2, text: q.o3 },
+        { idx: 3, text: q.o4 && !String(q.o4).startsWith("__PTS__:") ? q.o4 : "" }
+      ].filter(o => o.text);
+
+      if (activeExam?.shuffle_options) {
+        opts = [...opts].sort(() => Math.random() - 0.5);
+      }
+
+      document.getElementById('currentQuestionOptions').innerHTML = opts.map(o => `
+        <div class="option-card ${studentAnswersMap[q.id] === o.idx ? 'selected' : ''}" onclick="selectOption(${Number(q.id)}, ${Number(o.idx)})">
+          ${escapeHtml(o.text)}
+        </div>
+      `).join('');
     }
 
-    const allowBack = activeExam.allow_back !== false;
-    document.getElementById('prevQBtn').disabled = (!allowBack || currentQIndex === 0);
-    document.getElementById('nextQBtn').textContent = (currentQIndex === activeQuestions.length - 1) ? "مراجعة الإجابات" : "التالي";
+    document.getElementById('prevQBtn').disabled = (currentQIndex === 0 || activeExam.allow_back === false);
+    document.getElementById('nextQBtn').textContent = (currentQIndex === activeQuestions.length - 1) ? "المراجعة" : "التالي";
   }
 
-  async function selectAnswer(questionId, optionIndex) {
-    studentAnswersMap[questionId] = optionIndex;
+  async function selectOption(qId, optIdx) {
+    studentAnswersMap[qId] = optIdx;
     renderCurrentQuestion();
     if (currentAttemptId) {
-      await db.from('exam_attempts').update({
-        current_question: currentQIndex + 1,
-        last_seen: new Date().toISOString()
-      }).eq('id', currentAttemptId).catch(() => {});
+      await db.from('exam_attempts').update({ current_question: currentQIndex + 1, last_seen: new Date().toISOString() }).eq('id', currentAttemptId);
     }
   }
 
   function prevQuestion() {
-    if (activeExam.allow_back === false) return;
-    if (currentQIndex > 0) {
+    if (currentQIndex > 0 && activeExam?.allow_back !== false) {
       currentQIndex--;
       renderCurrentQuestion();
     }
@@ -6594,171 +5601,166 @@
       currentQIndex++;
       renderCurrentQuestion();
     } else {
-      openReviewModal();
+      openExamReviewModal();
     }
   }
 
-  function openReviewModal() {
-    const pillsHtml = activeQuestions.map((q, idx) => {
-      const answered = isQuestionAnswered(q);
-      return `<div class="review-pill ${answered ? 'answered' : 'unanswered'}" onclick="jumpToQuestion(${idx})">س ${idx + 1}<br>${answered ? '✔' : '—'}</div>`;
-    }).join('');
+  function openExamReviewModal() {
+    const answeredCount = activeQuestions.filter(q => isQuestionAnswered(q)).length;
+    const unansweredCount = activeQuestions.length - answeredCount;
 
-    document.getElementById('genericModalTitle').textContent = "مراجعة قبل التسليم النهائي";
+    document.getElementById('genericModalTitle').textContent = "مراجعة الإجابات قبل التسليم";
     document.getElementById('genericModalBody').innerHTML = `
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">اضغط على رقم أي سؤال للعودة إليه، أو اضغط «تأكيد وتسليم الامتحان» لإنهاء الجلسة.</p>
-      <div class="review-grid">${pillsHtml}</div>
-      <button class="btn btn-save btn-block" onclick="closeModal('genericModal'); finishExam(false);">✅ تأكيد وتسليم الامتحان</button>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">
+        تمت إجابة <strong>${answeredCount}</strong> من أصل <strong>${activeQuestions.length}</strong> سؤال • المتبقي بدون إجابة: <strong>${unansweredCount}</strong>
+      </p>
+      <div class="review-grid">
+        ${activeQuestions.map((q, idx) => {
+          const isAns = isQuestionAnswered(q);
+          return `
+            <div class="review-pill ${isAns ? 'answered' : 'unanswered'}" onclick="jumpToQuestionFromReview(${idx})">
+              س ${idx + 1}<br>${isAns ? '✓ مجاب' : '—'}
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="grid-2" style="margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('genericModal')">متابعة التعديل</button>
+        <button class="btn btn-save" onclick="submitFromReviewModal()">✅ تسليم الامتحان الآن</button>
+      </div>
     `;
     openModal('genericModal');
   }
 
-  function jumpToQuestion(idx) {
-    if (activeExam && activeExam.allow_back === false && idx < currentQIndex) {
+  function jumpToQuestionFromReview(index) {
+    if (activeExam?.allow_back === false && index < currentQIndex) {
       showToast("الرجوع للأسئلة السابقة غير مسموح في هذا الاختبار.", "warn");
       return;
     }
-    currentQIndex = idx;
+    currentQIndex = index;
     closeModal('genericModal');
     renderCurrentQuestion();
   }
 
-  async function finishExam(autoSubmitted = false) {
-    if (!activeExam) return;
-    stopOralRecorderResources();
+  function submitFromReviewModal() {
+    closeModal('genericModal');
+    finishExam(true);
+  }
+
+  async function finishExam(isAuto) {
+    if (!isAuto && !confirm("هل أنت متأكد من تسليم إجاباتك النهائية؟")) return;
     clearInterval(examTimerInterval);
-    examTimerInterval = null;
+    document.removeEventListener('visibilitychange', handleVisibilityProctoring);
     cleanupProctorSession();
     cleanupMediaAndAudio();
+    closeModal('essayAnswerModal');
 
+    const cfg = getExamGradingConfig(activeExam.id);
     let objectiveScore = 0;
     let objectiveTotal = 0;
     let mcqCount = 0;
     let tfCount = 0;
     let essayCount = 0;
     let essayMaxPoints = 0;
-    let oralCount = 0;
-    let oralMaxPoints = 0;
-    const essaysDetail = [];
-    const oralsDetail = [];
+    const essayScore = 0;
+    const essaySubmissions = [];
 
-    activeQuestions.forEach((q, idx) => {
+    const answersRows = activeQuestions.map(q => {
       const kind = getQuestionKind(q);
-      const qWeight = getQuestionWeight(q, activeQuestions, activeExam.id);
+      const weight = getQuestionWeight(q, activeQuestions, activeExam.id);
 
-      if (kind === "oral") {
-        const meta = parseOralMeta(q);
-        const pts = roundScore(meta.points);
-        oralCount++;
-        oralMaxPoints = roundScore(oralMaxPoints + pts);
-        const ansObj = isOralAnswerObject(studentAnswersMap[q.id]) ? studentAnswersMap[q.id] : null;
-        oralsDetail.push({
-          question_id: q.id,
-          question_order: idx + 1,
-          question_text: q.q,
-          points: pts,
-          awarded_score: 0,
-          teacher_note: "",
-          audio_url: ansObj?.audioUrl || "",
-          audio_data_url: ansObj?.audioDataUrl || "",
-          duration_sec: ansObj?.durationSec || 0
-        });
-      } else if (kind === "essay") {
-        const meta = parseEssayMeta(q);
-        const pts = roundScore(meta.points);
+      if (kind === "essay") {
         essayCount++;
-        essayMaxPoints = roundScore(essayMaxPoints + pts);
-        const ansText = typeof studentAnswersMap[q.id] === "string"
-          ? clampTextToMaxWords(studentAnswersMap[q.id], ESSAY_MAX_WORDS).trim()
-          : "";
-        essaysDetail.push({
+        essayMaxPoints += weight;
+
+        const rawEssay = typeof studentAnswersMap[q.id] === "string" ? studentAnswersMap[q.id].trim() : "";
+        const clampedEssay = clampTextToMaxWords(rawEssay, ESSAY_MAX_WORDS).trim();
+
+        essaySubmissions.push({
           question_id: q.id,
-          question_order: idx + 1,
           question_text: q.q,
-          points: pts,
+          points: weight,
           awarded_score: 0,
           teacher_note: "",
-          answer_text: ansText
+          answer_text: clampedEssay
         });
-      } else {
-        if (kind === "tf") tfCount++;
-        else mcqCount++;
 
-        objectiveTotal = roundScore(objectiveTotal + qWeight);
-        if (studentAnswersMap[q.id] !== undefined && studentAnswersMap[q.id] === q.correctIndexMapped) {
-          objectiveScore = roundScore(objectiveScore + qWeight);
-        }
+        return {
+          attempt_id: currentAttemptId,
+          question_id: q.id,
+          answer: clampedEssay ? -2 : -1
+        };
       }
+
+      objectiveTotal += weight;
+      if (kind === "tf") tfCount++;
+      else mcqCount++;
+
+      const chosen = studentAnswersMap[q.id] !== undefined ? studentAnswersMap[q.id] : -1;
+      if (chosen === q.correct) objectiveScore += weight;
+      return { attempt_id: currentAttemptId, question_id: q.id, answer: chosen };
     });
 
-    const gradingCfg = getExamGradingConfig(activeExam.id);
-    const total = gradingCfg.mode === "manual_per_question"
-      ? roundScore(gradingCfg.manualExamTotal)
-      : roundScore(objectiveTotal + essayMaxPoints + oralMaxPoints);
+    objectiveScore = roundScore(objectiveScore);
+    objectiveTotal = roundScore(objectiveTotal);
+    essayMaxPoints = roundScore(essayMaxPoints);
 
-    const score = roundScore(objectiveScore);
-    const hasManual = (essayCount > 0 || oralCount > 0);
+    const totalScore = roundScore(objectiveScore + essayScore);
+    const totalPossibleDisplay = cfg.mode === "manual_per_question" && cfg.manualExamTotal > 0
+      ? roundScore(cfg.manualExamTotal)
+      : roundScore(objectiveTotal + essayMaxPoints);
 
-    const { data: insertedResult, error } = await db.from('results').insert({
-      student_id: currentUser.id,
-      student_number: currentUser.student_number,
-      student: currentUser.name,
-      exam_id: activeExam.id,
-      exam: activeExam.title,
-      score,
-      total,
-      exit_count: exitCounter,
-      audio_alerts: audioAlertCounter,
-      camera_verified: cameraVerifiedBool,
-      mic_verified: micVerifiedBool,
-      camera_status: cameraVerifiedStatus,
-      is_hidden: false,
-      school_id: currentUser.school_id
-    }).select().single().catch(() => ({ data: null, error: null }));
-
-    if (!error) {
-      const breakdownPayload = {
-        result_id: insertedResult?.id ?? null,
-        exam_id: activeExam.id,
-        exam_title: activeExam.title,
-        student_id: currentUser.id,
-        student_number: currentUser.student_number,
-        student_name: currentUser.name,
-        objective_score: objectiveScore,
-        objective_total: objectiveTotal,
-        mcq_count: mcqCount,
-        tf_count: tfCount,
-        essay_count: essayCount,
-        essay_max_points: essayMaxPoints,
-        essay_score: 0,
-        essay_graded: essayCount === 0,
-        oral_count: oralCount,
-        oral_max_points: oralMaxPoints,
-        oral_score: 0,
-        oral_graded: oralCount === 0,
-        essays: essaysDetail,
-        orals: oralsDetail,
-        submitted_at: new Date().toISOString()
-      };
-
-      await db.from('proctoring_logs').insert({
-        student: currentUser.name,
-        exam: activeExam.title,
-        msg: BREAKDOWN_PREFIX + JSON.stringify(breakdownPayload),
-        school_id: currentUser.school_id
-      }).catch(() => {});
-    }
-
-    if (currentAttemptId) {
+    if (currentAttemptId && answersRows.length) {
+      await db.from('student_answers').insert(answersRows);
       await db.from('exam_attempts').update({
         status: 'completed',
-        exit_count: exitCounter,
-        audio_alerts: audioAlertCounter,
+        audio_alerts: Number(audioAlertCounter || 0),
         last_seen: new Date().toISOString()
-      }).eq('id', currentAttemptId).catch(() => {});
+      }).eq('id', currentAttemptId);
     }
 
-    const finishedExam = activeExam;
+    const breakdownPayload = {
+      exam_id: activeExam.id,
+      exam_title: activeExam.title,
+      student_id: currentUser.id,
+      student_number: currentUser.student_number,
+      student_name: currentUser.name,
+      grading_mode: cfg.mode,
+      objective_score: objectiveScore,
+      objective_total: objectiveTotal,
+      mcq_count: mcqCount,
+      tf_count: tfCount,
+      essay_count: essayCount,
+      essay_score: essayScore,
+      essay_max_points: essayMaxPoints,
+      essay_graded: essayCount === 0,
+      essays: essaySubmissions,
+      recorded_at: new Date().toISOString()
+    };
+
+    await db.from('proctoring_logs').insert({
+      student: currentUser.name,
+      exam: activeExam.title,
+      msg: BREAKDOWN_PREFIX + JSON.stringify(breakdownPayload),
+      school_id: currentUser.school_id
+    }).catch(() => {});
+
+    await db.from('results').insert({
+      student: currentUser.name,
+      student_id: currentUser.id,
+      student_number: currentUser.student_number,
+      exam: activeExam.title,
+      exam_id: activeExam.id,
+      score: totalScore,
+      total: totalPossibleDisplay,
+      camera_verified: Boolean(cameraVerifiedBool),
+      mic_verified: Boolean(micVerifiedBool),
+      audio_alerts: Number(audioAlertCounter || 0),
+      is_hidden: false,
+      school_id: currentUser.school_id
+    });
+
+    const showRes = activeExam.show_result !== false;
     activeExam = null;
     activeQuestions = [];
     studentAnswersMap = {};
@@ -6768,81 +5770,62 @@
 
     document.getElementById('studentExamRoom').classList.add('hidden');
     document.getElementById('studentBottomNav').classList.remove('hidden');
-    document.getElementById('studentTabHome').classList.remove('hidden');
+    switchStudentTab('Results', document.querySelectorAll('#studentBottomNav .nav-btn')[1]);
+    await loadStudentData();
 
-    if (autoSubmitted) {
-      alert("انتهى وقت الامتحان وتم تسليم إجاباتك تلقائياً.");
-    } else if (hasManual) {
-      alert(`تم تسليم الامتحان! درجتك الفورية في الأسئلة الموضوعية: ${objectiveScore} من ${objectiveTotal} (والأسئلة المقالية/الشفوية بانتظار مراجعة وتقييم المعلم).`);
-    } else if (finishedExam.show_result !== false) {
-      alert(`تم تسليم الامتحان! درجتك: ${score} من ${total}`);
+    if (!showRes) {
+      alert("تم تسليم الامتحان بنجاح. سيتم إعلان النتيجة من قِبل الإدارة أو المعلم.");
+    } else if (essayCount > 0) {
+      alert(`تم تسليم الامتحان!\nدرجة الموضوعي: ${objectiveScore} / ${objectiveTotal}\nدرجة المقالي (${essayCount} سؤال، مجموعها ${essayMaxPoints}): بانتظار تصحيح المعلم.`);
     } else {
-      alert("تم تسليم الامتحان بنجاح.");
+      alert(`تم تسليم الامتحان!\nدرجتك في الأسئلة الموضوعية: ${objectiveScore} من ${totalPossibleDisplay}`);
     }
-
-    loadStudentExamsAndResults();
   }
-
-  document.addEventListener('visibilitychange', async () => {
-    if (document.hidden && activeExam && currentUser) {
-      exitCounter++;
-      document.getElementById('examExitCount').textContent = exitCounter;
-      if (currentAttemptId) {
-        await db.from('exam_attempts').update({
-          exit_count: exitCounter,
-          last_seen: new Date().toISOString()
-        }).eq('id', currentAttemptId).catch(() => {});
-      }
-      await db.from('proctoring_logs').insert({
-        student: currentUser.name,
-        exam: activeExam.title,
-        msg: `خرج الطالب من صفحة الامتحان أو بدّل التبويب (المرة رقم ${exitCounter})`,
-        school_id: currentUser.school_id
-      }).catch(() => {});
-    }
-  });
 
   async function updateStudentPin() {
     const pin = document.getElementById('sNewPin').value.trim();
     if (!pin) return alert("أدخل الرقم السري الجديد.");
-    await db.from('students').update({ pin }).eq('id', currentUser.id);
-    currentUser.pin = pin;
+    await db.from('students').update({ pin, must_change: false }).eq('id', currentUser.id);
     document.getElementById('sNewPin').value = "";
-    alert("تم حفظ الرقم السري الجديد.");
+    alert("تم حفظ الرقم السري الجديد بنجاح.");
   }
 
-  // ==================== ميزات الضبط، أيقونة العين، الوضع الليلي، وتبديل الحساب ====================
-  const THEME_STORAGE_KEY = "imtihani_theme_mode_v1";
+  window.addEventListener('beforeunload', () => {
+    cleanupProctorSession();
+    cleanupMediaAndAudio();
+    cleanupViewerWebRTC();
+    stopSupervisorCadenceTimer();
+  });
 
-  function applyThemeMode(mode) {
-    const isDark = mode === "dark";
-    document.body.classList.toggle("dark-theme", isDark);
+  // ==================== أيقونة العين، الوضع الليلي/النهاري، وتبديل حساب الطالب ====================
+  const THEME_PREF_KEY = "imtihani_dark_theme_v1";
+
+  function togglePasswordVisibilityById(inputId, btnEl) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    const showNow = inp.type === "password";
+    inp.type = showNow ? "text" : "password";
+    if (btnEl) btnEl.textContent = showNow ? "🙈" : "👁️";
+  }
+
+  function applySavedThemePreference() {
+    let isDark = false;
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+      isDark = localStorage.getItem(THEME_PREF_KEY) === "1";
     } catch (_) {}
-
-    const statusEl = document.getElementById("themeModeStatusText");
+    document.body.classList.toggle("dark-theme", isDark);
+    const labelEl = document.getElementById("themeModeStatusText");
     const btnEl = document.getElementById("themeToggleActionBtn");
-    if (statusEl) {
-      statusEl.textContent = isDark ? "الوضع الليلي (داكن)" : "الوضع النهاري (فاتح)";
-    }
-    if (btnEl) {
-      btnEl.textContent = isDark ? "تبديل إلى نهاري" : "تبديل إلى ليلي";
-    }
+    if (labelEl) labelEl.textContent = isDark ? "الوضع الليلي (غامق)" : "الوضع النهاري (فاتح)";
+    if (btnEl) btnEl.textContent = isDark ? "تبديل إلى نهاري" : "تبديل إلى ليلي";
   }
 
   function toggleThemeMode() {
-    const currentlyDark = document.body.classList.contains("dark-theme");
-    applyThemeMode(currentlyDark ? "light" : "dark");
-  }
-
-  function initThemeMode() {
-    let saved = "light";
+    const nextDark = !document.body.classList.contains("dark-theme");
     try {
-      const v = localStorage.getItem(THEME_STORAGE_KEY);
-      if (v === "dark" || v === "light") saved = v;
+      localStorage.setItem(THEME_PREF_KEY, nextDark ? "1" : "0");
     } catch (_) {}
-    applyThemeMode(saved);
+    applySavedThemePreference();
   }
 
   function toggleOwnerContactSection() {
@@ -6850,67 +5833,63 @@
     if (sec) sec.classList.toggle("hidden");
   }
 
-  function togglePasswordVisibilityById(inputId, btnEl) {
-    const inp = document.getElementById(inputId);
-    if (!inp) return;
-    const nextIsText = inp.type === "password";
-    inp.type = nextIsText ? "text" : "password";
-    if (btnEl) {
-      btnEl.textContent = nextIsText ? "🙈" : "👁️";
+  function attachEyeToPasswordInput(inputEl) {
+    if (!inputEl || inputEl.dataset.eyeAttached === "1") return;
+    inputEl.dataset.eyeAttached = "1";
+
+    if (inputEl.type !== "password") {
+      inputEl.type = "password";
     }
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "password-field-wrap";
+
+    const parent = inputEl.parentNode;
+    if (!parent) return;
+    parent.insertBefore(wrapper, inputEl);
+    wrapper.appendChild(inputEl);
+
+    const eyeBtn = document.createElement("button");
+    eyeBtn.type = "button";
+    eyeBtn.className = "password-eye-btn";
+    eyeBtn.setAttribute("aria-label", "إظهار أو إخفاء كلمة المرور");
+    eyeBtn.title = "إظهار أو إخفاء الرمز";
+    eyeBtn.textContent = "👁️";
+
+    eyeBtn.addEventListener("click", () => {
+      const showNow = inputEl.type === "password";
+      inputEl.type = showNow ? "text" : "password";
+      eyeBtn.textContent = showNow ? "🙈" : "👁️";
+    });
+
+    wrapper.appendChild(eyeBtn);
   }
 
-  function enhanceAllPasswordInputsWithEye() {
-    const inputs = document.querySelectorAll('input[type="password"]');
-    inputs.forEach((inp) => {
-      if (inp.dataset.eyeEnhanced === "1") return;
-      if (inp.dataset.eyeAttached === "1" && inp.parentElement?.classList.contains("password-field-wrap")) {
-        inp.dataset.eyeEnhanced = "1";
-        return;
-      }
-      inp.dataset.eyeEnhanced = "1";
-      const wrap = document.createElement("div");
-      wrap.className = "password-field-wrap";
-      const parent = inp.parentNode;
-      if (!parent) return;
-      parent.insertBefore(wrap, inp);
-      wrap.appendChild(inp);
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "password-eye-btn";
-      btn.setAttribute("aria-label", "إظهار أو إخفاء كلمة المرور");
-      btn.textContent = "👁️";
-      btn.onclick = function () {
-        togglePasswordVisibilityById(inp.id, btn);
-      };
-      wrap.appendChild(btn);
-    });
+  function initAllPasswordEyeIcons() {
+    document
+      .querySelectorAll('input[type="password"], #mStPin, #mTcPin')
+      .forEach(attachEyeToPasswordInput);
   }
 
   function openSwitchStudentModal() {
-    if (activeExam) {
-      return showToast("لا يمكن تبديل الحساب أثناء أداء امتحان نشط.", "warn");
-    }
-    const schInp = document.getElementById("switchSchoolIdInput");
+    const schoolInp = document.getElementById("switchSchoolIdInput");
     const numInp = document.getElementById("switchStudentNumInput");
     const pinInp = document.getElementById("switchStudentPinInput");
-    if (schInp) schInp.value = currentUser?.school_id || currentSchool?.id || "";
+    if (schoolInp) schoolInp.value = currentUser?.school_id || currentSchool?.id || "";
     if (numInp) numInp.value = "";
     if (pinInp) {
       pinInp.value = "";
       pinInp.type = "password";
+      const btn = pinInp.parentElement?.querySelector(".password-eye-btn");
+      if (btn) btn.textContent = "👁️";
     }
     openModal("switchStudentModal");
   }
 
   async function switchStudentAccountFromProfile() {
-    if (activeExam) {
-      return showToast("لا يمكن تبديل الحساب أثناء أداء امتحان نشط.", "warn");
-    }
-    const schoolIdVal = document.getElementById("switchSchoolIdInput")?.value.trim() || "";
-    const studentNum = document.getElementById("switchStudentNumInput")?.value.trim() || "";
-    const pin = document.getElementById("switchStudentPinInput")?.value.trim() || "";
+    const schoolIdVal = String(document.getElementById("switchSchoolIdInput")?.value || "").trim();
+    const studentNum = String(document.getElementById("switchStudentNumInput")?.value || "").trim();
+    const pin = String(document.getElementById("switchStudentPinInput")?.value || "").trim();
 
     if (!studentNum || !pin) {
       return alert("يرجى إدخال رقم الطالب والكود الخاص به.");
@@ -6922,356 +5901,42 @@
     }
 
     const { data, error } = await query.limit(1);
-    if (error || !data || data.length === 0) {
-      return alert("بيانات الطالب غير صحيحة؛ تأكد من رقم المدرسة ورقم الطالب والكود الخاص.");
+    if (error || !data || !data.length) {
+      return alert("رقم المدرسة أو رقم الطالب أو الكود غير صحيح.");
     }
-    if (data[0].is_blocked) {
+
+    const targetStudent = data[0];
+    if (targetStudent.is_blocked) {
       return alert("هذا الحساب موقوف حالياً، يرجى مراجعة إدارة المدرسة.");
     }
 
-    cleanupProctorSession();
-    cleanupMediaAndAudio();
-
-    currentUser = data[0];
+    currentUser = targetStudent;
     currentRole = "student";
 
-    const { data: sch } = await db.from("schools").select("*").eq("id", currentUser.school_id).single();
+    const { data: sch } = await db.from("schools").select("*").eq("id", targetStudent.school_id).single();
     if (sch) applySchoolTheme(sch);
 
     closeModal("switchStudentModal");
-    const homeNavBtn = document.querySelector("#studentBottomNav .nav-btn");
-    if (homeNavBtn) switchStudentTab("Home", homeNavBtn);
+    const homeBtn = document.querySelectorAll("#studentBottomNav .nav-btn")[0];
+    if (homeBtn) switchStudentTab("Home", homeBtn);
     await initStudentDashboard();
-    showToast(`تم التبديل إلى حساب الطالب: ${currentUser.name}`);
+    showToast(`تم التبديل إلى حساب الطالب: ${targetStudent.name}`);
   }
 
-  // ==================== وضع العمل بدون إنترنت (Offline Mode + Sync Queue) ====================
-  const OFFLINE_QUEUE_KEY = "imtihani_offline_sync_queue_v1";
-  const OFFLINE_CACHE_KEY = "imtihani_offline_snapshots_v1";
-  let offlineQueue = [];
-  let offlineSyncRunning = false;
+  const _origOpenStudentFormModal = openStudentFormModal;
+  openStudentFormModal = function(studentId = null) {
+    _origOpenStudentFormModal(studentId);
+    initAllPasswordEyeIcons();
+  };
 
-  function loadOfflineQueueFromStorage() {
-    try {
-      const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      offlineQueue = Array.isArray(parsed) ? parsed : [];
-    } catch (_) {
-      offlineQueue = [];
-    }
-  }
+  const _origOpenTeacherFormModal = openTeacherFormModal;
+  openTeacherFormModal = function(teacherId = null) {
+    _origOpenTeacherFormModal(teacherId);
+    initAllPasswordEyeIcons();
+  };
 
-  function saveOfflineQueueToStorage() {
-    try {
-      localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(offlineQueue));
-    } catch (_) {}
-  }
-
-  function cacheOfflineEntitySnapshot(key, payload) {
-    try {
-      const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
-      const map = raw ? JSON.parse(raw) : {};
-      map[key] = { updatedAt: Date.now(), data: payload };
-      localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(map));
-    } catch (_) {}
-  }
-
-  function getCachedOfflineEntity(key) {
-    try {
-      const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
-      const map = raw ? JSON.parse(raw) : {};
-      return map[key]?.data ?? null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function isNetworkErrorLike(err) {
-    if (!navigator.onLine) return true;
-    const msg = String(err?.message || err || "").toLowerCase();
-    return (
-      msg.includes("failed to fetch") ||
-      msg.includes("networkerror") ||
-      msg.includes("network request failed") ||
-      msg.includes("load failed") ||
-      msg.includes("fetch") ||
-      msg.includes("timeout") ||
-      msg.includes("offline")
-    );
-  }
-
-  function enqueueOfflineOperation(op) {
-    const entry = {
-      id: "op_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-      createdAt: new Date().toISOString(),
-      ...op
-    };
-    offlineQueue.push(entry);
-    saveOfflineQueueToStorage();
-    updateOfflineStatusUI();
-    return entry;
-  }
-
-  function updateOfflineStatusUI() {
-    const online = navigator.onLine !== false;
-    const pendingCount = offlineQueue.length;
-    const bars = document.querySelectorAll('[data-offline-bar="1"]');
-
-    bars.forEach((bar) => {
-      const label = bar.querySelector('[data-offline-label="1"]');
-      const syncBtn = bar.querySelector('[data-offline-sync-btn="1"]');
-
-      bar.classList.remove("is-offline", "has-pending");
-      if (!online) {
-        bar.classList.add("is-offline");
-        if (label) {
-          label.textContent = pendingCount > 0
-            ? `📴 غير متصل بالإنترنت • ${pendingCount} تغيير محفوظ محلياً بانتظار المزامنة`
-            : "📴 غير متصل بالإنترنت • يتم الحفظ محلياً تلقائياً";
-        }
-      } else if (pendingCount > 0) {
-        bar.classList.add("has-pending");
-        if (label) {
-          label.textContent = `⏳ متصل بالإنترنت • يوجد ${pendingCount} تغيير بانتظار التأكيد والمزامنة`;
-        }
-      } else {
-        if (label) {
-          label.textContent = "🌐 متصل بالإنترنت • لا توجد تغييرات معلّقة";
-        }
-      }
-
-      if (syncBtn) {
-        if (online && pendingCount > 0) {
-          syncBtn.classList.remove("hidden");
-          syncBtn.disabled = offlineSyncRunning;
-          syncBtn.textContent = offlineSyncRunning
-            ? "⏳ جاري المزامنة..."
-            : `🔄 تأكيد ومزامنة التغييرات (${pendingCount})`;
-        } else {
-          syncBtn.classList.add("hidden");
-        }
-      }
-    });
-  }
-
-  async function executeQueuedOperation(op) {
-    if (!op || !op.table || !op.action) return true;
-    if (op.action === "insert") {
-      const { error } = await db.from(op.table).insert(op.payload);
-      if (error) throw error;
-      return true;
-    }
-    if (op.action === "update") {
-      let q = db.from(op.table).update(op.payload);
-      if (op.match && typeof op.match === "object") {
-        Object.entries(op.match).forEach(([k, v]) => {
-          q = q.eq(k, v);
-        });
-      }
-      const { error } = await q;
-      if (error) throw error;
-      return true;
-    }
-    if (op.action === "delete") {
-      let q = db.from(op.table).delete();
-      if (op.match && typeof op.match === "object") {
-        Object.entries(op.match).forEach(([k, v]) => {
-          q = q.eq(k, v);
-        });
-      }
-      const { error } = await q;
-      if (error) throw error;
-      return true;
-    }
-    if (op.action === "upsert") {
-      const { error } = await db.from(op.table).upsert(op.payload, op.upsertOptions || undefined);
-      if (error) throw error;
-      return true;
-    }
-    return true;
-  }
-
-  async function syncOfflineQueue(showFeedback = false) {
-    if (offlineSyncRunning) return;
-    if (!navigator.onLine) {
-      if (showFeedback) showToast("لا يوجد اتصال بالإنترنت حالياً؛ التغييرات محفوظة محلياً.", "warn");
-      updateOfflineStatusUI();
-      return;
-    }
-    if (!offlineQueue.length) {
-      updateOfflineStatusUI();
-      if (showFeedback) showToast("لا توجد تغييرات معلّقة للمزامنة.");
-      return;
-    }
-
-    offlineSyncRunning = true;
-    updateOfflineStatusUI();
-
-    const remaining = [];
-    let syncedCount = 0;
-
-    for (const op of [...offlineQueue]) {
-      try {
-        await executeQueuedOperation(op);
-        syncedCount++;
-      } catch (err) {
-        if (isNetworkErrorLike(err)) {
-          remaining.push(op);
-        } else {
-          console.warn("تخطي عملية غير صالحة في الطابور:", err?.message);
-        }
-      }
-    }
-
-    offlineQueue = remaining;
-    saveOfflineQueueToStorage();
-    offlineSyncRunning = false;
-    updateOfflineStatusUI();
-
-    if (syncedCount > 0) {
-      showToast(`✅ تم تأكيد ومزامنة ${syncedCount} تغيير بنجاح.`);
-      if (currentRole === "admin") await refreshAdminData().catch(() => {});
-      else if (currentRole === "teacher") await loadTeacherData().catch(() => {});
-      else if (currentRole === "student") await loadStudentExamsAndResults().catch(() => {});
-    } else if (showFeedback && remaining.length > 0) {
-      showToast("تعذر إتمام المزامنة الآن؛ أعد المحاولة عندما يستقر الاتصال.", "warn");
-    }
-  }
-
-  function installOfflineResilienceLayer() {
-    loadOfflineQueueFromStorage();
-    updateOfflineStatusUI();
-
-    window.addEventListener("online", () => {
-      updateOfflineStatusUI();
-      showToast("🌐 عاد الاتصال بالإنترنت — اضغط «تأكيد ومزامنة التغييرات» أو انتظر المزامنة.");
-      syncOfflineQueue(false);
-    });
-
-    window.addEventListener("offline", () => {
-      updateOfflineStatusUI();
-      showToast("📴 تم فقدان الاتصال بالإنترنت؛ يمكنك متابعة العمل وسيتم حفظ التغييرات محلياً.", "warn");
-    });
-
-    const origAlert = window.alert.bind(window);
-    window.alert = function (msg) {
-      const text = String(msg ?? "");
-      if (!navigator.onLine && (text.includes("خطأ") || text.includes("تعذر") || text.includes("Failed to fetch"))) {
-        showToast("📴 تم حفظ العملية محلياً بدون إنترنت وستُزامن عند عودة الشبكة.", "warn");
-        return;
-      }
-      return origAlert(msg);
-    };
-
-    const origFrom = db.from.bind(db);
-    db.from = function (tableName) {
-      const builder = origFrom(tableName);
-
-      const wrapWritePromise = (promiseLike, action, payload, match = null, upsertOptions = null) => {
-        return promiseLike.then((res) => {
-          if (res && res.error && isNetworkErrorLike(res.error)) {
-            enqueueOfflineOperation({ table: tableName, action, payload, match, upsertOptions });
-            return { data: Array.isArray(payload) ? payload : [payload], error: null, _queuedOffline: true };
-          }
-          return res;
-        }).catch((err) => {
-          if (isNetworkErrorLike(err)) {
-            enqueueOfflineOperation({ table: tableName, action, payload, match, upsertOptions });
-            return { data: Array.isArray(payload) ? payload : [payload], error: null, _queuedOffline: true };
-          }
-          throw err;
-        });
-      };
-
-      const origInsert = builder.insert.bind(builder);
-      builder.insert = function (payload) {
-        const chain = origInsert(payload);
-        const origThen = chain.then.bind(chain);
-        chain.then = function (onFulfilled, onRejected) {
-          return wrapWritePromise(origThen((r) => r, (e) => { throw e; }), "insert", payload).then(onFulfilled, onRejected);
-        };
-        return chain;
-      };
-
-      const origUpsert = builder.upsert.bind(builder);
-      builder.upsert = function (payload, upsertOptions) {
-        const chain = origUpsert(payload, upsertOptions);
-        const origThen = chain.then.bind(chain);
-        chain.then = function (onFulfilled, onRejected) {
-          return wrapWritePromise(origThen((r) => r, (e) => { throw e; }), "upsert", payload, null, upsertOptions).then(onFulfilled, onRejected);
-        };
-        return chain;
-      };
-
-      const origUpdate = builder.update.bind(builder);
-      builder.update = function (payload) {
-        const chain = origUpdate(payload);
-        const matchObj = {};
-        const origEq = chain.eq.bind(chain);
-        chain.eq = function (col, val) {
-          matchObj[col] = val;
-          return origEq(col, val);
-        };
-        const origThen = chain.then.bind(chain);
-        chain.then = function (onFulfilled, onRejected) {
-          return wrapWritePromise(origThen((r) => r, (e) => { throw e; }), "update", payload, matchObj).then(onFulfilled, onRejected);
-        };
-        return chain;
-      };
-
-      const origDelete = builder.delete.bind(builder);
-      builder.delete = function () {
-        const chain = origDelete();
-        const matchObj = {};
-        const origEq = chain.eq.bind(chain);
-        chain.eq = function (col, val) {
-          matchObj[col] = val;
-          return origEq(col, val);
-        };
-        const origThen = chain.then.bind(chain);
-        chain.then = function (onFulfilled, onRejected) {
-          return wrapWritePromise(origThen((r) => r, (e) => { throw e; }), "delete", null, matchObj).then(onFulfilled, onRejected);
-        };
-        return chain;
-      };
-
-      const origSelect = builder.select.bind(builder);
-      builder.select = function (...args) {
-        const selChain = origSelect(...args);
-        const cacheKey = `${tableName}_${JSON.stringify(args)}`;
-        const origSelThen = selChain.then.bind(selChain);
-        selChain.then = function (onFulfilled, onRejected) {
-          return origSelThen((res) => {
-            if (res && !res.error && Array.isArray(res.data)) {
-              cacheOfflineEntitySnapshot(cacheKey, res.data);
-            } else if (res && res.error && isNetworkErrorLike(res.error)) {
-              const cached = getCachedOfflineEntity(cacheKey);
-              if (Array.isArray(cached)) {
-                return onFulfilled ? onFulfilled({ data: cached, error: null, _fromCache: true }) : { data: cached, error: null, _fromCache: true };
-              }
-            }
-            return onFulfilled ? onFulfilled(res) : res;
-          }, (err) => {
-            if (isNetworkErrorLike(err)) {
-              const cached = getCachedOfflineEntity(cacheKey);
-              if (Array.isArray(cached)) {
-                return onFulfilled ? onFulfilled({ data: cached, error: null, _fromCache: true }) : { data: cached, error: null, _fromCache: true };
-              }
-            }
-            if (onRejected) return onRejected(err);
-            throw err;
-          });
-        };
-        return selChain;
-      };
-
-      return builder;
-    };
-  }
-
-  initThemeMode();
-  enhanceAllPasswordInputsWithEye();
-  installOfflineResilienceLayer();
+  applySavedThemePreference();
+  initAllPasswordEyeIcons();
 </script>
 </body>
 </html>
