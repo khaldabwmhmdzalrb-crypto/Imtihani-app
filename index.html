@@ -2533,7 +2533,7 @@
 
     const msgStr = GRADING_META_PREFIX + JSON.stringify(payload);
 
-   if ( false) {
+    if (existingRow) {
       await db.from("proctoring_logs").update({ msg: msgStr }).eq("id", existingRow.id).catch(() => {});
       existingRow.msg = msgStr;
     } else {
@@ -7850,6 +7850,50 @@ console.log("PATCH7");
     clean();
     setInterval(clean, 1000);
   })();
+</script>
+<script>
+(function () {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const _gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+
+  async function getOne(kind) {
+    const fancy = kind === "audio"
+      ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }
+      : { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false };
+    try { return await _gum(fancy); }
+    catch (_) {
+      return await _gum(kind === "audio" ? { audio: true, video: false } : { video: true, audio: false });
+    }
+  }
+
+  navigator.mediaDevices.getUserMedia = async function (constraints) {
+    const wantAudio = !!(constraints && constraints.audio);
+    const wantVideo = !!(constraints && constraints.video);
+
+    // التسجيل الشفوي: استخدم نسخة من الميكروفون المفتوح بدل طلب الجهاز من جديد
+    if (wantAudio && !wantVideo && typeof mediaStream !== "undefined" && mediaStream) {
+      const live = mediaStream.getAudioTracks().find(t => t.readyState === "live");
+      if (live) return new MediaStream([live.clone()]);
+    }
+
+    // طلب واحد فقط: مرّره مع محاولة ثانية بسيطة عند الفشل
+    if (wantAudio !== wantVideo) return getOne(wantAudio ? "audio" : "video");
+
+    // كاميرا وميكروفون معاً: اطلبهما منفصلين ثم ادمجهما
+    const tracks = [];
+    let lastErr = null;
+    if (wantAudio) {
+      try { tracks.push(...(await getOne("audio")).getAudioTracks()); }
+      catch (e) { lastErr = e; }
+    }
+    if (wantVideo) {
+      try { tracks.push(...(await getOne("video")).getVideoTracks()); }
+      catch (e) { lastErr = e; }
+    }
+    if (!tracks.length) throw lastErr || new Error("تعذر الوصول إلى الأجهزة");
+    return new MediaStream(tracks);
+  };
+})();
 </script>
 </body>
 </html>
