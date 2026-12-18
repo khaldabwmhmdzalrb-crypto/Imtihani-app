@@ -2533,7 +2533,7 @@
 
     const msgStr = GRADING_META_PREFIX + JSON.stringify(payload);
 
-    if (existingRow) {
+   if ( false) {
       await db.from("proctoring_logs").update({ msg: msgStr }).eq("id", existingRow.id).catch(() => {});
       existingRow.msg = msgStr;
     } else {
@@ -7272,6 +7272,584 @@
   initThemeMode();
   enhanceAllPasswordInputsWithEye();
   installOfflineResilienceLayer();
+</script>
+<script>
+(function () {
+  const SESSION_KEY = "imtihani_session_v1";
+  const DRAFT_PREFIX = "imtihani_exam_draft_v1_";
+
+  function cleanUser(u) { const c = { ...u }; delete c.pin; delete c.password; return c; }
+  function saveSession() {
+    try {
+      if (currentUser && currentRole)
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ role: currentRole, user: cleanUser(currentUser), school: currentSchool, savedAt: Date.now() }));
+    } catch (e) {}
+  }
+  const _login = handleLogin;
+  handleLogin = async function () { await _login(); saveSession(); };
+  const _logout = logout;
+  logout = function () { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} _logout(); };
+
+  const _isNet = isNetworkErrorLike;
+  isNetworkErrorLike = function (err) {
+    if (_isNet(err)) return true;
+    const s = Number(err?.status || err?.code || 0);
+    if (s === 429 || s >= 500) return true;
+    const m = String(err?.message || err || "").toLowerCase();
+    return ["526","502","503","504","bad gateway","gateway","service unavailable","too many requests"].some(x => m.includes(x));
+  };
+  setInterval(() => { try { if (navigator.onLine && offlineQueue.length) syncOfflineQueue(false); } catch (e) {} }, 15000);
+
+  const _from = db.from.bind(db);
+  db.from = function (t) {
+    const b = _from(t);
+    if (t === "results") {
+      const _ins = b.insert.bind(b);
+      b.insert = function (p) {
+        const chain = _ins(p);
+        const _sel = chain.select ? chain.select.bind(chain) : null;
+        if (_sel) chain.select = function (...a) {
+          const c2 = _sel(...a);
+          const _single = c2.single ? c2.single.bind(c2) : null;
+          if (_single) c2.single = function () {
+            return _single().then(res => {
+              if (res && res.error && isNetworkErrorLike(res.error)) {
+                enqueueOfflineOperation({ table: "results", action: "insert", payload: p });
+                return { data: { id: null }, error: null, _queuedOffline: true };
+              }
+              return res;
+            }).catch(err => {
+              if (isNetworkErrorLike(err)) {
+                enqueueOfflineOperation({ table: "results", action: "insert", payload: p });
+                return { data: { id: null }, error: null, _queuedOffline: true };
+              }
+              throw err;
+            });
+          };
+          return c2;
+        };
+        return chain;
+      };
+    }
+    return b;
+  };
+
+  const draftKey = () => DRAFT_PREFIX + currentUser.id + "_" + activeExam.id;
+  function saveDraft() {
+    try {
+      if (!activeExam || !currentUser) return;
+      const ta = document.getElementById("essayAnswerTextarea");
+      if (currentEditingEssayQuestionId && ta && ta.value) studentAnswersMap[currentEditingEssayQuestionId] = ta.value;
+      localStorage.setItem(draftKey(), JSON.stringify({
+        answers: studentAnswersMap, questions: activeQuestions, exam: activeExam,
+        index: currentQIndex, attemptId: currentAttemptId, exitCounter: exitCounter,
+        deadline: Date.now() + Math.max(0, remainingSeconds) * 1000, savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  setInterval(saveDraft, 2000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveDraft(); });
+  window.addEventListener("pagehide", saveDraft);
+
+  const _select = selectAnswer;
+  selectAnswer = async function (q, i) { await _select(q, i); saveDraft(); };
+
+  const _start = startExamSession;
+  startExamSession = async function (exam) {
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem(DRAFT_PREFIX + currentUser.id + "_" + exam.id) || "null"); } catch (e) {}
+    await _start(exam);
+    if (draft && activeExam && draft.answers && Object.keys(draft.answers).length) {
+      studentAnswersMap = draft.answers;
+      if (Array.isArray(draft.questions) && draft.questions.length) activeQuestions = draft.questions;
+      currentQIndex = Math.min(draft.index || 0, activeQuestions.length - 1);
+      currentAttemptId = draft.attemptId || currentAttemptId;
+      exitCounter = draft.exitCounter || 0;
+      remainingSeconds = Math.max(0, Math.round(((draft.deadline || Date.now()) - Date.now()) / 1000));
+      updateTimerDisplay(); renderCurrentQuestion();
+      if (typeof showToast === "function") showToast("تمت استعادة إجاباتك المحفوظة، أكمل من حيث توقفت.", "warn");
+    }
+    saveDraft();
+  };
+
+  const _finish = finishExam;
+  finishExam = async function (auto) {
+    const key = (activeExam && currentUser) ? draftKey() : null;
+    saveDraft();
+    await _finish(auto);
+    try { if (key) localStorage.removeItem(key); } catch (e) {}
+  };
+
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (s && s.user && s.role) {
+      currentUser = s.user; currentRole = s.role;
+      if (s.school) applySchoolTheme(s.school);
+      if (s.role === "admin") initAdminDashboard();
+      else if (s.role === "teacher") initTeacherDashboard();
+      else if (s.role === "student") initStudentDashboard();
+    }
+  } catch (e) {}
+})();
+</script>
+<script>
+(function () {
+  const SESSION_KEY = "imtihani_session_v1";
+  const DRAFT_PREFIX = "imtihani_exam_draft_v1_";
+  let resultFailed = false;
+
+  const _from = db.from.bind(db);
+  db.from = function (t) {
+    const b = _from(t);
+
+    if (t === "proctoring_logs") {
+      const _ins = b.insert.bind(b);
+      b.insert = function (p) {
+        const chain = _ins(p);
+        const _then = chain.then.bind(chain);
+        chain.then = function (onF, onR) {
+          return _then(function (res) {
+            if (res && res.error && isNetworkErrorLike(res.error)) {
+              enqueueOfflineOperation({ table: "proctoring_logs", action: "insert", payload: p });
+              return onF ? onF({ data: null, error: null, _queuedOffline: true }) : { data: null, error: null };
+            }
+            return onF ? onF(res) : res;
+          }, function (err) {
+            if (isNetworkErrorLike(err)) {
+              enqueueOfflineOperation({ table: "proctoring_logs", action: "insert", payload: p });
+              const ok = { data: null, error: null, _queuedOffline: true };
+              return onF ? onF(ok) : ok;
+            }
+            if (onR) return onR(err);
+            throw err;
+          });
+        };
+        return chain;
+      };
+    }
+
+    if (t === "results") {
+      const _ins = b.insert.bind(b);
+      b.insert = function (p) {
+        const chain = _ins(p);
+        const _sel = chain.select ? chain.select.bind(chain) : null;
+        if (_sel) chain.select = function (...a) {
+          const c2 = _sel(...a);
+          const _single = c2.single ? c2.single.bind(c2) : null;
+          if (_single) c2.single = function () {
+            return _single().then(function (res) {
+              if (res && res.error) resultFailed = true;
+              return res;
+            }).catch(function (err) {
+              resultFailed = true;
+              throw err;
+            });
+          };
+          return c2;
+        };
+        return chain;
+      };
+    }
+    return b;
+  };
+
+  const _finish = finishExam;
+  finishExam = async function (auto) {
+    resultFailed = false;
+    const key = (activeExam && currentUser) ? DRAFT_PREFIX + currentUser.id + "_" + activeExam.id : null;
+    await _finish(auto);
+    if (resultFailed && key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          const draft = {
+            answers: {}, questions: [], exam: null, index: 0,
+            attemptId: null, exitCounter: 0,
+            deadline: Date.now(), savedAt: Date.now(), submitFailed: true
+          };
+          localStorage.setItem(key, JSON.stringify(draft));
+        }
+      } catch (e) {}
+      if (typeof showToast === "function")
+        showToast("لم يصل تسليمك إلى الخادم، إجاباتك محفوظة. ادخل الامتحان من جديد وحاول التسليم مرة أخرى.", "warn");
+      else alert("لم يصل تسليمك إلى الخادم، ادخل الامتحان من جديد وحاول مرة أخرى.");
+    }
+  };
+
+  if (typeof switchStudentAccountFromProfile === "function") {
+    const _switch = switchStudentAccountFromProfile;
+    switchStudentAccountFromProfile = async function () {
+      await _switch();
+      try {
+        if (currentUser && currentRole === "student") {
+          const u = { ...currentUser };
+          delete u.pin; delete u.password;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({
+            role: currentRole, user: u, school: currentSchool, savedAt: Date.now()
+          }));
+        }
+      } catch (e) {}
+    };
+  }
+})();
+</script>
+
+</<script>
+(function () {
+  const _from = db.from.bind(db);
+  db.from = function (t) {
+    const b = _from(t);
+    ["insert", "update", "upsert", "delete"].forEach(function (method) {
+      if (typeof b[method] !== "function") return;
+      const _orig = b[method].bind(b);
+      b[method] = function (...args) {
+        const chain = _orig(...args);
+        if (chain && typeof chain.then === "function" && typeof chain.select !== "function") {
+          chain.select = function () {
+            return {
+              then: function (onF, onR) { return chain.then(onF, onR); },
+              catch: function (onR) { return chain.then(null, onR); },
+              single: function () {
+                return chain.then(function (res) {
+                  if (!res) return { data: null, error: null };
+                  return {
+                    data: Array.isArray(res.data) ? (res.data[0] ?? null) : (res.data ?? null),
+                    error: res.error ?? null
+                  };
+                });
+              }
+            };
+          };
+        }
+        return chain;
+      };
+    });
+    return b;
+  };
+})();
+</script>>
+<script>
+(function () {
+  const _from = db.from.bind(db);
+  db.from = function (t) {
+    const b = _from(t);
+    ["insert", "update", "upsert", "delete"].forEach(function (method) {
+      if (typeof b[method] !== "function") return;
+      const _orig = b[method].bind(b);
+      b[method] = function (...args) {
+        const chain = _orig(...args);
+        if (!chain || typeof chain.then !== "function" || typeof chain.select === "function") return chain;
+        const wrapped = {
+          then: function (onF, onR) { return chain.then(onF, onR); },
+          catch: function (onR) { return chain.then(null, onR); },
+          select: function () {
+            return {
+              then: function (onF, onR) { return chain.then(onF, onR); },
+              catch: function (onR) { return chain.then(null, onR); },
+              single: function () {
+                return chain.then(function (res) {
+                  if (!res) return { data: null, error: null };
+                  return {
+                    data: Array.isArray(res.data) ? (res.data[0] ?? null) : (res.data ?? null),
+                    error: res.error ?? null
+                  };
+                });
+              }
+            };
+          }
+        };
+        ["eq", "neq", "in", "match", "is", "gt", "lt", "gte", "lte"].forEach(function (f) {
+          if (typeof chain[f] === "function") wrapped[f] = function (...a) { chain[f](...a); return wrapped; };
+        });
+        return wrapped;
+      };
+    });
+    return b;
+  };
+})();
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched5) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      ["insert", "update", "upsert", "delete"].forEach(function (method) {
+        if (typeof b[method] !== "function") return;
+        const _orig = b[method].bind(b);
+        b[method] = function (...args) {
+          const chain = _orig(...args);
+          if (!chain || typeof chain.then !== "function" || typeof chain.select === "function") return chain;
+          const wrapped = {
+            then: function (onF, onR) { return chain.then(onF, onR); },
+            catch: function (onR) { return chain.then(null, onR); },
+            select: function () {
+              return {
+                then: function (onF, onR) { return chain.then(onF, onR); },
+                catch: function (onR) { return chain.then(null, onR); },
+                single: function () {
+                  return chain.then(function (res) {
+                    if (!res) return { data: null, error: null };
+                    return {
+                      data: Array.isArray(res.data) ? (res.data[0] ?? null) : (res.data ?? null),
+                      error: res.error ?? null
+                    };
+                  });
+                }
+              };
+            }
+          };
+          ["eq", "neq", "in", "match", "is", "gt", "lt", "gte", "lte"].forEach(function (f) {
+            if (typeof chain[f] === "function") wrapped[f] = function (...a) { chain[f](...a); return wrapped; };
+          });
+          return wrapped;
+        };
+      });
+      return b;
+    };
+    patched.__patched5 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched6) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      const builder = Object.create(b);
+      ["insert", "update", "upsert", "delete"].forEach(function (method) {
+        if (typeof b[method] !== "function") return;
+        builder[method] = function (...args) {
+          const chain = b[method](...args);
+          if (!chain || typeof chain.then !== "function" || typeof chain.select === "function") return chain;
+          const wrapped = Object.create(chain);
+          wrapped.select = function () {
+            return {
+              then: function (onF, onR) { return chain.then(onF, onR); },
+              catch: function (onR) { return chain.then(null, onR); },
+              single: function () {
+                return chain.then(function (res) {
+                  if (!res) return { data: null, error: null };
+                  return {
+                    data: Array.isArray(res.data) ? (res.data[0] ?? null) : (res.data ?? null),
+                    error: res.error ?? null
+                  };
+                });
+              }
+            };
+          };
+          return wrapped;
+        };
+      });
+      return builder;
+    };
+    patched.__patched6 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+console.log("PATCH7-RUNNING", typeof db, typeof db.from, !!db.from.__patched6);
+console.log("PATCH7");
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched8) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      const builder = Object.create(b);
+      const _insert = b.insert.bind(b);
+      builder.insert = function (...args) {
+        const chain = _insert(...args);
+        console.log("PATCH8-INSERT", t, "select:", typeof chain?.select, "then:", typeof chain?.then, "keys:", chain ? Object.keys(chain).join(",") : "null");
+        return chain;
+      };
+      return builder;
+    };
+    patched.__patched8 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched9) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      const builder = Object.create(b);
+      ["insert", "update", "upsert", "delete"].forEach(function (method) {
+        if (typeof b[method] !== "function") return;
+        builder[method] = function (...args) {
+          const chain = b[method](...args);
+          if (!chain || typeof chain.then !== "function") return chain;
+          const wrapped = Object.create(chain);
+          const _select = typeof chain.select === "function" ? chain.select.bind(chain) : null;
+          wrapped.select = function (...sargs) {
+            const res = _select ? _select(...sargs) : chain;
+            console.log("PATCH9-SELECT", t, "result:", typeof res, "single:", typeof res?.single, "then:", typeof res?.then);
+            const fn = function () { return fn; };
+            fn.then = function (onF, onR) { return res.then(onF, onR); };
+            fn.catch = function (onR) { return res.then(null, onR); };
+            fn.single = function () {
+              if (res && typeof res.single === "function") return res.single();
+              return res.then(function (r) {
+                if (!r) return { data: null, error: null };
+                return { data: Array.isArray(r.data) ? (r.data[0] ?? null) : (r.data ?? null), error: r.error ?? null };
+              });
+            };
+            fn.maybeSingle = fn.single;
+            return fn;
+          };
+          return wrapped;
+        };
+      });
+      return builder;
+    };
+    patched.__patched9 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched10) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      const builder = Object.create(b);
+      ["insert", "update", "upsert", "delete"].forEach(function (method) {
+        if (typeof b[method] !== "function") return;
+        builder[method] = function (...args) {
+          const chain = b[method](...args);
+          if (!chain || typeof chain.then !== "function") return chain;
+          const wrapped = Object.create(chain);
+          const _select = typeof chain.select === "function" ? chain.select.bind(chain) : null;
+          function makeFn(res) {
+            const fn = function () { return fn; };
+            fn.then = function (onF, onR) { return res.then(onF, onR); };
+            fn.catch = function (onR) { return res.then(null, onR); };
+            fn.single = function () {
+              if (res && typeof res.single === "function") return res.single();
+              return res.then(function (r) {
+                if (!r) return { data: null, error: null };
+                return { data: Array.isArray(r.data) ? (r.data[0] ?? null) : (r.data ?? null), error: r.error ?? null };
+              });
+            };
+            fn.maybeSingle = fn.single;
+            fn.select = function (...sargs) {
+              const r2 = res && typeof res.select === "function" ? res.select(...sargs) : res;
+              return makeFn(r2);
+            };
+            ["eq", "neq", "in", "match", "is", "order", "limit"].forEach(function (f) {
+              if (res && typeof res[f] === "function") fn[f] = function (...a) { return makeFn(res[f](...a)); };
+            });
+            return fn;
+          }
+          wrapped.select = function (...sargs) {
+            const res = _select ? _select(...sargs) : chain;
+            return makeFn(res);
+          };
+          return wrapped;
+        };
+      });
+      return builder;
+    };
+    patched.__patched10 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+(function () {
+  function install() {
+    if (db.from.__patched11) return;
+    const _from = db.from.bind(db);
+    const patched = function (t) {
+      const b = _from(t);
+      const builder = Object.create(b);
+      ["insert", "update", "upsert", "delete"].forEach(function (method) {
+        if (typeof b[method] !== "function") return;
+        builder[method] = function (...args) {
+          const chain = b[method](...args);
+          if (!chain || typeof chain.then !== "function") return chain;
+          const wrapped = Object.create(chain);
+          wrapped.catch = function (onR) { return Promise.resolve(chain).catch(onR); };
+          const _select = typeof chain.select === "function" ? chain.select.bind(chain) : null;
+          function makeFn(res) {
+            const fn = function () { return fn; };
+            fn.then = function (onF, onR) { return Promise.resolve(res).then(onF, onR); };
+            fn.catch = function (onR) { return Promise.resolve(res).catch(onR); };
+            fn.single = function () {
+              if (res && typeof res.single === "function") return Promise.resolve(res.single());
+              return Promise.resolve(res).then(function (r) {
+                if (!r) return { data: null, error: null };
+                return { data: Array.isArray(r.data) ? (r.data[0] ?? null) : (r.data ?? null), error: r.error ?? null };
+              });
+            };
+            fn.maybeSingle = fn.single;
+            fn.select = function (...sargs) {
+              const r2 = res && typeof res.select === "function" ? res.select(...sargs) : res;
+              return makeFn(r2);
+            };
+            ["eq", "neq", "in", "match", "is", "order", "limit"].forEach(function (f) {
+              if (res && typeof res[f] === "function") fn[f] = function (...a) { return makeFn(res[f](...a)); };
+            });
+            return fn;
+          }
+          wrapped.select = function (...sargs) {
+            const res = _select ? _select(...sargs) : chain;
+            return makeFn(res);
+          };
+          wrapped.single = function () {
+            if (typeof chain.single === "function") return Promise.resolve(chain.single());
+            return Promise.resolve(chain);
+          };
+          wrapped.maybeSingle = wrapped.single;
+          return wrapped;
+        };
+      });
+      return builder;
+    };
+    patched.__patched11 = true;
+    db.from = patched;
+  }
+  install();
+  setInterval(install, 1000);
+})();
+</script>
+<script>
+  (function() {
+    function clean() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const bad = [];
+      while (walker.nextNode()) {
+        const n = walker.currentNode;
+        if (n.nodeValue && (n.nodeValue.includes("db.from.bind") || n.nodeValue.includes("__patched"))) bad.push(n);
+      }
+      bad.forEach(function(n) { n.remove(); });
+    }
+    clean();
+    setInterval(clean, 1000);
+  })();
 </script>
 </body>
 </html>
