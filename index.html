@@ -1166,8 +1166,9 @@
         <div class="card-title"><span>⚙️ ضبط المدرسة والنظام</span></div>
         <label for="editSchoolName">اسم المدرسة</label>
         <input type="text" id="editSchoolName" />
-        <label for="editSchoolLogo">رابط شعار المدرسة (Logo URL)</label>
-        <input type="text" id="editSchoolLogo" placeholder="https://..." />
+<label for="editSchoolLogoFile">شعار المدرسة</label>
+<input type="file" id="editSchoolLogoFile" accept="image/png,image/jpeg,image/webp" />
+<input type="hidden" id="editSchoolLogo" />
         <label for="editSchoolColor">لون التطبيق الرئيسي</label>
         <input type="color" id="editSchoolColor" value="#0E7A5A" style="height:44px;" />
         <label for="editOwnerCode">كود المالك للمدرسة (للتحقق أو التحديث)</label>
@@ -1871,7 +1872,7 @@
   const viewerConnectTimers = new Map();
 
   // إعداد خادم TURN عند تفعيله في بيئة الإنتاج
-  const TURN_CONFIG = {
+  let TURN_CONFIG = {
     enabled: false,
     urls: [
       "turn:YOUR_TURN_HOST:3478?transport=udp",
@@ -1880,7 +1881,22 @@
     username: "YOUR_TURN_USERNAME",
     credential: "YOUR_TURN_PASSWORD"
   };
-
+(async () => {
+  try {
+    const { data, error } = await db.functions.invoke("get-turn-credentials");
+    if (error) throw error;
+    const turn = (data?.iceServers || []).filter(s => String(s.urls).includes("turn:"));
+    if (turn.length) {
+      TURN_CONFIG = {
+        enabled: true,
+        urls: turn.flatMap(s => Array.isArray(s.urls) ? s.urls : [s.urls]),
+        username: turn[0].username,
+        credential: turn[0].credential
+      };
+      console.log("TURN ready:", TURN_CONFIG.urls.length);
+    }
+  } catch (e) { console.warn("TURN fetch failed:", e); }
+})();
   // ==================== أدوات الأمان والتنبيهات ====================
   function escapeHtml(value) {
     return String(value ?? "")
@@ -4701,8 +4717,30 @@
     document.getElementById('loginSchoolId').value = schoolData.id;
     document.getElementById('loginUsername').value = adminUser;
   }
+async function handleLogin() {
+  const role = document.getElementById('loginRole').value;
+  const schoolIdVal = document.getElementById('loginSchoolId').value.trim();
+  const username = document.getElementById('loginUsername').value.trim();
+  const pin = document.getElementById('loginPin').value.trim();
+  if (!username || !pin) return alert("يرجى إدخال بيانات الدخول كاملة.");
+  const { data, error } = await db.functions.invoke('auth-login', {
+    body: { role, identifier: username, secret: pin, school_id: schoolIdVal ? Number(schoolIdVal) : null }
+  });
+  if (error || !data?.ok) return alert("بيانات الدخول غير صحيحة.");
+  if (data.user?.is_blocked) return alert("حسابك موقوف حالياً، يرجى مراجعة إدارة المدرسة.");
+  if (data.session?.access_token) {
+    await db.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
+  }
+  currentUser = data.user;
+  currentRole = role;
+  const { data: sch } = await db.from('schools').select('*').eq('id', currentUser.school_id).single();
+  applySchoolTheme(sch);
+  if (role === 'admin') initAdminDashboard();
+  else if (role === 'teacher') initTeacherDashboard();
+  else initStudentDashboard();
+}
 
-  async function handleLogin() {
+  async function handleLoginOld() {
     const role = document.getElementById('loginRole').value;
     const schoolIdVal = document.getElementById('loginSchoolId').value.trim();
     const username = document.getElementById('loginUsername').value.trim();
@@ -5397,10 +5435,39 @@
     document.getElementById('editAdminPass').value = "";
     alert("تم تحديث بيانات المدير بنجاح.");
   }
+async function uploadSchoolLogoIfSelected() {
+  const input = document.getElementById('editSchoolLogoFile');
+  const file = input?.files?.[0];
+  if (!file) return document.getElementById('editSchoolLogo').value.trim();
+
+  if (!['image/png','image/jpeg','image/webp'].includes(file.type))
+    throw new Error('اختر صورة PNG أو JPG أو WebP');
+  if (file.size > 2 * 1024 * 1024)
+    throw new Error('حجم الشعار أكبر من 2 ميجا');
+
+  const ext = file.type === 'image/png' ? 'png'
+            : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${currentSchool.id}/logo-${Date.now()}.${ext}`;
+
+  const { error } = await db.storage
+    .from('school-assets')
+    .upload(path, file, { contentType: file.type, upsert: false });
+  if (error) throw error;
+
+  const { data } = db.storage.from('school-assets').getPublicUrl(path);
+  document.getElementById('editSchoolLogo').value = data.publicUrl;
+  input.value = '';
+  return data.publicUrl;
+}
 
   async function saveSchoolSettings() {
     const name = document.getElementById('editSchoolName').value.trim();
-    const logo_url = document.getElementById('editSchoolLogo').value.trim();
+    let logo_url;
+try {
+  logo_url = await uploadSchoolLogoIfSelected();
+} catch (e) {
+  return alert('تعذر رفع الشعار: ' + e.message);
+}
     const main_color = document.getElementById('editSchoolColor').value;
     const ownerCodeInput = document.getElementById('editOwnerCode').value.trim();
 
